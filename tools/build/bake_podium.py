@@ -48,7 +48,7 @@ def bake_one(fid):
         k = i['k']; c = np.array(i['c'], float); n = np.array(i['n'], float); w, d = i['w'], i['d']
         if k == 'car': obox(c, (0,1), w-.55, d-.55, .3, .85, 'car'); obox(c, (0,1), (w-.55)*.72, (d-.55)*.72, .85, 1.42, 'car')
         elif k == 'bike': obox(c, (0,1), w*.5, d*.5, .25, .9, 'car')
-        elif k == 'rack': obox(c, n, w, d, .05, 2.15)
+        elif k == 'rack': obox(c, n, w, d, .02, .1)      # open shelving: only the plinth blocks light
         elif k == 'isle': obox(c, n, w, d, .05, .85)
         elif k in ('till', 'desk'): obox(c, n, w, d, 0, 1.02)
         elif k == 'lsofa': obox(c, n, w, d, .1, .55)
