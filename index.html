@@ -81,7 +81,7 @@ nav{display:none;position:absolute;top:72px;left:0;right:0;background:var(--char
 nav.open{display:flex}nav a:not(.btn){border-bottom:1px solid #ffffff2e}nav .btn{margin-top:18px}}
 @media(max-width:820px){.am dl{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero figure{order:-1;min-height:min(56svh,560px)}.hero>div{padding:32px max(5vw,16px) 40px}
 .homes,.two,.shop{grid-template-columns:minmax(0,1fr)}#flat{position:static;scroll-margin-top:84px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.am{grid-template-columns:minmax(0,1fr)}.am img{max-width:320px;margin:auto}.am dl,.rooms{grid-template-columns:minmax(0,1fr)}
+@media(max-width:640px){.hero .acts{display:none}.facts b{font-size:27px}#f-img{height:auto;max-height:420px}#gal{padding-top:24px}.am{grid-template-columns:minmax(0,1fr)}.am img{max-width:320px;margin:auto}.am dl,.rooms{grid-template-columns:minmax(0,1fr)}
 #dock{display:grid;grid-template-columns:1fr 1fr;position:sticky;bottom:0;z-index:4}#dock a{border-radius:0;min-height:54px}#dock a:first-child{background:#1c1817}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style></head><body>
@@ -122,7 +122,7 @@ nav.open{display:flex}nav a:not(.btn){border-bottom:1px solid #ffffff2e}nav .btn
 <div class="res" aria-live="polite">Monthly EMI<strong id="r-emi"></strong><div class="bar"><i id="r-bar"></i></div><dl><div><dt class="key">Loan amount</dt><dd id="r-loan"></dd></div><div><dt class="key int">Total interest</dt><dd id="r-int"></dd></div><div><dt>Total repaid</dt><dd id="r-all"></dd></div></dl><p class="note">An estimate only. Your bank sets the final rate and terms.</p></div></div></section>
 
 <section class="band dark" id="contact"><div class="in two"><div><h2>Come and see the site</h2><p class="lead">Tell us which home you like and pick a day.</p>
-<div class="addr"><p><b>Site address</b>Plot 106, Sector 8, Pushpak, Navi Mumbai</p><p><b>Phone and email</b>To be added</p><p><b>MahaRERA registration</b>To be added</p><p><b>Architect</b>Destination Architecture Interior Designs, CBD Belapur</p></div></div>
+<div class="addr"><p><b>Site address</b>Plot 106, Sector 8, Pushpak, Navi Mumbai</p><p hidden><b>Phone</b><a id="c-phone"></a></p><p hidden><b>WhatsApp</b><a id="c-wa"></a></p><p hidden><b>Email</b><a id="c-mail"></a></p><p hidden><b>Sales office</b><span id="c-office"></span></p><p hidden><b>MahaRERA registration</b><span id="c-rera"></span></p><p><b>Architect</b>Destination Architecture Interior Designs, CBD Belapur</p></div></div>
 <form id="visit"><label class="full">Full name<input id="v-name" autocomplete="name" required></label><label>Phone<input id="v-phone" type="tel" autocomplete="tel" required></label><label>Preferred day<input id="v-day" type="date" required></label>
 <label class="full">Interested in<select id="v-topic"><option>Not sure yet</option><option>1 BHK</option><option>2 BHK</option><option>2 BHK with extra room</option><option>3 BHK</option><option>Shop</option></select></label><label class="full">Anything else?<textarea id="v-msg" rows="3"></textarea></label>
 <button class="btn full">Request site visit</button><p class="full" id="said" role="status" hidden></p></form></div></section>
@@ -131,6 +131,10 @@ nav.open{display:flex}nav a:not(.btn){border-bottom:1px solid #ffffff2e}nav .btn
 <div id="dock"><a class="btn" href="#homes">Floor plans</a><a class="btn" href="#contact">Book a visit</a></div>
 <script>{
 const $=i=>document.getElementById(i);
+/* Fill these in when ready. Each line appears on the site only once it has a value. */
+const C={phone:'',whatsapp:'',email:'',office:'',rera:''};
+const put=(id,v,h)=>{if(!v)return;const e=$(id);e.textContent=v;if(h)e.href=h;e.parentElement.hidden=false},num=v=>v.replace(/[^\d+]/g,'');
+put('c-phone',C.phone,'tel:'+num(C.phone));put('c-wa',C.whatsapp,'https://wa.me/'+num(C.whatsapp).replace('+',''));put('c-mail',C.email,'mailto:'+C.email);put('c-office',C.office);put('c-rera',C.rera);
 /* Flats on the typical floor, from the sale plan dated 18-08-2026.
    k: wing + number, t: type, a: marked area (sq ft), r: rooms, w: toilets, b: box on the plan (left, top, width, height in %) */
 const L='Living',D='Dining',K='Kitchen',B='Bedroom';
