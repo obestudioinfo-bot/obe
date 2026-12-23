@@ -1,8 +1,0 @@
-// Bundles the small files of dist/ into packs. usage: VITE_PACK=1 npx vite build && node tools/pack.mjs
-import { readdirSync, readFileSync, writeFileSync, rmSync, statSync } from 'node:fs'; import { join, relative } from 'node:path';
-const D = 'dist', walk = d => readdirSync(d).flatMap(f => statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]), G = {}, I = {};
-const group = p => { let m; if ((m = p.match(/^(?:light|model)\/flats\/([AB]\d\d[a-z]?)[_.]/))) return 'flat-' + m[1]; if ((m = p.match(/^(?:light|model)\/podium\/(P.)[_.]/))) return 'level-' + m[1]; if ((m = p.match(/^tex\/in\/(.+)\.webp$/))) { const n = m[1]; if (/^r_/.test(n)) return 'rug-' + n.slice(2).replace(/_n$/, ''); return 'tex-' + (/^a\d/.test(n) ? 'art' : /^r_/.test(n) ? 'rugs' : /^p_/.test(n) ? 'paper' : /^(m_|t_)/.test(n) ? 'stone' : /^(g_|h_|e_|b_|concrete|limewash|paint)/.test(n) ? 'tile' : /^(oak|walnut|ash|smoked|cherry|herr|v_|f_)/.test(n) ? 'wood' : 'cloth'); } return null; };
-for (const f of walk(D)) { const p = relative(D, f), g = group(p); if (g) (G[g] ??= []).push([p, f]); }
-for (const [g, L] of Object.entries(G)) { let o = 0; const B = []; for (const [p, f] of L) { const b = readFileSync(f); I[p] = [`packs/${g}.bin`, o, b.length, p.endsWith('.webp') ? 'image/webp' : 'application/octet-stream']; B.push(b); o += b.length; } G[g] = Buffer.concat(B); }
-rmSync(D + '/packs', { recursive: true, force: true }); (await import('node:fs')).mkdirSync(D + '/packs'); for (const [g, b] of Object.entries(G)) writeFileSync(`${D}/packs/${g}.bin`, b); for (const p in I) rmSync(join(D, p)); writeFileSync(D + '/packs.json', JSON.stringify(I));
-for (const f of walk(D)) console.log((statSync(f).size / 1024 | 0) + 'K', relative(D, f));
