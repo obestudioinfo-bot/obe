@@ -18,6 +18,21 @@ def denoise(a):
     l.oidnCommitFilter(f); l.oidnExecuteFilter(f); m = C.c_char_p(); e = l.oidnGetDeviceError(l.dev, C.byref(m)); l.oidnReleaseFilter(f)
     if e: raise RuntimeError(m.value)
     return o
+def denoise_charts(lum, mask, pad=28):
+    """Denoise every lightmap chart on its own with mirrored borders, so thin strips get context and neighbours never bleed in."""
+    from scipy.ndimage import label, find_objects, gaussian_filter as G
+    lab, n = label(mask, np.ones((3, 3))); out = np.zeros_like(lum)
+    for k, sl in enumerate(find_objects(lab), 1):
+        m = lab[sl] == k; a = np.where(m, lum[sl], 0)
+        if not m.all():
+            w = m.astype(np.float32); b = np.zeros_like(a); done = np.zeros_like(m)
+            for sg in (3, 9, 30, 90):
+                d = G(w, sg); q = ~done & (d > .02); b[q] = (G(a, sg)[q]/d[q]); done |= q
+            a = np.where(m, a, np.where(done, b, a[m].mean()))
+        h, w_ = a.shape; ph, pw = (max(pad, (72-v)//2+1) for v in (h, w_)); q = np.pad(a, ((ph, ph), (pw, pw)), 'symmetric').astype(np.float32)
+        if min(h, w_) < 12: q = G(q, (4 if h > w_ else .7, 4 if w_ >= h else .7))
+        d = denoise(np.repeat(q[..., None], 3, -1))[ph:ph+h, pw:pw+w_, 0]; out[sl][m] = d[m]
+    return fill(out[..., None], mask)[..., 0]
 def fill(a, mask):
     i = distance_transform_edt(~mask, return_distances=False, return_indices=True); return a[i[0], i[1]]
 def save(path, v, top, q=88):

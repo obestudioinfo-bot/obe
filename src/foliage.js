@@ -36,7 +36,7 @@ export function inst(g, m, list, shadow = true) { const o = new THREE.InstancedM
 export async function foliage(I, data, isFree) {
   const [T, ash, oak, bark] = await Promise.all([bin('model/trees.bin'), tex('tex/leaf_ash.webp', { srgb: true }), tex('tex/leaf_oak.webp', { srgb: true }), tex('tex/bark.webp', { srgb: true, repeat: true })]);
   const G = new THREE.Group(), barkM = new THREE.MeshStandardMaterial({ map: bark, roughness: .95, color: 0xb5a593 }), leafA = leafMaterial(ash, 0xb4cf86), leafO = leafMaterial(oak, 0xa9c47c), H = T.head;
-  const add = (k, lm, L, sh) => { for (const [n, m] of [['bark', barkM], ['leaf', lm]]) G.add(inst(treeGeom(T, H[k][n]), m, L, sh)); };
+  const add = (k, lm, L, sh) => { for (const [n, m] of [['bark', barkM], ['leaf', lm]]) { const o = inst(treeGeom(T, H[k][n]), m, L, sh); o.name = 'neartree'; G.add(o); } };
   add('ash', leafA, I.street.map(([x, y, z]) => { const h = rr(8, 11); return [x, y, z, h, h, h, R() * 6.28]; })); add('small', leafA, I.small.map(([x, y, z, s]) => { const h = 3.7 * s; return [x, y, z, h, h, h, R() * 6]; }));
   const [tr, fr] = palm(), fm = leafMaterial(frond(), 0xd6e39a, { sway: .012, glow: .35, scaleY: .19, night: .1 }), pl = I.palm.map(([x, y, z, s]) => [x, y, z, s, s * rr(.9, 1.12), s, R() * 6.28]); G.add(inst(tr, new THREE.MeshStandardMaterial({ map: bark, color: 0xcdb48c, roughness: .9 }), pl), inst(fr, fm, pl));
   const hm = leafMaterial(oak, 0x9fc268, { sway: .01, scaleY: 1.6 }), hg = leafBox(1, 1, 1, 90, .34); const cells = []; for (const [x, y, z, w, l, h] of I.hedge) { const nx = Math.max(1, Math.round(w)), nz = Math.max(1, Math.round(l)); for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) cells.push([x - w / 2 + (i + .5) * w / nx, y - .1, z - l / 2 + (j + .5) * l / nz, w / nx * 1.12, h * rr(.9, 1.15), l / nz * 1.12, R() < .5 ? 0 : Math.PI]); } G.add(inst(hg, hm, cells));
@@ -45,7 +45,7 @@ export async function foliage(I, data, isFree) {
   const fl = leafBox(1, .5, 1, 120, .3, { drape: .3 }); for (const [x, y, z, w, l] of I.vine) { const o = inst(fl, leafMaterial(oak, 0xb0c070, { sway: .01, scaleY: 2 }), [[x, y - .1, z, w, 1, l]]); G.add(o); }
   // distant woodland: light card trees
   const far = mergeGeometries([leafBox(.84, .66, .84, 40, .44, { dome: true }).translate(0, .28, 0), leafBox(.5, .4, .5, 12, .38, { dome: true }).translate(.2, .2, .1)]), FL = []; let guard = 0;
-  while (FL.length < 3600 && guard++ < 40000) { const a = R() * 6.283, r = 34 + 330 * Math.pow(R(), .72), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!isFree(x, z, 3.5)) continue; const h = rr(5.5, 10.5); FL.push([x, -.4, z, h * rr(.9, 1.2), h, h * rr(.9, 1.2), R() * 6.28]); }
+  while (FL.length < (matchMedia('(pointer:coarse)').matches ? 2000 : 3600) && guard++ < 40000) { const a = R() * 6.283, r = 34 + 330 * Math.pow(R(), .72), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!isFree(x, z, 3.5)) continue; const h = rr(5.5, 10.5); FL.push([x, -.4, z, h * rr(.9, 1.2), h, h * rr(.9, 1.2), R() * 6.28]); }
   const near = FL.filter(p => Math.hypot(p[0], p[2]) < 62).slice(0, 26), rest = FL.filter(p => !near.includes(p)); add('oak', leafO, near.map(p => [p[0], p[1] + .3, p[2], p[4], p[4], p[4], p[6]]), true);
   const fmat = leafMaterial(oak, 0x8fb068, { sway: .008, night: .012 }); const F = inst(far, fmat, rest, false); G.add(F);
   G.userData = { leaf: oak, fern: hm }; return G;

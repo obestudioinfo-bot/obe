@@ -111,12 +111,12 @@ def bake_one(fid):
         if i['k'] == 'dining': light('POINT', *i['c'], 1.75, 14, .14)
     b = sc.render.bake; b.use_clear = True; b.target = 'IMAGE_TEXTURES'; res = {}
     def run(o, n):
-        [x.select_set(False) for x in list(bpy.context.selected_objects)]; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT','INDIRECT'}, margin=0 if n == 'pb' else 3); im = imgs[n]; s = im.size[0]; a = np.empty(s*s*4, np.float32); im.pixels.foreach_get(a); return a.reshape(s, s, 4)
+        [x.select_set(False) for x in list(bpy.context.selected_objects)]; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT','INDIRECT'}, margin=0); im = imgs[n]; s = im.size[0]; a = np.empty(s*s*4, np.float32); im.pixels.foreach_get(a); return a.reshape(s, s, 4)
     raw = {}
     for l in ('sky', 'lamp'):
         if l == 'lamp':
             nt.links.remove(bg.inputs[1].links[0]); bg.inputs[1].default_value = 0; [setattr(o, 'hide_render', False) for o in LS]; mats['cove'].node_tree.nodes['em'].inputs[1].default_value = 5.5; [bpy.data.objects.remove(o) for o in list(sc.objects) if o.name.startswith('port')]
-        a = run(T, 'lm'); m = a[..., 3] > .5; lum = np.nan_to_num(a[..., :3].mean(-1)); o = denoise(np.repeat(fill(lum[..., None], m), 3, -1))[..., 0]; save(f'{OUT}/{fid}_{l}.webp', o, 1.5 if l == 'sky' else 4, 86); res[l] = float(np.median(o[m])), float(np.percentile(o[m], 99)); raw[l] = run(PR, 'pb')[..., :3].mean(-1)
+        a = run(T, 'lm'); m = a[..., 3] > .5; lum = np.nan_to_num(a[..., :3].mean(-1)); o = denoise_charts(lum, m); save(f'{OUT}/{fid}_{l}.webp', o, 1.5 if l == 'sky' else 4, 92); res[l] = float(np.median(o[m])), float(np.percentile(o[m], 99)); raw[l] = run(PR, 'pb')[..., :3].mean(-1)
     # ambient cube -> L1 SH-ish (mean + gradient), 4 bytes per light, invalid cells filled from neighbours
     cube = np.zeros((2, nz, len(pb['y']), nx, 6), np.float32)
     for li, l in enumerate(('sky', 'lamp')):

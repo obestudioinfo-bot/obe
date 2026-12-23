@@ -240,14 +240,14 @@ def flat(args):
             if in_.sum() > 6: break
         if not in_.any(): in_ = bits & shapely.contains_xy(p, X.ravel(), Z.ravel()).reshape(bits.shape)
         zz, xx = np.nonzero(in_); best = None; sel = range(0, len(xx), max(1, len(xx)//160)); V = np.array(q.exterior.coords)
-        TV = [np.array(g_.exterior.coords) for g_ in tall]; P0, P1 = np.concatenate([V[:-1], *[t_[:-1] for t_ in TV]]), np.concatenate([V[1:], *[t_[1:] for t_ in TV]]); wins = [(np.array(w['a'])+np.array(w['b']))/2 for w in meta['windows'] if w['r'] == ri]
+        TV = [np.array(g_.exterior.coords) for g_ in tall]; P0, P1 = np.concatenate([V[:-1], *[t_[:-1] for t_ in TV]]), np.concatenate([V[1:], *[t_[1:] for t_ in TV]]); wins = [(np.array(w['a'])+np.array(w['b']))/2 for w in meta['windows'] if w['r'] == ri] if t != 'toilet' else [f['c'] for f in placed if f['r'] == ri and f['k'] == 'basin']*3
         sA, sB = P0, P1-P0
         for i in sel:
             c = np.array([X[zz[i], xx[i]], Z[zz[i], xx[i]]]); ang = np.arange(48)*np.pi/24; dr = np.c_[np.cos(ang), np.sin(ang)]
             den = dr[:,None,0]*sB[None,:,1]-dr[:,None,1]*sB[None,:,0]; den = np.where(abs(den) < 1e-9, 1e-9, den); w_ = sA-c; tt = (w_[None,:,0]*sB[None,:,1]-w_[None,:,1]*sB[None,:,0])/den; uu = (w_[None,:,0]*dr[:,None,1]-w_[None,:,1]*dr[:,None,0])/den; tt = np.where((tt > 0) & (uu >= 0) & (uu <= 1), tt, 99).min(1); tt = np.where(tt > 90, 0, np.minimum(tt, 8))
             for a in range(48):
                 idx = np.arange(a-5, a+6) % 48; sc = np.minimum(tt[np.arange(a-9, a+10) % 48], 6).mean()*1.6+.3*tt[a]-2.2*max(0, .8-tt[idx].min())
-                for w in wins: v = w-c; l = np.linalg.norm(v); cs_ = v@dr[a]/max(l, .1); sc += .9*max(0, cs_-.5) if l > 1.2 else 0
+                for w in wins: v = w-c; l = np.linalg.norm(v); cs_ = v@dr[a]/max(l, .1); sc += .9*max(0, cs_-.5) if l > (.7 if t == 'toilet' else 1.2) else 0
                 if best is None or sc > best[0]: best = (sc, c, a)
         if best is not None: a = best[2]*np.pi/24; meta['rooms'][ri]['view'] = R3((*best[1], np.arctan2(-np.cos(a), -np.sin(a))))      # camera yaw (looks along -z at 0)
     dens = M.pack(LM, pad=2); s, hs = PROBE; px, pz = int(np.ceil((b0[2]-b0[0])/s))+1, int(np.ceil((b0[3]-b0[1])/s))+1; meta['probe'] = dict(o=R3(b0[:2]), s=s, n=[px, pz], y=hs); meta['density'] = round(dens, 1); meta['b'] = R3(b0)
