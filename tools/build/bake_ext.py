@@ -1,6 +1,7 @@
 """Cycles light bake for the exterior. usage: bake_ext.py <shell|struct|site> <sky|lamp> [samples] [res scale]
 sky  = uniform white dome with bounces (scaled at runtime by the sky colour)
-lamp = lit windows (no facade LEDs at night, client request), shops, street lamps and pool lights"""
+led  = the facade LED strips alone (kept apart so their colour and strength can be set at runtime)
+lamp = lit windows, shops, street lamps and pool lights"""
 import sys, pickle, time, numpy as np, bpy, json
 sys.path.insert(0, __file__.rsplit('/', 1)[0]); from common import *
 what, light = sys.argv[1:3]; SPP = int(sys.argv[3]) if len(sys.argv) > 3 else 64; RS = float(sys.argv[4]) if len(sys.argv) > 4 else 1
@@ -8,7 +9,7 @@ P = pickle.load(open(ROOT+'/.cache/exterior.pkl', 'rb')); inst = json.load(open(
 bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; sc.render.engine = 'CYCLES'; c = sc.cycles
 c.device = 'CPU'; c.samples = SPP; c.use_adaptive_sampling = False; c.max_bounces = 4; c.diffuse_bounces = 3; c.glossy_bounces = 0; c.transparent_max_bounces = 4; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 6
 ALB = dict(white=(.82,.82,.80), wall=(.36,.32,.29), stripe=(.30,.26,.23), dark=(.12,.12,.13), deck=(.6,.58,.55), alu=(.05,.05,.05), glass=(.08,.1,.12), slat=(.16,.11,.09), marble=(.05,.05,.05), lawn=(.13,.24,.06), turf=(.1,.25,.08), court=(.1,.25,.4), terrain=(.13,.17,.08), asphalt=(.09,.09,.1), asphalt2=(.09,.09,.1), pooltile=(.2,.6,.65), water=(.15,.5,.55), wood=(.4,.24,.14), teak=(.4,.22,.12), rooftile=(.4,.34,.31), paver=(.4,.27,.21), mosaic=(.4,.4,.4), stone=(.6,.56,.48), dtile=(.6,.52,.42), path=(.45,.42,.38), kerb=(.5,.5,.48), concrete=(.35,.33,.31), soffit=(.6,.6,.58), granite=(.3,.29,.29), rubber=(.3,.12,.12))
-EM = dict(glass=((1,.8,.55),.55), shop=((1,.86,.68),1.3), water=((.35,.95,1),.6)) if light == 'lamp' else {}
+EM = dict(glass=((1,.8,.55),.55), shop=((1,.86,.68),1.3), water=((.35,.95,1),.6)) if light == 'lamp' else dict(led=((1,1,1),26)) if light == 'led' else {}
 img = None
 def mat(m, tgt):
     k = m+('_t' if tgt else ''); M = bpy.data.materials.get(k)
@@ -41,6 +42,7 @@ for f in range(NF):
         if (~q_).any(): ctx.append((m, p_, t_[~q_].ravel(), uv_))
 for n in ('struct', 'site'):
     for m, a in P[n].items():
+        if m == 'led' and light == 'led': a = {**a, 'p': a['p']+a['n']*.09}      # stand proud of the frame so its face catches the glow
         it = (m, a['p'], a['i'], a['uv2'])
         if n == what and a['lm'].any():
             keep = a['lm'][a['i'].reshape(-1,3)[:,0]]; i = a['i'].reshape(-1,3); tgt.append((m, a['p'], i[keep].ravel(), a['uv2']))

@@ -23,8 +23,16 @@ export class Building {
       const o = new THREE.Mesh(g, mat); o.castShadow = !/^(terrain|asphalt|line|led|water|spill|paver|mosaic|lawn|signs)/.test(k); o.receiveShadow = true; o.name = set + ':' + k; if (set === 'struct' && above.has(k)) { mat.clippingPlanes = [M.clip]; mat.clipShadows = false; } if (k === 'water' || k === 'spill') { o.castShadow = false; o.renderOrder = 2; } (set === 'struct' ? this.tower : this.group).add(o);
     }
     progress(.6); this.group.add(city()); const fo = await foliage(data.inst, data, isFree); this.group.add(fo); this.plants = planters(data, fo.userData.leaf); this.tower.add(this.plants); progress(.75);
-    this.group.add(cars(data.inst.car), lamps(data.inst.lamp)); this.props();
-    for (const k of Object.keys(M.LM)) for (const l of ['sky', 'lamp']) { const t = await tex(`light/ext_${k}_${l}.webp`, { format: THREE.RedFormat, aniso: 4 }).catch(() => null); if (t) M.LM[k][l].value = t; } progress(1); return this;
+    this.group.add(cars(data.inst.car), lamps(data.inst.lamp)); this.props(); this.split();
+    for (const k of Object.keys(M.LM)) for (const l of ['sky', 'lamp', 'led']) { const t = await tex(`light/ext_${k}_${l}.webp`, { format: THREE.RedFormat, aniso: 4 }).catch(() => null); if (t) M.LM[k][l].value = t; } progress(1); return this;
+  }
+  /** everything standing on or under the podium moves to `tower`, so a parking or shop level can be shown on its own */
+  split() {
+    const under = (x, y, z) => y > 5 || (Math.abs(x) < 18.7 && z > -38.6 && z < 41.2 && y > -1 && !(z > 41)), m = new THREE.Matrix4(), c = new THREE.Color(), L = []; this.group.traverse(o => { let p = o; while (p && p !== this.tower) p = p.parent; if (p !== this.tower && o.isMesh) L.push(o); });
+    for (const o of L) {
+      if (o.isInstancedMesh) { const a = [], b = []; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const e = m.elements; (under(e[12], e[13], e[14]) ? b : a).push(i); } if (!b.length || o.count > 900) continue; if (!a.length) { this.tower.add(o); continue; } const q = new THREE.InstancedMesh(o.geometry, o.material, b.length); b.forEach((i, k) => { o.getMatrixAt(i, m); q.setMatrixAt(k, m); if (o.instanceColor) { o.getColorAt(i, c); q.setColorAt(k, c); } }); a.forEach((i, k) => { o.getMatrixAt(i, m); o.setMatrixAt(k, m); if (o.instanceColor) { o.getColorAt(i, c); o.setColorAt(k, c); } }); o.count = a.length; q.castShadow = o.castShadow; q.receiveShadow = o.receiveShadow; q.name = o.name; q.customDepthMaterial = o.customDepthMaterial; q.computeBoundingSphere(); this.tower.add(q); }
+      else if (/^site:(wall|dark|soffit|concrete|alu|marble)$/.test(o.name)) { const g = o.geometry, P = g.attributes.position, I = g.index.array, a = [], b = []; for (let i = 0; i < I.length; i += 3) { let x = 0, y = 0, z = 0; for (let k = 0; k < 3; k++) { x += P.getX(I[i + k]) / 3; y += P.getY(I[i + k]) / 3; z += P.getZ(I[i + k]) / 3; } (Math.abs(x) < 18.9 && z > -38.8 && z < 38.8 ? b : a).push(I[i], I[i + 1], I[i + 2]); } if (!b.length) continue; const h = g.clone(); h.setIndex(b); g.setIndex(a); const q = new THREE.Mesh(h, o.material); q.castShadow = o.castShadow; q.receiveShadow = true; this.tower.add(q); }
+    }
   }
   y(f) { return this.data.podium + (f - this.data.first) * this.data.fh; }
   props() { // small deck furniture
