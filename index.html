@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en-IN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shreeji developers website</title>
+<meta name="claude:search" content="Website design for Shreeji, a real estate developer. Visitors search projects by type, location, home size and budget, open project details, explore a township illustration, estimate a home loan EMI and request a site visit. Peacock blue and lotus pink with illustrated towers at dusk. Also known as a property developer homepage or builder landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Marcellus&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#08282f);--ink:light-dark(#10292e,#eef6f6);--soft:light-dark(#4b6267,#b3c9cc);--line:light-dark(#d3dedf,#2a5059);--tint:light-dark(#fbe9e6,#0d3841);--panel:light-dark(#fff,#0f3a44);--pea:#0a4b57;--lotus:#c02f5a;--link:light-dark(#a82650,#ffa9bd);--serif:Marcellus,"Palatino Linotype",Palatino,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd,figure{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,60px)}h2{font-size:clamp(30px,3.6vw,46px)}h3{font-size:24px}
+a{color:inherit}svg{display:block}[hidden]{display:none!important}
+:focus-visible{outline:3px solid #f08fa8;outline-offset:3px}
+.band{padding:clamp(56px,7vw,104px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.pea{background:var(--pea);color:#fff}.tint{background:var(--tint)}
+.lead{color:var(--soft);max-width:60ch;margin-top:14px;font-size:17px}.pea .lead{color:#cfe3e5}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:2px;background:var(--lotus);color:#fff;font:600 16px Figtree,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:#9f2047}.btn.line{background:none;border:1px solid currentColor;color:inherit}.btn.line:hover{background:#ffffff1f}
+label{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+input,select,textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:var(--panel);color:var(--ink);font:16px Figtree,Arial,sans-serif}
+/* header */
+header{position:sticky;top:0;z-index:5;background:var(--pea);color:#fff;padding:0 max(5vw,16px)}
+header .in{display:flex;align-items:center;gap:28px;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font:28px/1 var(--serif);text-decoration:none;margin-right:auto}
+nav{display:flex;gap:26px;align-items:center}nav a:not(.btn){text-decoration:none;padding:12px 0;border-bottom:2px solid transparent}nav a:not(.btn):hover{border-color:#f7b3b9}
+#menu{display:none}
+/* hero */
+.hero{position:relative;min-height:min(820px,calc(100svh - 72px));display:flex;flex-direction:column;justify-content:space-between;gap:260px;padding:clamp(36px,6vw,84px) max(5vw,16px) 36px;color:#fff;background:#0a4b57;overflow:hidden}
+.hero>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero>div,.hero>form{position:relative;width:100%;max-width:1240px;margin-inline:auto}
+.hero h1{max-width:12em}.hero p{max-width:36ch;font-size:19px;margin-top:16px}
+#find{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:16px;align-items:end;background:var(--panel);color:var(--ink);padding:20px;border-radius:3px}
+@media(max-width:1250px){.hero>svg{top:auto;bottom:0;height:calc(100% - 190px)}}
+/* projects */
+.top{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:end}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:2px;background:none;color:var(--ink);font:500 15px Figtree,Arial,sans-serif;cursor:pointer}
+.tabs [aria-pressed=true]{background:var(--pea);border-color:var(--pea);color:#fff}
+.note{font-size:14px;color:var(--soft)}
+#count{margin:24px 0 14px}#count button{border:0;background:none;color:var(--link);font:inherit;text-decoration:underline;cursor:pointer;min-height:44px}
+#grid{display:flex;flex-wrap:wrap;gap:36px 24px}
+.card{flex:1 1 29%;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
+.card.wide{flex-basis:58%}
+.card svg{width:100%;height:340px;border-radius:3px}
+.card:hover h3{color:var(--link)}
+.card h3{margin-top:16px;font-size:26px}.card span{display:block}
+.card .row{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:space-between;margin-top:6px;color:var(--soft)}.card b{font-weight:600;color:var(--ink)}
+/* township */
+.town{padding:0}.town .in{padding:clamp(56px,7vw,96px) 0 28px}.town .top>div{flex:1 1 420px}
+.town>.pad{padding:0 max(5vw,16px)}
+.pan{overflow-x:auto}.pan svg{width:100%;min-width:900px}
+.pan text{font:500 18px Figtree,Arial,sans-serif;fill:#10292e}
+/* steps */
+ol{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px}
+ol li{border-top:2px solid var(--lotus);padding-top:16px}ol p{color:var(--soft);margin-top:8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,6vw,88px);align-items:start}
+/* emi */
+.rng{margin-top:22px}.rng label{display:flex;justify-content:space-between;font-size:16px}.rng output{color:var(--ink);font-weight:600}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--lotus);min-height:44px;margin:0}
+.res{background:var(--pea);color:#fff;padding:clamp(24px,4vw,44px);border-radius:3px}
+.res strong{display:block;font:400 clamp(40px,5vw,60px)/1.1 var(--serif);margin:6px 0 26px}
+.bar{display:flex;height:16px;background:#f7b3b9;border-radius:2px;overflow:hidden}.bar i{background:#fff}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #ffffff38}.res dl{margin:12px 0 18px}.res .note{color:#cfe3e5}
+.key::before{content:"";display:inline-block;width:12px;height:12px;margin-right:9px;background:#fff}.key.int::before{background:#f7b3b9}
+details{border-bottom:1px solid var(--line)}details:first-of-type{border-top:1px solid var(--line)}
+summary{padding:18px 0;font-size:18px;font-weight:500;cursor:pointer}details p{padding:0 0 20px;color:var(--soft);max-width:65ch}
+/* contact */
+#visit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;background:var(--panel);color:var(--ink);padding:clamp(20px,3vw,36px);border-radius:3px}
+#visit .full{grid-column:1/-1}
+.addr{margin-top:32px;display:grid;gap:18px}.addr b{display:block;font-weight:500;color:#f9c4c8;font-size:14px}
+footer{background:#06323b;color:#d3e5e7;padding:56px max(5vw,16px) 40px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:32px}footer h3{font:600 16px Figtree,Arial,sans-serif;color:#fff;margin-bottom:6px}
+footer .cols a:not(.logo){display:block;padding:7px 0;text-decoration:none}footer a:hover{text-decoration:underline!important}
+footer .note{color:#a9c5c9;margin-top:36px;padding-top:24px;border-top:1px solid #ffffff2e}
+/* dialog */
+dialog{width:min(860px,calc(100vw - 24px));max-height:90dvh;padding:0;border:0;border-radius:4px;background:var(--bg);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#031a1fcc}dialog svg{width:100%;height:clamp(200px,38vw,320px)}
+dialog>div{padding:clamp(20px,4vw,40px)}dialog h2{font-size:36px}
+dialog dl{margin:20px 0}dialog dl div{border-color:var(--line)}dialog dd{font-weight:600;text-align:right}
+#shut{position:sticky;top:12px;float:right;margin:12px 12px -60px 0;z-index:2}
+.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+#dock{display:none}
+@media(max-width:980px){
+#menu{display:inline-flex;padding:0 18px;min-height:44px}
+nav{display:none;position:absolute;top:72px;left:0;right:0;background:var(--pea);flex-direction:column;align-items:stretch;gap:0;padding:8px max(5vw,16px) 24px}
+nav.open{display:flex}nav a:not(.btn){border-bottom:1px solid #ffffff2e}nav .btn{margin-top:18px}
+#find{grid-template-columns:repeat(2,minmax(0,1fr))}#find .btn{grid-column:1/-1}
+.card,.card.wide{flex-basis:44%}ol{grid-template-columns:repeat(2,minmax(0,1fr))}footer .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+.two,ol{grid-template-columns:minmax(0,1fr)}.card,.card.wide{flex-basis:100%}.card svg{height:280px}
+.hero{gap:230px}#find{padding:14px;gap:12px}
+#dock{display:grid;grid-template-columns:1fr 1fr;position:sticky;bottom:0;z-index:4}#dock a{border-radius:0;min-height:54px}#dock a:first-child{background:#06323b}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><div class="in">
+<a class="logo" href="#home"><svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1C29 11 33 19 31 27c-2 7-8 11-14 12C11 38 5 34 3 27 1 19 5 11 17 1Z" fill="#f7b3b9"/><path d="M17 11c7 6 9 11 8 16-1 4-5 6-8 7-3-1-7-3-8-7-1-5 1-10 8-16Z" fill="#c02f5a"/><path d="M17 20c3 3 4 5 3 8l-3 3-3-3c-1-3 0-5 3-8Z" fill="#fff"/></svg>Shreeji</a>
+<button class="btn line" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav" aria-label="Main"><a href="#projects">Projects</a><a href="#township">Township</a><a href="#buying">Buying a home</a><a href="#emi">EMI calculator</a><a href="#nri">NRI desk</a><a class="btn" href="#contact">Book a site visit</a></nav>
+</div></header>
+<main>
+<section class="hero" id="home"><svg id="sky" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="Residential towers above gardens at dusk"></svg>
+<div><h1>Homes with room for the whole family</h1><p>Apartments, townships and workspaces by Shreeji across Mumbai and Thane.</p></div>
+<form id="find"><label>Looking for<select id="f-type"><option value="">Any property</option><option>Residential</option><option>Township</option><option>Commercial</option></select></label>
+<label>Location<select id="f-place"><option value="">All locations</option></select></label>
+<label>Home size<select id="f-bhk"><option value="">Any size</option><option value="1">1 BHK</option><option value="2">2 BHK</option><option value="3">3 BHK</option><option value="4">4 BHK</option></select></label>
+<label>Budget<select id="f-max"><option value="">Any budget</option><option value="100">Up to ₹1 crore</option><option value="200">Up to ₹2 crore</option><option value="350">Up to ₹3.5 crore</option></select></label>
+<button class="btn">Search projects</button></form></section>
+
+<section class="band" id="projects"><div class="in"><div class="top"><div><h2>Our projects</h2><p class="lead">Open any project for sizes, prices and amenities.</p></div>
+<div class="tabs" id="tabs" role="group" aria-label="Project status"></div></div>
+<p class="note" id="count" aria-live="polite"></p><div id="grid"></div>
+<p class="note" style="margin-top:32px">Project names, prices and dates are sample content.</p></div></section>
+
+<section class="pea town" id="township"><div class="pad"><div class="in top"><div><h2>A township where the day happens on foot</h2><p class="lead">At Shreeji Vrindavan, homes sit around a central lake, with school, shops and clinic along one shaded walk.</p></div><button class="btn line" id="see">See Shreeji Vrindavan</button></div></div>
+<div class="pan" tabindex="0" role="region" aria-label="Township illustration"><svg id="plan" viewBox="0 0 1600 520" role="img" aria-label="Township with school, homes, clubhouse, lake, market and clinic"></svg></div></section>
+
+<section class="band" id="buying"><div class="in"><h2>From first visit to front door</h2><ol>
+<li><h3>Visit</h3><p>Walk the site and the sample flat with our team.</p></li>
+<li><h3>Choose</h3><p>Pick your floor and view, and get a written cost sheet.</p></li>
+<li><h3>Book</h3><p>Reserve the home and apply for your loan.</p></li>
+<li><h3>Register</h3><p>Sign and register the agreement for sale.</p></li>
+<li><h3>Move in</h3><p>Inspect the finished home, then collect your keys.</p></li></ol></div></section>
+
+<section class="band tint" id="emi"><div class="in two"><div><h2>Plan your monthly payment</h2><p class="lead">Move the sliders to match your home and loan.</p>
+<div class="rng"><label for="e-price">Home price<output id="o-price"></output></label><input type="range" id="e-price" min="40" max="600" step="5" value="150"></div>
+<div class="rng"><label for="e-down">Down payment<output id="o-down"></output></label><input type="range" id="e-down" min="10" max="80" step="5" value="25"></div>
+<div class="rng"><label for="e-rate">Interest rate<output id="o-rate"></output></label><input type="range" id="e-rate" min="6" max="13" step="0.05" value="8.5"></div>
+<div class="rng"><label for="e-term">Loan term<output id="o-term"></output></label><input type="range" id="e-term" min="5" max="30" value="20"></div></div>
+<div class="res" aria-live="polite">Monthly EMI<strong id="r-emi"></strong><div class="bar"><i id="r-bar"></i></div><dl><div><dt class="key">Loan amount</dt><dd id="r-loan"></dd></div><div><dt class="key int">Total interest</dt><dd id="r-int"></dd></div><div><dt>Total repaid</dt><dd id="r-all"></dd></div></dl><p class="note">An estimate only. Your bank sets the final rate and terms.</p></div></div></section>
+
+<section class="band" id="nri"><div class="in two"><div><h2>Buying from abroad</h2><p class="lead">Our NRI desk arranges video walkthroughs, shares documents by email and schedules calls in your time zone.</p><div class="acts"><a class="btn" href="#contact" data-topic="NRI purchase">Talk to the NRI desk</a></div></div>
+<div><details open><summary>Can I view a home without travelling?</summary><p>Yes. Ask for a video walkthrough and we will show you the flat, the view and the common areas live.</p></details>
+<details><summary>Can someone sign on my behalf?</summary><p>A person you trust can usually act for you under a registered power of attorney. Have your lawyer confirm the wording first.</p></details>
+<details><summary>Where can I check a project’s approvals?</summary><p>Every registered project in Maharashtra is listed on the MahaRERA website. Search by the registration number on the project’s brochure.</p></details></div></div></section>
+
+<section class="band pea" id="contact"><div class="in two"><div><h2>Come and see it for yourself</h2><p class="lead">Tell us what you need and pick a day. We will confirm your visit by phone.</p>
+<div class="addr"><p><b>Call</b><a href="tel:+912255501234">+91 22 5550 1234</a></p><p><b>Email</b>hello@shreeji.example</p><p><b>Sales office</b>Borivali West, Mumbai<br>Open daily, 10 am to 7 pm</p></div></div>
+<form id="visit"><label class="full">Full name<input id="v-name" autocomplete="name" required></label><label>Phone<input id="v-phone" type="tel" autocomplete="tel" required></label><label>Preferred day<input id="v-day" type="date" required></label>
+<label class="full">Interested in<select id="v-topic"></select></label><label class="full">Anything else?<textarea id="v-msg" rows="3"></textarea></label>
+<button class="btn full">Request site visit</button><p class="full" id="said" role="status" hidden></p></form></div></section>
+</main>
+<footer><div class="in"><div class="cols"><div><a class="logo" href="#home">Shreeji</a><p style="margin-top:12px;max-width:32ch">Homes, townships and workspaces across Mumbai and Thane.</p></div>
+<div><h3>Projects</h3><a href="#projects" data-type="Residential">Residential</a><a href="#projects" data-type="Township">Townships</a><a href="#projects" data-type="Commercial">Commercial</a></div>
+<div><h3>Buyers</h3><a href="#buying">How to buy</a><a href="#emi">EMI calculator</a><a href="#nri">NRI desk</a></div>
+<div><h3>Contact</h3><a href="#contact">Book a site visit</a><a href="tel:+912255501234">+91 22 5550 1234</a></div></div>
+<p class="note">Illustrations are artistic impressions. Contact details and project information are sample content. Check project registrations at maharera.maharashtra.gov.in.</p></div></footer>
+<div id="dock"><a class="btn" href="tel:+912255501234">Call</a><a class="btn" href="#contact">Book a visit</a></div>
+<dialog id="dlg" aria-labelledby="d-name"><button class="btn" id="shut">Close</button><div id="d-art" style="padding:0"></div><div><h2 id="d-name"></h2><p class="lead" id="d-text"></p><dl id="d-list"></dl><p><b>Amenities:</b> <span id="d-am"></span></p><div class="acts"><button class="btn" id="d-go">Book a site visit</button><button class="btn line" id="d-emi">Calculate EMI</button></div></div></dialog>
+<script>{
+const $=i=>document.getElementById(i);
+/* ---------- content: replace with real projects. Prices in lakh rupees ---------- */
+const P=[
+{n:'Shreeji Vrindavan',t:'Township',p:'Thane West',s:'Under construction',when:'Possession December 2029',c:[[1,430,78],[2,680,122],[3,960,175]],art:'town',d:'Garden homes around a central lake, with a school, market and clinic inside the gates.',a:'lake walk, clubhouse, school, market, clinic, cycle track'},
+{n:'Shreeji Mayur',t:'Residential',p:'Borivali West',s:'Under construction',when:'Possession June 2028',c:[[2,740,195],[3,1080,290]],art:'mayur',d:'A pair of slender towers with deep balconies and long views west.',a:'pool, gym, children’s play area, rooftop garden'},
+{n:'Shreeji Kadamb',t:'Residential',p:'Mulund West',s:'Ready to move',when:'Ready to move in',c:[[1,450,115],[2,700,178]],art:'kadamb',d:'A quiet mid-rise address built around old shade trees.',a:'courtyard garden, community hall, gym, visitor parking'},
+{n:'Shreeji One',t:'Commercial',p:'Andheri East',s:'Ready to move',when:'Ready for fit-out',c:[[0,900,240],[0,2400,640]],art:'one',d:'Flexible office floors behind a full-height glass front.',a:'double-height lobby, café, conference rooms, covered parking'},
+{n:'Shreeji Yamuna',t:'Residential',p:'Thane West',s:'New launch',when:'Possession March 2030',c:[[2,790,148],[3,1120,212],[4,1650,325]],art:'yamuna',d:'Large family homes facing the creek, with a balcony off every living room.',a:'creekside deck, pool, badminton court, library'},
+{n:'Shreeji Arcade',t:'Commercial',p:'Kandivali West',s:'New launch',when:'Possession September 2028',c:[[0,320,95],[0,780,225]],art:'arcade',d:'Street-facing shops under a shaded arcade, with clinics and studios above.',a:'shaded frontage, service lift, visitor parking, power backup'}];
+const cr=l=>l>=100?'₹'+(l/100).toFixed(2).replace(/\.?0+$/,'')+' crore':'₹'+(+l.toFixed(1))+' lakh';
+const size=p=>p.t==='Commercial'?p.c[0][1]+' to '+p.c.at(-1)[1].toLocaleString('en-IN')+' sq ft':(p.c.length>2?p.c.slice(0,-1).map(c=>c[0]).join(', '):p.c[0][0])+' and '+p.c.at(-1)[0]+' BHK';
+/* ---------- illustration: light comes from the left ---------- */
+let uid=0;
+const R=(x,y,w,h,f,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${o}/>`;
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const W={wall:'#fbe6dc',shade:'#c98f92',slab:'#fff6ef',glass:'#4e8791',lit:'#ffdf9e'},G={wall:'#86b5bb',shade:'#2f6873',slab:'#d5ecec',glass:'#3f7f8a',lit:'#ffe3ab'};
+function tower(x,base,w,fl,fh,o={}){const c=o.c||W,r=rnd(x*7+fl*131+3),y=base-fl*fh,sd=w*.26,bays=o.bays||Math.max(3,Math.round(w/34)),bw=w/bays;let a='',b='',s='',bal='',side='';
+for(let i=0;i<fl;i++){const Y=y+i*fh;for(let j=0;j<bays;j++){const X=x+j*bw+(o.glass?1.5:bw*.16),ww=o.glass?bw-3:bw*.68,d=`M${X} ${Y+fh*.2}h${ww}v${fh*(o.glass?.72:.62)}h${-ww}z`;r()<(o.glow??.33)?b+=d:a+=d}
+s+=`M${x-3} ${Y}h${w+3}v${Math.max(1.5,fh*.1)}h${-w-3}z`;side+=`M${x+w+sd*.25} ${Y+fh*.25}h${sd*.45}v${fh*.5}h${-sd*.45}z`;
+if(o.bal)for(const j of [0,bays-(bays>3?2:1)]){const X=x+j*bw-(j?0:7),q=bw*(bays>3?1.7:1.2);bal+=`M${X} ${Y+fh*.62}h${q}v${fh*.28}q0 ${fh*.12} -5 ${fh*.12}h${-(q-10)}q-5 0 -5 ${-fh*.12}z`}}
+return R(x+w,y+10,sd,base-y-10,c.shade)+R(x,y,w,base-y,c.wall)+`<path d="${side}" fill="#154c57" opacity=".55"/><path d="${a}" fill="${c.glass}"/><path d="${b}" fill="${c.lit}"/><path d="${s}" fill="${c.slab}"/><path d="${bal}" fill="${o.balc||'#fffaf5'}" opacity=".93"/>`+R(x,y,4,base-y,'#fff','opacity=".6"')
++(o.glass?R(x+w*.15,y-16,w*.7,16,c.shade):`<path d="M${x-6} ${y}v-9h${w+12}v9z" fill="#fff6ef"/>`+R(x+w*.28,y-34,w*.44,25,c.wall)+R(x+w*.72,y-34,w*.1,25,c.shade)+R(x+w*.24,y-40,w*.62,6,'#fff6ef'))}
+const tree=(x,y,r,k='#1f6f5c')=>R(x-r*.07,y-r*.8,r*.14,r*.8,'#54434a')+`<path d="M${x-r} ${y-r*.8}q${-r*.25} ${-r*.65} ${r*.4} ${-r*.75}q${r*.25} ${-r*.75} ${r*.9} ${-r*.4}q${r*.75} ${-r*.05} ${r*.6} ${r*.65}q${r*.25} ${r*.55} ${-r*.5} ${r*.55}z" fill="${k}"/><path d="M${x-r*.8} ${y-r*.95}q0 ${-r*.5} ${r*.45} ${-r*.45}q${r*.2} ${-r*.5} ${r*.6} ${-r*.35}q${-r*.6} ${r*.2} ${-r*.5} ${r*.6}z" fill="#6fae86" opacity=".7"/>`;
+const palm=(x,y,h)=>`<path d="M${x} ${y}q${h*.07} ${-h*.5} ${h*.02} ${-h}" stroke="#4a3d45" stroke-width="${h*.045}" fill="none"/>`+[-165,-135,-100,-70,-40,-12].map(d=>{const a=d*Math.PI/180,l=h*.42,X=x+h*.02,Y=y-h,ex=X+Math.cos(a)*l,ey=Y+Math.sin(a)*l*.5+h*.14;return `<path d="M${X} ${Y}Q${X+Math.cos(a)*l*.6} ${Y+Math.sin(a)*l-h*.03} ${ex} ${ey}Q${X+Math.cos(a)*l*.45} ${Y+Math.sin(a)*l*.55} ${X} ${Y}Z" fill="#175a50"/>`}).join('');
+const sky=(w,h,st)=>{const i='g'+uid++;return `<defs><linearGradient id="${i}" x2="0" y2="1">${st.map((c,k)=>`<stop offset="${k/(st.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient></defs>`+R(0,0,w,h,`url(#${i})`)};
+const far=(w,base,s,k,f)=>{const r=rnd(s);let d=`M0 ${base}`;for(let x=0;x<w;){const q=24+r()*48,h=(30+r()*110)*k;d+=`V${base-h}h${q}`;x+=q}return `<path d="${d}V${base}z" fill="${f}"/>`};
+const hill=(w,y,a,f)=>`<path d="M0 ${y}C${w*.15} ${y-a} ${w*.3} ${y-a*.2} ${w*.45} ${y-a*.6}S${w*.75} ${y-a*1.3} ${w} ${y-a*.3}V${y+300}H0z" fill="${f}"/>`;
+const DUSK=['#0a4b57','#2f7480','#c98d95','#f8b9ab','#ffdcc4'];
+$('sky').innerHTML=sky(1600,900,DUSK)+`<circle cx="840" cy="560" r="62" fill="#fff0d2"/>`+`<path d="M330 420q60 -26 130 -8q60 -28 140 4q70 -4 110 14H300q10 -10 30 -10z" fill="#ffd9d0" opacity=".45"/>`
++hill(1600,690,120,'#c58a96')+far(1600,710,77,1,'#a97a8a')+far(1600,725,41,.65,'#7d6b7e')
++tower(890,770,96,17,23,{c:G,glass:1,glow:.22})+tower(1420,775,120,20,25,{bal:1})+tower(1030,785,124,24,27,{bal:1})+tower(1225,790,138,21,28,{bal:1,balc:'#ffe9e2'})+tower(700,775,104,9,24)
++R(980,742,470,54,'#fbe6dc')+R(970,734,490,10,'#fff6ef')+Array.from({length:12},(_,i)=>`<path d="M${992+i*38} 796v-28q13 -22 26 0v28z" fill="#ffd995"/>`).join('')
++`<path d="M0 775C300 745 600 790 900 785S1400 780 1600 792V900H0z" fill="#1d5f55"/>`+[40,130,215,330,430,540,640,830,905,1475,1555].map((x,i)=>tree(x,800+i%3*8,42+i%4*9,i%2?'#1f6f5c':'#2b7d63')).join('')
++`<path d="M560 850Q900 805 1600 822V900H520z" fill="#5f97a0"/><path d="M1040 836h190v5h-190zM1090 852h110v4h-110zM1240 846h150v5h-150zM880 858h120v4h-120z" fill="#ffd9c2" opacity=".8"/>`+palm(1190,825,120)+palm(1395,828,140)+palm(985,832,105);
+const ART={
+mayur:()=>sky(600,340,DUSK)+far(600,300,9,.7,'#a97a8a')+tower(190,310,86,11,18,{bal:1})+tower(325,315,94,13,18,{bal:1,balc:'#ffe3e0'}),
+kadamb:()=>sky(600,340,['#ffc9b8','#ffdccb','#fff0e2'])+hill(600,270,60,'#e5a9a6')+tower(130,310,150,7,27,{bal:1,glow:.15})+tower(330,314,150,8,27,{bal:1,glow:.15}),
+one:()=>sky(900,340,['#0a3f4a','#2b6f7b','#dd9c9c'])+far(900,305,23,.8,'#5b6576')+tower(330,315,190,13,20.5,{c:G,glass:1,glow:.4})+tower(570,315,120,8,20.5,{c:G,glass:1,glow:.3}),
+yamuna:()=>sky(900,340,['#e98f98','#f9b9a9','#ffe0c4'])+`<circle cx="180" cy="190" r="40" fill="#fff3d8"/>`+hill(900,270,70,'#c98795')+tower(400,285,100,10,18,{bal:1})+tower(560,285,100,11,18,{bal:1})+tower(720,285,100,9,18,{bal:1})+R(0,283,900,60,'#5f97a0')+R(380,300,190,4,'#ffd9c2')+R(590,313,150,4,'#ffd9c2')+R(120,297,120,4,'#fff0d2')+R(150,310,70,4,'#fff0d2'),
+arcade:()=>sky(600,340,['#125563','#6f8f98','#f5b8ac'])+far(600,300,51,.8,'#7d6b7e')+tower(120,250,330,4,32,{bays:9,glow:.5})+R(105,246,375,10,'#fff6ef')+R(120,256,330,58,'#fbe6dc')+R(450,256,86,58,'#c98f92')+Array.from({length:6},(_,i)=>`<path d="M${130+i*54} 314v-26q20 -34 40 0v26z" fill="${i%2?'#ffd995':'#ffe9bd'}"/>`).join(''),
+town:()=>sky(900,340,['#3b8791','#eeb0a8','#ffe0c8'])+hill(900,250,80,'#cf949b')+[[90,8],[230,10],[560,11],[700,9]].map(([x,f],i)=>tower(x,268,88,f,18,{bal:1,balc:i%2?'#ffe3e0':'#fffaf5'})).join('')+R(0,262,900,80,'#2b7d63')+`<path d="M180 340Q330 270 520 285T820 340z" fill="#7fb4ba"/><path d="M330 312h170v4h-170zM400 324h210v4h-210z" fill="#ffe0c8"/>`};
+const art=p=>{const w=/one|yamuna|town/.test(p.art)?900:600,g=p.art==='yamuna'?'':p.art==='town'?tree(60,290,30)+tree(200,285,26,'#1f6f5c')+tree(500,285,28,'#1f6f5c')+tree(850,295,36):R(0,308,w,40,'#1d5f55')+tree(50,322,38)+tree(105,326,28,'#2b7d63')+tree(w-50,324,42)+palm(w-115,324,86);
+return `<svg viewBox="0 0 ${w} 340" preserveAspectRatio="${p.art==='town'?'xMin':'xMid'}YMax slice" role="img" aria-label="Illustration of ${p.n}">${ART[p.art]()+g}</svg>`};
+/* township panorama, labelled in place */
+const tag=(x,y,s,b)=>{const w=s.length*9.6+28;return `<path d="M${x} ${y+17}V${b}" stroke="#fff" stroke-width="2"/>`+R(x-w/2,y-17,w,34,'#fff','rx="2"')+`<text x="${x}" y="${y+6}" text-anchor="middle">${s}</text>`};
+$('plan').innerHTML=sky(1600,520,['#0a4b57','#4e858e','#efb0a8','#ffdcc4'])+hill(1600,340,110,'#c58a96')
++tower(330,400,96,12,20,{bal:1})+tower(470,400,96,14,20,{bal:1,balc:'#ffe3e0'})+tower(1080,400,96,13,20,{bal:1})+tower(1220,400,96,11,20,{bal:1,balc:'#ffe3e0'})
++tower(70,405,190,3,34,{bays:7})+tower(690,398,250,2,36,{bays:8,glow:.7})+tower(1400,405,130,3,34,{bays:4})
++`<path d="M0 392Q800 372 1600 392V520H0z" fill="#2b7d63"/><path d="M0 425Q800 395 1600 425v16Q800 411 0 441z" fill="#f6d9cb"/><path d="M430 520Q560 440 830 440T1230 520z" fill="#7fb4ba"/><path d="M640 474h220v5h-220zM760 494h260v5h-260z" fill="#ffe0c8"/>`
++[30,290,440,610,665,1000,1050,1190,1355,1570].map((x,i)=>tree(x,418+i%2*8,30+i%3*6,i%2?'#1f6f5c':'#17604f')).join('')+palm(560,440,95)+palm(1085,440,100)+palm(1290,450,90)
++tag(165,235,'School',290)+tag(445,60,'Homes',160)+tag(815,255,'Clubhouse',320)+tag(1195,80,'Homes',185)+tag(1465,235,'Market and clinic',298)+tag(930,440,'Lake',470);
+/* ---------- projects ---------- */
+let status='';
+const opts=(el,a)=>el.insertAdjacentHTML('beforeend',a.map(v=>`<option>${v}</option>`).join(''));
+opts($('f-place'),[...new Set(P.map(p=>p.p))].sort());opts($('v-topic'),['Not sure yet',...P.map(p=>p.n),'NRI purchase']);
+$('tabs').innerHTML=['','New launch','Under construction','Ready to move'].map(s=>`<button data-s="${s}">${s||'All'}</button>`).join('');
+function draw(){const t=$('f-type').value,pl=$('f-place').value,b=+$('f-bhk').value,m=+$('f-max').value||1e9;
+const L=P.filter(p=>(!t||p.t===t)&&(!pl||p.p===pl)&&(!status||p.s===status)&&p.c.some(c=>(!b||c[0]===b)&&c[2]<=m)),on=t||pl||b||m<1e9||status;
+$('grid').innerHTML=L.map((p,i)=>`<button class="card ${[0,3,4].includes(i%6)?'wide':''}" data-n="${p.n}">${art(p)}<h3>${p.n}</h3><span class="row"><span>${p.p}</span><b>From ${cr(p.c[0][2])}</b></span><span class="row"><span>${size(p)}</span><span>${p.s}</span></span></button>`).join('');
+$('count').innerHTML=(L.length?`${L.length} project${L.length>1?'s':''}`:'No projects match. Try a wider budget or another location.')+(on?' <button id="clear">Clear filters</button>':'');
+for(const x of $('tabs').children)x.setAttribute('aria-pressed',x.dataset.s===status)}
+const clear=()=>{$('find').reset();status='';draw()};
+$('find').onsubmit=e=>{e.preventDefault();draw();$('projects').scrollIntoView()};$('find').onchange=draw;
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){status=b.dataset.s;draw()}};
+$('count').onclick=e=>{if(e.target.id==='clear')clear()};
+let cur;function open(p){cur=p;$('d-art').innerHTML=art(p);$('d-name').textContent=p.n;$('d-text').textContent=p.d;$('d-am').textContent=p.a;
+$('d-list').innerHTML=[['Location',p.p],['Status',p.when],...p.c.map(c=>[(c[0]?c[0]+' BHK, ':'Unit, ')+c[1].toLocaleString('en-IN')+' sq ft carpet','From '+cr(c[2])])].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');$('dlg').showModal();$('dlg').scrollTop=0}
+$('grid').onclick=e=>{const c=e.target.closest('.card');if(c)open(P.find(p=>p.n===c.dataset.n))};
+$('see').onclick=()=>open(P[0]);$('shut').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('d-go').onclick=()=>{$('dlg').close();$('v-topic').value=cur.n;$('contact').scrollIntoView();$('v-name').focus({preventScroll:true})};
+$('d-emi').onclick=()=>{$('dlg').close();$('e-price').value=cur.c[0][2];emi();$('emi').scrollIntoView()};
+/* ---------- EMI ---------- */
+function emi(){const p=+$('e-price').value,d=+$('e-down').value,r=+$('e-rate').value/1200,n=$('e-term').value*12,l=p*(1-d/100),k=Math.pow(1+r,n),m=l*r*k/(k-1),all=m*n;
+$('o-price').textContent=cr(p);$('o-down').textContent=d+'% ('+cr(p*d/100)+')';$('o-rate').textContent=(r*1200).toFixed(2)+'%';$('o-term').textContent=n/12+' years';
+$('r-emi').textContent='₹'+Math.round(m*1e5).toLocaleString('en-IN');const L=Math.round(l*1e5),A=Math.round(all*1e5),f=v=>'₹'+v.toLocaleString('en-IN');$('r-loan').textContent=f(L);$('r-int').textContent=f(A-L);$('r-all').textContent=f(A);$('r-bar').style.width=l/all*100+'%'}
+$('emi').oninput=emi;
+/* ---------- navigation and enquiry ---------- */
+const menu=o=>{$('nav').classList.toggle('open',o);$('menu').setAttribute('aria-expanded',o);$('menu').textContent=o?'Close':'Menu'};
+$('menu').onclick=()=>menu(!$('nav').classList.contains('open'));$('nav').onclick=e=>{if(e.target.closest('a'))menu(false)};
+document.addEventListener('click',e=>{const a=e.target.closest('a');if(a?.dataset.type){clear();$('f-type').value=a.dataset.type;draw()}if(a?.dataset.topic)$('v-topic').value=a.dataset.topic});
+const now=new Date();$('v-day').min=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+/* Connect this handler to your CRM or email service before launch. */
+$('visit').onsubmit=e=>{e.preventDefault();$('said').hidden=false;$('said').textContent='This is a design preview, so your request was not sent. Please call the sales office instead.'};
+draw();emi();
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
