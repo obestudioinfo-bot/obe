@@ -135,7 +135,7 @@ def build(lv):
     # ---- ramps, stairs, lifts, wall tops
     x0, z0, x1, z1 = d['ramp']; xm = (x0+x1)/2; up = lambda xa, ya, xb, yb: (M.strip('ramp', [(xa, ya, z1), (xb, yb, z1)], [(xa, ya, z0), (xb, yb, z0)], lm=False, flip=xb < xa), [M.strip('ramp', [(xa, ya, z), (xb, yb, z)], [(xa, -.02, z), (xb, -.02, z)], lm=False, flip=f) for z in (z0+.01, z1-.01) for f in (True, False)])
     down = lambda a, b: [M.quad('ramp', (a, .008, z1), (1,0,0), (0,0,-1), b-a, z1-z0, False), M.poly('line', (0,.014,0), (1,0,0), (0,0,-1), flip(unary_union([translate(scale(AR, -1.3, 1.3, origin=(0,0)), a+(b-a)*k, (z0+z1)/2) for k in (.3, .7)])), lm=False)]
-    base = unary_union([out, *[r['p'] for r in rooms], *stairs, walls]).buffer(.6, join_style=2).buffer(-.6, join_style=2); M.poly('stair', (0,-.012,0), (1,0,0), (0,0,-1), flip(base), lm=False)
+    base = unary_union([out, *[r['p'] for r in rooms], *stairs, walls]).buffer(.6, join_style=2).buffer(-.6, join_style=2); base = unary_union([Polygon(q.exterior) for q in parts(unary_union([base, box(-18.1, 10, 18.1, 37.5)]) if lv in 'G1' else base)]); M.poly('stair', (0,-.012,0), (1,0,0), (0,0,-1), flip(base), lm=False)
     if lv == 'B': up(x0, .0, x1, h-.05)
     elif lv == 'G': up(x0, .0, xm, 2.6); down(xm, x1)
     elif lv == '1': up(x0, .0, xm, 2.45); down(xm, x1)
