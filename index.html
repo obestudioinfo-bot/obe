@@ -2,187 +2,245 @@
 <html lang="en-IN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shreeji Greens website</title>
-<meta name="claude:search" content="Property website for Shreeji Greens, a two-wing residential and retail building in Pushpak, Navi Mumbai. Visitors pick a flat on a clickable floor plan to see its rooms and sizes, view the podium amenities and shops, estimate a home loan EMI and request a site visit. Dusk building renders with charcoal and leaf green. Also known as a real estate project landing page.">
+<meta name="claude:search" content="Premium property website for Shreeji Greens, a two-wing residential and retail building in Pushpak, Navi Mumbai. Visitors change the evening light on the building, scroll through the podium garden, explore flats floor by floor on an interactive plan, compare shops, estimate a home loan EMI and request a site visit. Beige and deep green with large serif titles. Also known as a real estate project landing page.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Marcellus&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Figtree:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1918);--ink:light-dark(#262220,#f3efec);--soft:light-dark(#5f5753,#c1b8b2);--line:light-dark(#dcd6d2,#47403c);--tint:light-dark(#eef4e8,#22281d);--panel:light-dark(#fff,#2a2624);--char:#2a2523;--leaf:#2f7a34;--link:light-dark(#2a6e2f,#9bd68d);--serif:Marcellus,"Palatino Linotype",Palatino,serif}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--sand:#efe5d5;--pale:#f8f2e8;--dune:#dccbb0;--deep:#1c3a2a;--leaf:#3d6b46;--mist:#c3d6ae;--ink:#22302a;--soft:#5a6259;--line:#cfc0a8;--serif:"Cormorant Garamond",Garamond,"Times New Roman",serif;--pad:max(5vw,20px)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--sand);color:var(--ink);font:17px/1.6 Figtree,"Segoe UI",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3,p,dl,dd,figure,ul{margin:0}ul{padding:0;list-style:none}
-h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.1;text-wrap:balance}
-h1{font-size:clamp(40px,5vw,64px)}h2{font-size:clamp(30px,3.6vw,46px)}h3{font-size:26px}
+h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1;text-wrap:balance;letter-spacing:-.01em;font-variant-numeric:lining-nums}
+h2{font-size:clamp(42px,6vw,84px)}h3{font-size:clamp(30px,3vw,42px)}
 a{color:inherit}img{display:block;max-width:100%;height:auto}[hidden]{display:none!important}
-:focus-visible{outline:3px solid #7cc46f;outline-offset:3px}
-.band{padding:clamp(56px,7vw,104px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
-.dark{background:var(--char);color:#fff}.tint{background:var(--tint)}
-.lead{color:var(--soft);max-width:60ch;margin-top:14px;font-size:17px}.dark .lead{color:#d6cdc7}
-.note{font-size:14px;color:var(--soft);max-width:90ch}.dark .note{color:#c9bfb9}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:2px;background:var(--leaf);color:#fff;font:600 16px Figtree,Arial,sans-serif;text-decoration:none;cursor:pointer}
-.btn:hover{background:#235f28}.btn.line{background:none;border:1px solid currentColor;color:inherit}.btn.line:hover{background:#ffffff1f}
-.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
-label{display:block;font-size:14px;font-weight:500;color:var(--soft)}
-input,select,textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:var(--panel);color:var(--ink);font:16px Figtree,Arial,sans-serif}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,6vw,88px);align-items:start}
-header{position:sticky;top:0;z-index:5;background:var(--char);color:#fff;padding:0 max(5vw,16px)}
-header .in{display:flex;align-items:center;gap:28px;height:72px}
-.logo{font:26px/1 var(--serif);text-decoration:none;margin-right:auto;white-space:nowrap}.logo b{font-weight:400;color:#8fd481}
-nav{display:flex;gap:26px;align-items:center}nav a:not(.btn){text-decoration:none;padding:12px 0;border-bottom:2px solid transparent}nav a:not(.btn):hover{border-color:#8fd481}
-#menu{display:none}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);background:var(--char);color:#fff;min-height:min(780px,calc(100svh - 72px))}
-.hero>div{padding:48px clamp(24px,4vw,64px) 48px max(5vw,16px,calc((100vw - 1240px)/2));align-self:center}
-.hero p{font-size:19px;margin-top:18px;max-width:30ch;color:#e6dfda}
-.hero img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:52% 60%}.hero figure{position:relative;min-height:420px}
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;background:var(--leaf);color:#fff;padding:28px max(5vw,16px)}
-.facts>div{width:100%}.facts b{display:block;font:400 34px/1.15 var(--serif)}
-.facts{padding-inline:max(5vw,16px,calc((100vw - 1240px)/2))}
-/* gallery */
-#gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:36px max(5vw,16px,calc((100vw - 1240px)/2)) 12px;scroll-padding-inline:max(5vw,16px,calc((100vw - 1240px)/2))}
-#gal figure{flex:0 0 min(980px,86vw);scroll-snap-align:start}#gal img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:3px}
-figcaption{margin-top:10px;font-size:16px}
-.top{display:flex;flex-wrap:wrap;gap:20px;justify-content:space-between;align-items:end}.arr{display:flex;gap:8px}
-/* homes */
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:28px 0 24px}
-.tabs button{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:2px;background:none;color:var(--ink);font:500 15px Figtree,Arial,sans-serif;cursor:pointer}
-.tabs [aria-pressed=true]{background:var(--leaf);border-color:var(--leaf);color:#fff}
-.homes{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
-.plan{position:relative;background:#fff;border:1px solid var(--line)}.plan img{width:100%}
-.plan button{position:absolute;padding:0;border:2px solid transparent;background:none;cursor:pointer}
-.plan button:hover{border-color:var(--leaf);background:#2f7a341f}.plan button[aria-pressed=true]{border:4px solid var(--leaf);background:#2f7a3426}
-.plan button.off{background:#ffffffc7}
-.plan span{position:absolute;left:4%;font-size:15px;color:#262220;font-weight:600;width:44%;line-height:1.35}
-#flat{position:sticky;top:92px}
-#f-img{width:100%;height:min(46vh,440px);object-fit:contain;background:#fff;border:1px solid var(--line);padding:14px}
-.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 20px;margin:20px 0 10px}.hd b{font:400 24px var(--serif)}
-.rooms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:32px}
-dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}dd{font-weight:600;text-align:right}
-.am{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);gap:clamp(28px,5vw,72px);align-items:start;margin-top:40px}
-.am img{width:100%;border-radius:3px}.am dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:40px;font-size:17px}.dark dl div{border-color:#ffffff38}
-.am h3{margin-bottom:12px}.am dl+h3{margin-top:36px}
-.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-top:36px;align-items:start}
-.pan{overflow-x:auto;background:#fff;border:1px solid var(--line);padding:10px;margin:14px 0}.pan img{height:300px;max-width:none}
-.rng{margin-top:22px}.rng label{display:flex;justify-content:space-between;font-size:16px}.rng output{color:var(--ink);font-weight:600}
-input[type=range]{padding:0;border:0;background:none;accent-color:var(--leaf);min-height:44px;margin:0}
-.res{background:var(--char);color:#fff;padding:clamp(24px,4vw,44px);border-radius:3px}
-.res strong{display:block;font:400 clamp(40px,5vw,60px)/1.1 var(--serif);margin:6px 0 26px}
-.bar{display:flex;height:16px;background:#8fd481;border-radius:2px;overflow:hidden}.bar i{background:#fff}
-.res dl{margin:12px 0 18px}.res dl div{border-color:#ffffff38}.res .note{color:#d6cdc7}
-.key::before{content:"";display:inline-block;width:12px;height:12px;margin-right:9px;background:#fff}.key.int::before{background:#8fd481}
-#visit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;background:var(--panel);color:var(--ink);padding:clamp(20px,3vw,36px);border-radius:3px}
-#visit .full{grid-column:1/-1}
-.addr{margin-top:32px;display:grid;gap:18px}.addr b{display:block;font-weight:500;color:#a9dd9d;font-size:14px}
-footer{background:#1c1817;color:#ddd4ce;padding:48px max(5vw,16px) 40px}footer .in{display:grid;gap:18px}footer .note{color:#b9aea8}
+:focus-visible{outline:3px solid #6f9b62;outline-offset:3px}
+.band{padding:clamp(72px,9vw,144px) var(--pad)}.in{max-width:1320px;margin:auto}
+.lead{max-width:52ch;margin-top:22px;font-size:19px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);max-width:95ch}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 30px;border:1px solid var(--deep);border-radius:27px;background:var(--deep);color:#fff;font:500 16px Figtree,Arial,sans-serif;text-decoration:none;cursor:pointer;transition:background .25s,color .25s}
+.btn:hover{background:var(--leaf);border-color:var(--leaf)}.btn.line{background:none;color:inherit;border-color:currentColor}.btn.line:hover{background:var(--deep);color:#fff}
+/* header */
+header{position:sticky;top:0;z-index:9;background:var(--sand);padding:0 var(--pad)}
+header .in{display:flex;align-items:center;gap:32px;height:76px}
+.logo{font:600 29px/1 var(--serif);text-decoration:none;margin-right:auto;color:var(--deep);white-space:nowrap}
+nav{display:flex;gap:30px;align-items:center;font-size:16px}nav a:not(.btn){text-decoration:none;padding:12px 0;background:linear-gradient(var(--deep),var(--deep)) 0 calc(100% - 9px)/0 1px no-repeat;transition:background-size .3s}nav a:not(.btn):hover{background-size:100% 1px}
+nav .btn,#menu{min-height:46px;padding:0 24px}#menu{display:none}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:min(860px,calc(100svh - 76px));gap:clamp(24px,3vw,56px)}
+.hero>div{padding:32px 0 48px max(5vw,20px,calc((100vw - 1320px)/2));display:flex;flex-direction:column;justify-content:center}
+h1{font-size:clamp(72px,9.4vw,158px);line-height:.82;color:var(--deep);margin-left:-.03em}
+.hero p{font-size:20px;max-width:29ch;margin-top:36px}.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
+.sky{position:relative;overflow:hidden;border-radius:clamp(90px,15vw,240px) 0 0 0;background:var(--deep);min-height:480px}
+.sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 70%;opacity:0;transition:opacity 1.6s ease}.sky img.on{opacity:1}
+.time{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;background:var(--pale);border-radius:27px;padding:4px}
+.time button,.pill button{min-height:46px;padding:0 22px;border:0;border-radius:23px;background:none;color:var(--ink);font:500 15px Figtree,Arial,sans-serif;cursor:pointer;white-space:nowrap;transition:background .3s,color .3s}
+.time [aria-pressed=true],.pill [aria-pressed=true]{background:var(--deep);color:#fff}
+/* statement */
+.deep{background:var(--deep);color:#f4eddf}.deep .lead,.deep .note{color:#cbd6c6}
+.say{font:500 clamp(34px,4.7vw,68px)/1.08 var(--serif);max-width:20em;text-wrap:balance}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin-top:clamp(48px,6vw,88px)}
+.facts div{border-top:1px solid #f4eddf55;padding-top:18px;color:#cbd6c6}.facts b{display:block;font:500 clamp(40px,4.4vw,62px)/1.05 var(--serif);color:#fff;font-variant-numeric:lining-nums}
+/* garden story: sticky picture, steps scroll past */
+.story{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);background:var(--pale)}
+.stage{position:sticky;top:76px;height:calc(100vh - 76px);height:calc(100svh - 76px);overflow:hidden;border-radius:0 clamp(90px,15vw,240px) 0 0;background:var(--deep)}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .9s ease,transform 5s ease-out}.stage img.on{opacity:1;transform:none}
+.step{min-height:82vh;display:flex;flex-direction:column;justify-content:center;padding:40px var(--pad) 40px clamp(28px,5vw,88px)}
+.step img{display:none}.step h2{font-size:clamp(40px,4.6vw,66px);color:var(--deep)}
+.step ul{margin-top:26px;max-width:420px}.step li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line)}.step li b{font-weight:500;white-space:nowrap}
+/* explorer */
+.bar1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 48px;align-items:end;margin:44px 0 28px}
+.fl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;max-width:560px}
+.fl output{font:500 40px/1 var(--serif);color:var(--deep);font-variant-numeric:lining-nums;min-width:4.3em}
+.pill{display:flex;flex-wrap:wrap;background:var(--pale);border-radius:27px;padding:4px}
+input[type=range]{display:block;width:100%;height:44px;margin:0;padding:0;border:0;background:none;accent-color:var(--deep)}
+.plan{position:relative;background:var(--pale);border-radius:6px;padding:0}
+.plan>div{position:relative;aspect-ratio:1910/920}.plan img{width:100%;height:100%;mix-blend-mode:multiply}.plan .v{display:none}
+.plan button{position:absolute;left:var(--hl);top:var(--ht);width:var(--hw);height:var(--hh);padding:0;border:1px solid transparent;background:none;cursor:pointer;transition:background .25s,border-color .25s;display:grid;place-items:center}
+.plan button span{font:600 14px/1 Figtree,Arial,sans-serif;background:var(--pale);color:var(--deep);border-radius:14px;padding:7px 10px;box-shadow:0 1px 4px #1c3a2a40}
+.plan button:hover{background:#3d6b4640;border-color:var(--leaf)}
+.plan button[aria-pressed=true]{background:#1c3a2a66;border-color:var(--deep)}.plan button[aria-pressed=true] span{background:var(--deep);color:#fff}
+.plan button.off{background:#f8f2e8c4;border-color:transparent}.plan button.off span{opacity:.45}
+.road{position:absolute;right:16px;bottom:12px;font-size:14px;color:var(--soft)}
+#flat{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);margin-top:36px;align-items:center;scroll-margin-top:92px}
+#f-img{width:100%;height:clamp(320px,42vw,540px);object-fit:contain;background:#fff;border-radius:6px;padding:22px}
+.big{font:500 clamp(46px,5vw,74px)/1 var(--serif);color:var(--deep);font-variant-numeric:lining-nums;margin:10px 0 18px}
+dl div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line)}dd{font-weight:500;text-align:right}
+/* shops */
+.lvl{display:flex;gap:4px;align-items:flex-end;margin-top:36px}
+.lvl div{flex:var(--w) 1 0;height:calc(var(--d)*7px);background:var(--deep);color:#fff;border-radius:18px 18px 0 0;padding:16px 4px;text-align:center;font-size:14px;line-height:1.35;transition:background .3s}
+.lvl div:hover{background:var(--leaf)}.lvl b{display:block;font:500 clamp(20px,2vw,30px)/1.1 var(--serif);font-variant-numeric:lining-nums;margin-bottom:4px}
+.street{background:var(--dune);padding:14px 20px;font-size:15px;border-radius:0 0 6px 6px}
+/* emi */
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,7vw,112px);align-items:start}
+.rng{margin-top:24px}.rng label{display:flex;justify-content:space-between;font-size:17px}.rng output{font-weight:600}
+.deep input[type=range]{accent-color:var(--mist)}
+.res{background:var(--sand);color:var(--ink);padding:clamp(28px,4vw,56px);border-radius:clamp(60px,9vw,130px) 6px 6px 6px;padding-top:clamp(56px,6vw,84px)}
+.res .bar{display:flex;height:12px;background:var(--dune);border-radius:6px;overflow:hidden}.bar i{background:var(--leaf)}.res dl{margin:20px 0}.res dl div:first-child{border:0}.res .note{color:var(--soft)}
+.key::before{content:"";display:inline-block;width:12px;height:12px;border-radius:6px;margin-right:10px;background:var(--leaf)}.key.int::before{background:#bfa982}
+/* contact */
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 28px}.f .full{grid-column:1/-1}
+.f label{font-size:15px;color:var(--soft)}
+.f input,.f select,.f textarea{display:block;width:100%;min-height:50px;padding:10px 0;border:0;border-bottom:1px solid #8d8672;border-radius:0;background:none;color:var(--ink);font:18px Figtree,Arial,sans-serif}
+.f :is(input,select,textarea):focus{outline:0;border-color:var(--deep);box-shadow:0 1px 0 var(--deep)}
+.addr{margin-top:40px;display:grid;gap:20px}.addr b{display:block;font-weight:500;color:var(--leaf);font-size:15px}
+footer{background:var(--deep);color:#cbd6c6;padding:clamp(48px,6vw,88px) var(--pad) 40px}
+footer .logo{display:block;font-size:clamp(64px,13vw,200px);line-height:.85;font-weight:500;color:#f4eddf}footer .note{color:#cbd6c6;margin-top:40px}
 #dock{display:none}
-@media(max-width:980px){
-#menu{display:inline-flex;padding:0 18px;min-height:44px}
-nav{display:none;position:absolute;top:72px;left:0;right:0;background:var(--char);flex-direction:column;align-items:stretch;gap:0;padding:8px max(5vw,16px) 24px}
-nav.open{display:flex}nav a:not(.btn){border-bottom:1px solid #ffffff2e}nav .btn{margin-top:18px}}
-@media(max-width:820px){.am dl{grid-template-columns:minmax(0,1fr)}.hero{grid-template-columns:minmax(0,1fr);min-height:0}.hero figure{order:-1;min-height:min(56svh,560px)}.hero>div{padding:32px max(5vw,16px) 40px}
-.homes,.two,.shop{grid-template-columns:minmax(0,1fr)}#flat{position:static;scroll-margin-top:84px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.hero .acts{display:none}.facts b{font-size:27px}#f-img{height:auto;max-height:420px}#gal{padding-top:24px}.am{grid-template-columns:minmax(0,1fr)}.am img{max-width:320px;margin:auto}.am dl,.rooms{grid-template-columns:minmax(0,1fr)}
-#dock{display:grid;grid-template-columns:1fr 1fr;position:sticky;bottom:0;z-index:4}#dock a{border-radius:0;min-height:54px}#dock a:first-child{background:#1c1817}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:1000px){
+#menu{display:inline-flex}nav{display:none;position:absolute;top:76px;left:0;right:0;background:var(--sand);flex-direction:column;align-items:stretch;gap:0;padding:8px var(--pad) 28px}
+nav.open{display:flex}nav a:not(.btn){border-top:1px solid var(--line);padding:14px 0;font-size:18px}nav .btn{margin-top:14px;min-height:54px}
+.bar1{grid-template-columns:minmax(0,1fr)}.pill{justify-self:start}}
+@media(max-width:820px){
+.facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+#flat,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+.hero{grid-template-columns:minmax(0,1fr);gap:0}.hero>div{padding:28px var(--pad) 36px}h1{font-size:clamp(76px,23vw,150px)}.hero p{margin-top:24px}.sky{min-height:min(120vw,680px);margin-left:var(--pad)}
+.story{grid-template-columns:minmax(0,1fr)}.stage{display:none}.step{min-height:0;padding:0 var(--pad) 64px}.step:first-of-type{padding-top:64px}
+.step img{display:block;width:calc(100% + var(--pad));max-width:none;aspect-ratio:4/3;object-fit:cover;border-radius:0 90px 0 0;margin:0 0 28px calc(var(--pad)*-1)}
+.plan>div{aspect-ratio:920/1910}.plan .v{display:block}.plan .h{display:none}.plan button{left:var(--vl);top:var(--vt);width:var(--vw);height:var(--vh)}.plan button span{font-size:13px;padding:6px 7px}.road{right:auto;left:14px;bottom:auto;top:44%;width:34%}
+.lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.lvl div{height:auto;border-radius:14px 14px 0 0}
+#f-img{height:auto;max-height:430px;padding:12px}
+.hero .acts{display:none}#dock{display:grid;grid-template-columns:1fr 1fr;position:sticky;bottom:0;z-index:8}#dock a{border-radius:0;border:0;min-height:56px}#dock a:first-child{background:var(--dune);color:var(--deep)}}
+@media(max-width:480px){.time button{padding:0 15px}.fl{grid-template-columns:minmax(0,1fr);gap:4px}.pill{border-radius:20px}.f{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style></head><body>
-<header><div class="in"><a class="logo" href="#home">Shreeji <b>Greens</b></a>
+<header><div class="in"><a class="logo" href="#home">Shreeji Greens</a>
 <button class="btn line" id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
-<nav id="nav" aria-label="Main"><a href="#homes">Homes and plans</a><a href="#amenities">Amenities</a><a href="#shops">Shops</a><a href="#emi">EMI calculator</a><a class="btn" href="#contact">Book a site visit</a></nav></div></header>
+<nav id="nav" aria-label="Main"><a href="#garden">The garden</a><a href="#homes">Homes</a><a href="#shops">Shops</a><a href="#emi">EMI calculator</a><a class="btn" href="#contact">Book a site visit</a></nav></div></header>
 <main>
-<section class="hero" id="home"><div><h1>Shreeji Greens</h1><p>1, 2 and 3 BHK homes above a garden podium, with shops on the street. Sector&nbsp;8, Pushpak, Navi Mumbai.</p><div class="acts"><a class="btn" href="#homes">Choose your home</a><a class="btn line" href="#contact">Book a site visit</a></div></div>
-<figure><img src="assets/hero.webp" width="1800" height="1440" alt="Shreeji Greens at dusk, two wings with lit edges above a curved podium"></figure></section>
-<section class="facts" aria-label="Project facts"><div><b>2 wings</b>nine homes each on a typical floor</div><div><b>3rd to 18th</b>residential floors</div><div><b>3 lifts</b>and a fire lift in each wing</div><div><b>24 m road</b>along the shopfront</div></section>
+<section class="hero" id="home"><div><h1>Shreeji Greens</h1><p>1, 2 and 3 BHK homes around a private garden in Sector&nbsp;8, Pushpak, Navi Mumbai.</p><div class="acts"><a class="btn" href="#homes">Find your home</a><a class="btn line" href="#garden">Walk the garden</a></div></div>
+<div class="sky" style="padding:0" id="sky"><img src="assets/sunset.webp" class="on" alt="Shreeji Greens at sunset, two wings above a curved podium"><img src="assets/evening.webp" alt=""><img src="assets/hero.webp" alt=""><div class="time" role="group" aria-label="Time of evening"><button aria-pressed="true">Sunset</button><button aria-pressed="false">Dusk</button><button aria-pressed="false">Night</button></div></div></section>
 
-<section class="band" style="padding-inline:0"><div style="padding:0 max(5vw,16px)"><div class="in top"><h2>See the building</h2><div class="arr"><button class="btn" id="prev">Previous</button><button class="btn" id="next">Next</button></div></div></div>
-<div id="gal" tabindex="0" role="region" aria-label="Project images">
-<figure><img src="assets/front.webp" alt="The building at dusk seen from the podium garden side"><figcaption>Both wings, facing the podium garden</figcaption></figure>
-<figure><img src="assets/pool.webp" loading="lazy" alt="Swimming pool lined with palms"><figcaption>Swimming pool and deck</figcaption></figure>
-<figure><img src="assets/garden.webp" loading="lazy" alt="Lawn with pergola seating beside the pool"><figcaption>Central lawn and pergola seating</figcaption></figure>
-<figure><img src="assets/temple.webp" loading="lazy" alt="Ganesha temple with the children’s play area behind"><figcaption>Temple and children’s play area</figcaption></figure>
-<figure><img src="assets/aerial.webp" loading="lazy" alt="Aerial view of the building, podium pool and sports court"><figcaption>Podium garden and sports court from above</figcaption></figure></div></section>
+<section class="band deep"><div class="in"><p class="say">Two wings hold a garden between them, lifted three floors above the street.</p>
+<div class="facts"><div><b>16</b>residential floors, from the 3rd to the 18th</div><div><b>9</b>homes in each wing on a typical floor</div><div><b>3 + 1</b>lifts and a fire lift in each wing</div><div><b>24 m</b>wide road along the shopfront</div></div></div></section>
 
-<section class="band tint" id="homes"><div class="in"><h2>Choose your home</h2><p class="lead">Tap a flat on the plan to see its layout and room sizes. This is the typical floor, used on levels 4 to 7, 9 to 12 and 14 to 17.</p>
-<div class="tabs" id="tabs" role="group" aria-label="Home size"></div>
-<div class="homes"><div class="plan" id="plan"><img src="assets/plans/typical.webp" width="1100" height="2284" alt="Typical floor plan with Wing B at the top and Wing A by the road"><span style="top:32%">Wing B<br>garden side to the left</span><span style="top:64%">Wing A<br>nearest the road</span></div>
-<div id="flat" aria-live="polite"><img id="f-img" alt=""><div class="hd"><h3 id="f-name"></h3><b id="f-area"></b></div><dl class="rooms" id="f-rooms"></dl><p class="note" id="f-note" style="margin-top:14px"></p><div class="acts" style="margin-top:18px"><button class="btn" id="f-ask">Ask about this home</button></div></div></div>
-<p class="note" style="margin-top:32px">Homes on the 3rd floor add open terraces of up to 535 sq ft. Some 18th floor homes have a 140 sq ft terrace in place of a bedroom. Areas are as marked on the sale plan of 18 August 2026 and are not RERA carpet areas. Sizes are for unfinished units and may change with final approval.</p></div></section>
+<section class="story" id="garden"><div class="stage" id="stage" aria-hidden="true"></div><div id="steps"></div></section>
 
-<section class="band dark" id="amenities"><div class="in"><h2>A garden on the third floor</h2><p class="lead">The podium between the wings is kept for residents, with a jogging track running through it.</p>
-<div class="am"><img src="assets/plans/podium.webp" loading="lazy" width="1000" height="1962" alt="Podium plan with pool, lawn, senior citizen area, temple, fish pond and play area"><div><h3>On the podium</h3><dl id="a-list"></dl><h3>At ground level</h3><dl><div><dt>Multipurpose court</dt></div><div><dt>Box cricket turf</dt></div><div><dt>Double-height lobbies</dt><dd>both wings</dd></div><div><dt>Parking</dt><dd>ground, 1st and 2nd</dd></div></dl></div></div></div></section>
+<section class="band" id="homes"><div class="in"><h2>Find your home</h2><p class="lead">Slide to a floor, then choose a flat on the plan.</p>
+<div class="bar1"><div class="fl"><output id="o-fl" for="fl"></output><input type="range" id="fl" min="3" max="18" value="12" aria-label="Floor"></div><div class="pill" id="tabs" role="group" aria-label="Home size"></div></div>
+<div class="plan"><div id="plan"><img class="h" id="p-h" alt="Floor plan, Wing A on the left and Wing B on the right"><img class="v" id="p-v" alt="Floor plan, Wing B at the top and Wing A at the bottom"></div></div>
+<p class="note" id="p-note" style="margin-top:14px" aria-live="polite"></p>
+<div id="flat"><img id="f-img" alt=""><div aria-live="polite"><h3 id="f-name"></h3><p class="big" id="f-area"></p><dl id="f-rooms"></dl><div class="acts" style="margin-top:26px"><button class="btn" id="f-ask">Ask about this home</button></div></div></div>
+<p class="note" style="margin-top:44px">Room sizes are in feet and inches. Areas are as marked on the sale plan of 18 August 2026 and are not RERA carpet areas. Sizes are for unfinished units and may change with final approval.</p></div></section>
 
-<section class="band" id="shops"><div class="in"><h2>Shops on a 24 metre road</h2><p class="lead">Two levels of retail at the front of the building, each shop with its own washroom.</p>
-<div class="shop"><div><h3>Ground floor, 755 to 1,560 sq ft</h3><div class="pan" tabindex="0" role="region" aria-label="Ground floor shop plan"><img src="assets/plans/shops-ground.webp" loading="lazy" alt="Ground floor shops 1 to 10 with sizes"></div><p class="note">Frontages of 10 ft to 16 ft 9 in, up to 46 ft 9 in deep.</p></div>
-<div><h3>First floor, 490 to 1,065 sq ft</h3><div class="pan" tabindex="0" role="region" aria-label="First floor shop plan"><img src="assets/plans/shops-first.webp" loading="lazy" alt="First floor shops 1 to 17 with sizes"></div><p class="note">Reached by a separate stair and lift, with a shared lobby.</p></div></div></div></section>
+<section class="band" id="shops" style="background:var(--pale)"><div class="in"><div class="top"><h2>Shops on the main road</h2><p class="lead">Two levels of retail at the front of the building, each shop with its own washroom.</p></div>
+<div class="pill" id="s-tabs" role="group" aria-label="Shop level" style="display:inline-flex;margin-top:36px;background:var(--sand)"><button data-s="0">Ground floor</button><button data-s="1">First floor, front</button><button data-s="2">First floor, back</button></div>
+<div class="lvl" id="lvl"></div><div class="street" id="street"></div></div></section>
 
-<section class="band tint" id="emi"><div class="in two"><div><h2>Plan your monthly payment</h2><p class="lead">Set your own budget. Ask our team for current prices.</p>
+<section class="band deep" id="emi"><div class="in two"><div><h2>Plan your monthly payment</h2><p class="lead">Set your own budget. Ask our team for current prices.</p>
 <div class="rng"><label for="e-price">Your budget<output id="o-price"></output></label><input type="range" id="e-price" min="40" max="400" step="5" value="100"></div>
 <div class="rng"><label for="e-down">Down payment<output id="o-down"></output></label><input type="range" id="e-down" min="10" max="80" step="5" value="25"></div>
 <div class="rng"><label for="e-rate">Interest rate<output id="o-rate"></output></label><input type="range" id="e-rate" min="6" max="13" step="0.05" value="8.5"></div>
 <div class="rng"><label for="e-term">Loan term<output id="o-term"></output></label><input type="range" id="e-term" min="5" max="30" value="20"></div></div>
-<div class="res" aria-live="polite">Monthly EMI<strong id="r-emi"></strong><div class="bar"><i id="r-bar"></i></div><dl><div><dt class="key">Loan amount</dt><dd id="r-loan"></dd></div><div><dt class="key int">Total interest</dt><dd id="r-int"></dd></div><div><dt>Total repaid</dt><dd id="r-all"></dd></div></dl><p class="note">An estimate only. Your bank sets the final rate and terms.</p></div></div></section>
+<div class="res" aria-live="polite">Monthly EMI<p class="big" id="r-emi"></p><div class="bar"><i id="r-bar"></i></div><dl><div><dt class="key">Loan amount</dt><dd id="r-loan"></dd></div><div><dt class="key int">Total interest</dt><dd id="r-int"></dd></div><div><dt>Total repaid</dt><dd id="r-all"></dd></div></dl><p class="note">An estimate only. Your bank sets the final rate and terms.</p></div></div></section>
 
-<section class="band dark" id="contact"><div class="in two"><div><h2>Come and see the site</h2><p class="lead">Tell us which home you like and pick a day.</p>
+<section class="band" id="contact"><div class="in two"><div><h2>Come and see the site</h2><p class="lead">Tell us which home you like and pick a day.</p>
 <div class="addr"><p><b>Site address</b>Plot 106, Sector 8, Pushpak, Navi Mumbai</p><p hidden><b>Phone</b><a id="c-phone"></a></p><p hidden><b>WhatsApp</b><a id="c-wa"></a></p><p hidden><b>Email</b><a id="c-mail"></a></p><p hidden><b>Sales office</b><span id="c-office"></span></p><p hidden><b>MahaRERA registration</b><span id="c-rera"></span></p><p><b>Architect</b>Destination Architecture Interior Designs, CBD Belapur</p></div></div>
-<form id="visit"><label class="full">Full name<input id="v-name" autocomplete="name" required></label><label>Phone<input id="v-phone" type="tel" autocomplete="tel" required></label><label>Preferred day<input id="v-day" type="date" required></label>
-<label class="full">Interested in<select id="v-topic"><option>Not sure yet</option><option>1 BHK</option><option>2 BHK</option><option>2 BHK with extra room</option><option>3 BHK</option><option>Shop</option></select></label><label class="full">Anything else?<textarea id="v-msg" rows="3"></textarea></label>
+<form id="visit" class="f"><label class="full">Full name<input id="v-name" autocomplete="name" required></label><label>Phone<input id="v-phone" type="tel" autocomplete="tel" required></label><label>Preferred day<input id="v-day" type="date" required></label>
+<label class="full">Interested in<select id="v-topic"><option>Not sure yet</option><option>1 BHK</option><option>1 BHK with terrace</option><option>2 BHK</option><option>2 BHK with extra room</option><option>3 BHK</option><option>Shop</option></select></label><label class="full">Anything else?<textarea id="v-msg" rows="2"></textarea></label>
 <button class="btn full">Request site visit</button><p class="full" id="said" role="status" hidden></p></form></div></section>
 </main>
-<footer><div class="in"><a class="logo" href="#home">Shreeji <b>Greens</b></a><p class="note">Images are artistic impressions. Plans are conceptual and may vary, subject to final approval. Dimensions are rounded from metric, and finished sizes may differ because of structure, plaster and other finishes.</p></div></footer>
-<div id="dock"><a class="btn" href="#homes">Floor plans</a><a class="btn" href="#contact">Book a visit</a></div>
+<footer><div class="in"><a class="logo" href="#home">Shreeji Greens</a><p class="note">Images are artistic impressions. Plans are conceptual and may vary, subject to final approval. Dimensions are rounded from metric, and finished sizes may differ because of structure, plaster and other finishes.</p></div></footer>
+<div id="dock"><a class="btn" href="#homes">Find your home</a><a class="btn" href="#contact">Book a visit</a></div>
 <script>{
-const $=i=>document.getElementById(i);
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Fill these in when ready. Each line appears on the site only once it has a value. */
 const C={phone:'',whatsapp:'',email:'',office:'',rera:''};
 const put=(id,v,h)=>{if(!v)return;const e=$(id);e.textContent=v;if(h)e.href=h;e.parentElement.hidden=false},num=v=>v.replace(/[^\d+]/g,'');
 put('c-phone',C.phone,'tel:'+num(C.phone));put('c-wa',C.whatsapp,'https://wa.me/'+num(C.whatsapp).replace('+',''));put('c-mail',C.email,'mailto:'+C.email);put('c-office',C.office);put('c-rera',C.rera);
-/* Flats on the typical floor, from the sale plan dated 18-08-2026.
-   k: wing + number, t: type, a: marked area (sq ft), r: rooms, w: toilets, b: box on the plan (left, top, width, height in %) */
-const L='Living',D='Dining',K='Kitchen',B='Bedroom';
-const F=[
-{k:'A01',t:'2 BHK',a:1120,b:[52.17,49.63,18.26,15.03],w:2,r:[[L,"15'0 × 10'0"],[D,"3'0 × 8'3"],[K,"10'0 × 7'0"],[B,"11'0 × 10'0"],[B,"10'0 × 9'0"]]},
-{k:'A03',t:'1 BHK',a:755,b:[70.43,64.45,19.78,12.1],w:2,r:[[L,"13'0 × 9'0"],[K,"10'0 × 7'0"],[B,"10'0 × 9'0"]]},
-{k:'A05',t:'2 BHK',a:1265,b:[67.8,88.38,31.3,11.2],w:2,r:[[L,"10'0 × 18'3"],[D,"10'3 × 3'6"],[K,"7'6 × 10'0"],[B,"10'0 × 12'0"],[B,"9'0 × 10'0"]]},
-{k:'A07',t:'3 BHK',a:1650,b:[0.87,88.38,35.9,11.2],w:3,r:[[L,"10'0 × 18'3"],[D,"4'0 × 10'3"],[K,"8'0 × 10'0"],[B,"10'0 × 12'0"],[B,"10'0 × 11'0"],[B,"10'0 × 10'0"]]},
-{k:'A08',t:'2 BHK',a:1150,b:[0.87,74.61,25,11.52],w:2,r:[[L,"10'0 × 15'6"],[D,"4'0 × 7'9"],[K,"10'0 × 7'0"],[B,"10'0 × 11'0"],[B,"9'0 × 10'0"]]},
-{k:'A09',t:'2 BHK',a:1190,b:[25.87,74.61,30.6,11.62],w:2,r:[[L,"10'0 × 15'6"],[D,"7'9 × 3'0"],[K,"7'0 × 10'0"],[B,"10'0 × 11'0"],[B,"9'0 × 10'0"]]},
-{k:'B02',t:'2 BHK',a:1195,b:[0.87,12.98,25,11.99],w:2,r:[[L,"10'0 × 15'6"],[D,"4'0 × 7'9"],[K,"10'0 × 8'0"],[B,"10'0 × 11'0"],[B,"9'0 × 10'0"]]},
-{k:'B03',t:'1 BHK',a:765,b:[22.61,0.26,17.9,11.2],w:2,r:[[L,"9'0 × 14'0"],[K,"9'0 × 6'0"],[B,"9'0 × 10'0"]]},
-{k:'B04',t:'2 BHK',a:1120,b:[40.5,0.79,29.2,10.7],w:2,r:[[L,"9'0 × 16'0"],[D,"10'3 × 3'0"],[K,"7'0 × 9'0"],[B,"9'3 × 11'0"],[B,"9'0 × 9'0"]]},
-{k:'B05',t:'2 BHK with extra room',a:1430,b:[69.7,0.68,29.4,10.8],w:2,r:[['Living and dining',"10'0 × 22'3"],[K,"7'0 × 9'0"],[B,"10'3 × 11'0"],[B,"9'0 × 12'3"],['Extra room',"8'0 × 9'0"]]},
-{k:'B06',t:'1 BHK',a:745,b:[70.43,11.6,19.78,11.6],w:2,r:[[L,"13'0 × 9'0"],[K,"10'0 × 6'6"],[B,"10'0 × 9'0"]]},
-{k:'B08',t:'2 BHK',a:1130,b:[69.89,34.95,18.37,14.85],w:2,r:[[L,"15'0 × 10'0"],[D,"4'0 × 8'3"],[K,"10'0 × 7'0"],[B,"11'0 × 10'0"],[B,"10'0 × 9'0"]]}];
-const twin=(k,of,b,a)=>{const f=F.find(x=>x.k===of);F.push({...f,k,b,a:a||f.a})};
-twin('A02','A01',[70.2,49.63,18.1,15.03]);twin('A04','A03',[70.43,76.55,19.78,12]);twin('A06','A05',[36.95,88.38,30.8,11.2],1295);
-twin('B01','A09',[25.87,13.61,30.6,11.36],1195);twin('B07','B06',[70.43,23.2,19.78,11.7]);twin('B09','B08',[52.17,34.95,18,14.85]);
-F.sort((a,b)=>a.k<b.k?-1:1);
-let type='',cur=F.find(f=>f.k==='A07');
-const wing=f=>'Wing '+f.k[0]+', flat '+f.k.slice(1);
-$('tabs').innerHTML=['','1 BHK','2 BHK','2 BHK with extra room','3 BHK'].map(t=>`<button data-t="${t}">${t||'All homes'} (${F.filter(f=>!t||f.t===t).length})</button>`).join('');
-$('plan').insertAdjacentHTML('beforeend',F.map(f=>`<button data-k="${f.k}" aria-label="${wing(f)}, ${f.t}, ${f.a} square feet" style="left:${f.b[0]}%;top:${f.b[1]}%;width:${f.b[2]}%;height:${f.b[3]}%"></button>`).join(''));
-function show(){for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===type);
-for(const b of $('plan').querySelectorAll('button')){const f=F.find(x=>x.k===b.dataset.k);b.setAttribute('aria-pressed',f===cur);b.classList.toggle('off',!!type&&f.t!==type)}
-$('f-img').src='assets/plans/'+cur.k+'.webp';$('f-img').alt='Layout of '+wing(cur);$('f-name').textContent=wing(cur);$('f-area').textContent=cur.t+', '+cur.a.toLocaleString('en-IN')+' sq ft';
-$('f-rooms').innerHTML=[...cur.r,['Toilets',cur.w]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
-$('f-note').textContent='Room sizes in feet and inches.'+(/A04|B06/.test(cur.k)?' Not available on floors 8 and 13, where this space is the fire refuge area.':'')}
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;type=b.dataset.t;if(type&&cur.t!==type)cur=F.find(f=>f.t===type);show()};
-$('plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=F.find(f=>f.k===b.dataset.k);if(type&&cur.t!==type)type='';show();if(innerWidth<=820)$('flat').scrollIntoView()};
-$('f-ask').onclick=()=>{$('v-topic').value=cur.t;$('v-msg').value='I am interested in '+wing(cur)+' ('+cur.a+' sq ft).';$('contact').scrollIntoView();$('v-name').focus({preventScroll:true})};
-$('a-list').innerHTML=[['Swimming pool',"17'6 × 32'3"],['Kids pool',"17'6 × 11'6"],['Lawn',"29'6 × 68'0"],['Kids play area',"29'6 × 25'0"],['Senior citizen area',"20'3 × 25'0"],['Multipurpose hall',"13'6 × 53'6"],['Meditation area',"26'9 × 15'6"],['Stage',"26'9 × 12'0"],['Zula court',"26'9 × 14'6"],['Fish pond',"26'9 × 13'9"],['Temple',''],['Jogging track','']].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join('');
-/* gallery */
-const go=d=>{const g=$('gal');g.scrollBy({left:d*(g.firstElementChild.offsetWidth+16),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
-$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('gal').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();go(d)}};
-/* EMI */
+
+/* ---- evening light on the building ---- */
+const skies=[...$('sky').querySelectorAll('img')],times=[...$('sky').querySelectorAll('button')];let at=0;
+const light=i=>{at=i;skies.forEach((m,j)=>m.classList.toggle('on',j===i));times.forEach((b,j)=>b.setAttribute('aria-pressed',j===i))};
+let auto=calm?0:setInterval(()=>{light((at+1)%3)},5000);
+times.forEach((b,i)=>b.onclick=()=>{clearInterval(auto);light(i)});
+
+/* ---- garden story ---- */
+const G=[
+['pool','Swim above the street','Palms and a timber deck line the pool on the podium.',[['Swimming pool',"17'6 × 32'3"],['Kids pool',"17'6 × 11'6"],['Pool deck','']]],
+['garden','A lawn to share','The lawn runs between the wings, with a jogging track around it and a stage at one end.',[['Lawn',"29'6 × 68'0"],['Stage',"26'9 × 12'0"],['Zula court',"26'9 × 14'6"],['Multipurpose hall',"13'6 × 53'6"],['Jogging track','']]],
+['temple','Quiet corners','A temple and fish pond sit beside the play area, so grandparents and children share the evening.',[['Temple',''],['Kids play area',"29'6 × 25'0"],['Senior citizen area',"20'3 × 25'0"],['Meditation area',"26'9 × 15'6"],['Fish pond',"26'9 × 13'9"]]],
+['aerial','Room to play','Courts sit at ground level behind the building, away from the road.',[['Multipurpose court','ground'],['Box cricket turf','ground'],['Parking','ground, 1st and 2nd']]]];
+$('stage').innerHTML=G.map((g,i)=>`<img src="assets/${g[0]}.webp" alt=""${i?'':' class="on"'}>`).join('');
+$('steps').innerHTML=G.map(g=>`<div class="step"><img src="assets/${g[0]}.webp" loading="lazy" alt="${g[1]}"><h2>${g[1]}</h2><p class="lead">${g[2]}</p><ul>${g[3].map(r=>`<li>${r[0]}<b>${r[1]}</b></li>`).join('')}</ul></div>`).join('');
+const steps=[...$('steps').children],shots=[...$('stage').children];
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const n=steps.indexOf(e.target);shots.forEach((m,j)=>m.classList.toggle('on',j===n))}},{rootMargin:'-50% 0px -49% 0px'});
+steps.forEach(s=>io.observe(s));
+
+/* ---- floor explorer, from the sale plan dated 18-08-2026 ----
+   x: box on the drawing [left, top, right, bottom]; t: type; a: marked area; r: rooms; w: toilets
+   f3: third floor [area, main terrace sq ft]; f18: top floor [area, bedroom replaced by a 140 sq ft terrace] */
+const L='Living',D='Dining',K='Kitchen',B='Bedroom',T1='1 BHK',T2='2 BHK',T25='2 BHK with extra room',T3='3 BHK',TT='1 BHK with terrace';
+const mid=d=>[[L,"15'0 × 10'0"],[D,d+" × 8'3"],[K,"10'0 × 7'0"],[B,"11'0 × 10'0"],[B,"10'0 × 9'0"]],road=[[L,"10'0 × 18'3"],[D,"10'3 × 3'6"],[K,"7'6 × 10'0"],[B,"10'0 × 12'0"],[B,"9'0 × 10'0"]],
+one=k=>[[L,"13'0 × 9'0"],[K,k],[B,"10'0 × 9'0"]],arm=(d,k)=>[[L,"10'0 × 15'6"],[D,d],[K,k],[B,"10'0 × 11'0"],[B,"9'0 × 10'0"]];
+const F={
+A01:{x:[780,995,944,1278],t:T2,a:1120,r:mid("3'0"),f18:975},
+A02:{x:[946,995,1110,1278],t:T2,a:1120,r:mid("3'0"),f3:[1765,535],f18:975},
+A03:{x:[948,1280,1130,1506],t:T1,a:755,r:one("10'0 × 7'0"),f3:[1275,360]},
+A04:{x:[948,1508,1130,1735],t:T1,a:755,r:one("10'0 × 7'0"),f3:[1290,360]},
+A05:{x:[924,1736,1210,1945],t:T2,a:1265,r:road,f3:[1460,165]},
+A06:{x:[641,1736,922,1945],t:T2,a:1295,r:road,f3:[1485,160]},
+A07:{x:[310,1736,639,1945],t:T3,a:1650,r:[[L,"10'0 × 18'3"],[D,"4'0 × 10'3"],[K,"8'0 × 10'0"],[B,"10'0 × 12'0"],[B,"10'0 × 11'0"],[B,"10'0 × 10'0"]],w:3,f3:[1790,80]},
+A08:{x:[310,1472,537,1690],t:T2,a:1150,r:arm("4'0 × 7'9","10'0 × 7'0")},
+A09:{x:[539,1472,817,1690],t:T2,a:1190,r:arm("7'9 × 3'0","7'0 × 10'0"),f18:1015},
+B01:{x:[539,307,817,520],t:T2,a:1195,r:arm("7'9 × 3'0","7'0 × 10'0"),f18:1025},
+B02:{x:[310,295,537,520],t:T2,a:1195,r:arm("4'0 × 7'9","10'0 × 8'0")},
+B03:{x:[510,52,672,264],t:T1,a:765,r:[[L,"9'0 × 14'0"],[K,"9'0 × 6'0"],[B,"9'0 × 10'0"]],f3:[815,35]},
+B04:{x:[674,60,940,264],t:T2,a:1120,r:[[L,"9'0 × 16'0"],[D,"10'3 × 3'0"],[K,"7'0 × 9'0"],[B,"9'3 × 11'0"],[B,"9'0 × 9'0"]],f3:[1305,140]},
+B05:{x:[942,60,1210,262],t:T25,a:1430,r:[['Living and dining',"10'0 × 22'3"],[K,"7'0 × 9'0"],[B,"10'3 × 11'0"],[B,"9'0 × 12'3"],['Extra room',"8'0 × 9'0"]],f3:[1490,60]},
+B06:{x:[948,265,1130,488],t:T1,a:745,r:one("10'0 × 6'6"),f3:[1270,355]},
+B07:{x:[948,490,1130,712],t:T1,a:745,r:one("10'0 × 6'6"),f3:[1255,355]},
+B08:{x:[946,714,1110,995],t:T2,a:1130,r:mid("4'0"),f3:[1765,535],f18:985},
+B09:{x:[780,714,944,995],t:T2,a:1130,r:mid("4'0"),f18:985}};
+let floor=12,type='',cur='A07';
+const nth=n=>n+(n===3?'rd':'th'),refuge=()=>floor===8||floor===13;
+/* what a flat is on the chosen floor, or null when that floor does not have it */
+function on(k){const f=F[k],o={t:f.t,a:f.a,r:f.r,w:f.w||2,img:'typ'};
+if(floor===3){if(!f.f3)return null;o.a=f.f3[0];o.r=[...f.r,['Main terrace',f.f3[1]+' sq ft']];o.img='f3'}
+if(refuge()&&(k==='A04'||k==='B06'))return null;
+if(floor===18&&f.f18){o.a=f.f18;o.t=TT;o.w=1;o.img='f18';o.r=f.r.filter((_,j)=>j!==3).concat([['Terrace','140 sq ft']])}
+return o}
+const pc=v=>(v*100).toFixed(2)+'%';
+$('plan').insertAdjacentHTML('beforeend',Object.entries(F).map(([k,f])=>{const [a,b,c,d]=f.x;return `<button data-k="${k}" style="--vl:${pc((a-300)/920)};--vt:${pc((b-45)/1910)};--vw:${pc((c-a)/920)};--vh:${pc((d-b)/1910)};--hl:${pc((1955-d)/1910)};--ht:${pc((a-300)/920)};--hw:${pc((d-b)/1910)};--hh:${pc((c-a)/920)}"><span>${k}</span></button>`}).join(''));
+const keys=Object.keys(F),flats=[...$('plan').querySelectorAll('button')];
+function show(){const live=keys.filter(on),types=[T1,TT,T2,T25,T3].filter(t=>live.some(k=>on(k).t===t));
+if(type&&!types.includes(type))type='';
+const fit=k=>on(k)&&(!type||on(k).t===type);if(!fit(cur))cur=live.find(fit);
+$('o-fl').textContent=nth(floor)+' floor';$('fl').value=floor;$('fl').setAttribute('aria-valuetext',nth(floor)+' floor');
+$('tabs').innerHTML=['',...types].map(t=>`<button data-t="${t}" aria-pressed="${t===type}">${t||'All '+live.length+' homes'}</button>`).join('');
+const p=floor===3?'f3':refuge()?'ref':floor===18?'f18':'typ';for(const o of 'hv'){const u=`assets/plans/${p}-${o}.webp`;if(!$('p-'+o).src.endsWith(u))$('p-'+o).src=u}
+for(const b of flats){const k=b.dataset.k,o=on(k);b.hidden=!o;b.setAttribute('aria-pressed',k===cur);b.classList.toggle('off',!!o&&!fit(k));if(o)b.setAttribute('aria-label',`Flat ${k}, ${o.t}, ${o.a} square feet`)}
+$('p-note').textContent=floor===3?'The garden floor. Homes here have open terraces, the largest 535 sq ft.':refuge()?'This floor includes a fire refuge area in each wing, so it has 16 homes.':floor===18?'The top floor. Six homes have a 140 sq ft terrace in place of a second bedroom.':'Wing A is nearest the road. Wing B is farther back.';
+const o=on(cur);$('f-img').src=`assets/plans/${o.img}-${cur}.webp`;$('f-img').alt='Layout of flat '+cur;$('f-name').textContent=`${o.t}, flat ${cur}`;$('f-area').textContent=o.a.toLocaleString('en-IN')+' sq ft';
+$('f-rooms').innerHTML=[...o.r,[o.w>1?'Toilets':'Toilet',o.w]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}
+$('fl').oninput=e=>{floor=+e.target.value;show()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){type=b.dataset.t;show()}};
+$('plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;if(type&&on(cur).t!==type)type='';show();const r=$('flat').getBoundingClientRect();if(r.top>innerHeight*.72)$('flat').scrollIntoView({block:innerWidth>820?'end':'start'})};
+$('f-ask').onclick=()=>{const o=on(cur);$('v-topic').value=o.t;$('v-msg').value=`I am interested in flat ${cur} on the ${nth(floor)} floor (${o.a} sq ft).`;$('contact').scrollIntoView();$('v-name').focus({preventScroll:true})};
+
+/* ---- shops: [number, frontage ft, depth ft, marked area], left to right from the road ---- */
+const S=[[[10,10,46.75,985],[9,11,46.75,1095],[8,11,46.75,1095],[7,10,46.75,985],[6,10,46.75,985],[5,16.75,35.25,1560],[4,10,35.25,755],[3,10,35.25,755],[2,16.75,35.25,1265],[1,10,35.25,755]],
+[[10,10,29.25,845],[9,11,29.25,1065],[8,11,29.25,1065],[7,10,29.25,585],[6,10,29.25,585],[5,16.75,29.25,980],[4,10,29.25,585],[3,10,29.25,585],[2,16.75,29.25,980],[1,10,29.25,585]],
+[[11,9.5,24.5,710],[12,9.5,24.5,710],[13,9.75,24.5,890],[14,9.75,24.5,890],[15,8,24.5,490],[16,8,24.5,490],[17,10,24.5,630]]];
+const ft=v=>{const n=Math.floor(v),i=Math.round((v-n)*12);return n+"'"+i};
+function shop(n){$('lvl').innerHTML=S[n].map(s=>`<div style="--w:${s[1]};--d:${s[2]}"><b>${s[3].toLocaleString('en-IN')}</b>sq ft<br>Shop ${s[0]}<br>${ft(s[1])} × ${ft(s[2])}</div>`).join('');
+$('street').textContent=['Opens to the 24 metre wide road','Upper level, facing the road','Upper level, behind the shared lobby'][n];for(const b of $('s-tabs').children)b.setAttribute('aria-pressed',+b.dataset.s===n)}
+$('s-tabs').onclick=e=>{const b=e.target.closest('button');if(b)shop(+b.dataset.s)};
+
+/* ---- EMI ---- */
 const cr=l=>l>=100?'₹'+(l/100).toFixed(2).replace(/\.?0+$/,'')+' crore':'₹'+(+l.toFixed(1))+' lakh';
 function emi(){const p=+$('e-price').value,d=+$('e-down').value,r=+$('e-rate').value/1200,n=$('e-term').value*12,l=p*(1-d/100),k=Math.pow(1+r,n),m=l*r*k/(k-1),T=Math.round(l*1e5),A=Math.round(m*n*1e5),f=v=>'₹'+v.toLocaleString('en-IN');
 $('o-price').textContent=cr(p);$('o-down').textContent=d+'% ('+cr(p*d/100)+')';$('o-rate').textContent=(r*1200).toFixed(2)+'%';$('o-term').textContent=n/12+' years';
 $('r-emi').textContent=f(Math.round(m*1e5));$('r-loan').textContent=f(T);$('r-int').textContent=f(A-T);$('r-all').textContent=f(A);$('r-bar').style.width=T/A*100+'%'}
 $('emi').oninput=emi;
+
 const menu=o=>{$('nav').classList.toggle('open',o);$('menu').setAttribute('aria-expanded',o);$('menu').textContent=o?'Close':'Menu'};
 $('menu').onclick=()=>menu(!$('nav').classList.contains('open'));$('nav').onclick=e=>{if(e.target.closest('a'))menu(false)};
 const now=new Date();$('v-day').min=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
 /* Connect this handler to your CRM or email service before launch. */
 $('visit').onsubmit=e=>{e.preventDefault();$('said').hidden=false;$('said').textContent='This is a design preview, so your request was not sent.'};
-show();emi();
+show();shop(0);emi();
 }</script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body></html>
