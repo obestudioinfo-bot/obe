@@ -1,6 +1,6 @@
 // A furnished flat: CAD-accurate shell + baked light + per-room design + reflections captured inside the room.
 import * as THREE from 'three';
-import { bin, geom, json, tex, url } from './loader.js';
+import { bin, geom, json, tex, get } from './loader.js';
 import { U } from './materials.js';
 import { design, scaleOf } from './style.js';
 import * as F from './furniture.js';
@@ -49,7 +49,7 @@ export class Flat {
   constructor(floor, unit, variant, y, o) { this.floor = floor; this.unit = unit; this.id = o ? o.id : flatId(variant, unit); this.meta = o ? o.meta : flatMeta(this.id); this.y = y; this.design = o ? o.design : design(floor, unit, this.meta.rooms); this.group = new THREE.Group(); this.group.position.y = 0; const w = this.meta.walk; const s = atob(w.b), n = w.n[0] * w.n[1]; this.grid = new Uint8Array(n); for (let i = 0; i < n; i++) this.grid[i] = s.charCodeAt(i >> 3) >> (7 - (i & 7)) & 1; }
   async light() {
     if (this.tSky) return; const id = this.id, p = this.meta.probe, dim = [p.n[0], p.y.length, p.n[1]], one = v => { const t = new THREE.DataTexture(new Uint8Array([v]), 1, 1, THREE.RedFormat); t.needsUpdate = true; return t; }, o = { format: THREE.RedFormat, aniso: 4, mip: false };
-    const [a, b, q] = await Promise.all([tex(`light/${this.dir}/${id}_sky.webp`, o).catch(() => 0), tex(`light/${this.dir}/${id}_lamp.webp`, o).catch(() => 0), fetch(url(`light/${this.dir}/${id}.probe.bin`)).then(r => r.ok && !/html/.test(r.headers.get('content-type') || '') ? r.arrayBuffer() : null).catch(() => 0)]);
+    const [a, b, q] = await Promise.all([tex(`light/${this.dir}/${id}_sky.webp`, o).catch(() => 0), tex(`light/${this.dir}/${id}_lamp.webp`, o).catch(() => 0), get(`light/${this.dir}/${id}.probe.bin`).then(r => r.ok && !/html/.test(r.headers.get('content-type') || '') ? r.arrayBuffer() : null).catch(() => 0)]);
     this.tSky = { value: a || one(70) }; this.tLamp = { value: b || one(70) }; const n = dim[0] * dim[1] * dim[2], d = q ? new Uint8Array(q) : new Uint8Array(n * 12).fill(70), A = new Uint8Array(n * 4), B = new Uint8Array(n * 4), D = new Uint8Array(n * 4), l = n * 6;
     for (let z = 0, i = 0; z < dim[2]; z++) for (let y = 0; y < dim[1]; y++) for (let x = 0; x < dim[0]; x++, i++) { const k = i * 6; A.set([d[k], d[k + 1], d[k + 2], d[k + 3]], i * 4); B.set([d[k + 4], d[k + 5], d[l + k + 4], d[l + k + 5]], i * 4); D.set([d[l + k], d[l + k + 1], d[l + k + 2], d[l + k + 3]], i * 4); }
     const t3 = v => { const t = new THREE.Data3DTexture(v, ...dim); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.unpackAlignment = 1; t.needsUpdate = true; return { value: t }; }; this.pA = t3(A); this.pB = t3(B); this.pC = t3(D);

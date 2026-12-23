@@ -1,9 +1,16 @@
 import * as THREE from 'three';
 const base = import.meta.env.BASE_URL;
 export const url = p => base + p;
-export const json = p => fetch(url(p)).then(r => r.json());
+// Optional bundles (tools/pack.mjs): several small assets per request
+const packs = import.meta.env.VITE_PACK ? fetch(url('packs.json')).then(r => r.json()) : null, open = new Map();
+export async function get(p) {
+  const e = packs && (await packs)[p]; if (!e) return fetch(url(p)); const [f, o, n, t] = e;
+  if (!open.has(f)) { open.set(f, fetch(url(f)).then(r => { if (!r.ok) throw Error(f + ' ' + r.status); return r.arrayBuffer(); })); if (/flat-|level-/.test(f)) setTimeout(() => open.delete(f), 60000); }
+  return new Response((await open.get(f)).slice(o, o + n), { headers: { 'content-type': t } });
+}
+export const json = p => get(p).then(r => r.json());
 export async function bin(p) {
-  const b = await (await fetch(url(p))).arrayBuffer(), l = new DataView(b).getUint32(0, true);
+  const b = await (await get(p)).arrayBuffer(), l = new DataView(b).getUint32(0, true);
   return { head: JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, l))), buf: b, at: 4 + l };
 }
 /** Quantised part -> BufferGeometry (positions are decoded once, so transforms stay simple) */
@@ -28,7 +35,7 @@ export function treeGeom({ buf, at }, e, flat = false) {
   return g;
 }
 export async function tex(p, { srgb = false, repeat = false, mip = true, format, aniso = 8 } = {}) {
-  const r = await fetch(url(p)); if (!r.ok || !(r.headers.get('content-type') || 'image').startsWith('image')) return null;
+  const r = await get(p); if (!r.ok || !(r.headers.get('content-type') || 'image').startsWith('image')) return null;
   const im = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const t = new THREE.Texture(im); t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (format) t.format = format; t.generateMipmaps = mip; if (!mip) t.minFilter = THREE.LinearFilter; t.anisotropy = aniso; t.needsUpdate = true; return t;

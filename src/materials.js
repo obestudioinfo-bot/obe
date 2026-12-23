@@ -14,7 +14,7 @@ export function lit(m, set, o = {}) {
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec2 lmuv;varying vec2 vLm;varying vec3 vW;\n#ifdef USE_INSTANCING\nattribute vec2 cell;\n#endif`).replace('#include <project_vertex>', `#include <project_vertex>\nvLm=lmuv;\n#ifdef USE_INSTANCING\nvLm=(lmuv+cell)*.25;vW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvW=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif`);
     let f = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uSky,uBounce;uniform float uLamp,uTime,uCutY,uLed;uniform sampler2D tSky,tLamp,tLed;varying vec2 vLm;varying vec3 vW;`);
     f = f.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-      {bool nl=vLm.x+vLm.y<1e-5;float sv=nl?${o.open||.6}:texture2D(tSky,vLm).r;sv*=sv*2.;if(vW.y>uCutY)sv=max(sv,.55);float lv=nl?0.:texture2D(tLamp,vLm).r;lv*=lv*4.;float ev=nl?0.:texture2D(tLed,vLm).r;ev*=ev*4.;
+      {bool nl=vLm.x+vLm.y<1e-5;float sv=nl?${o.open||.6}:texture2D(tSky,vLm).r;sv*=sv*2.;if(vW.y>uCutY)sv=max(sv,.55);float lv=nl?0.:texture2D(tLamp,vLm).r;lv*=lv*4.;float ev=nl?0.:texture2D(tLed,vLm).r;ev*=ev*4.;ev*=smoothstep(.02,.16,ev);
       vec3 dir=irradiance;float dl=max(dot(dir,vec3(.333)),1e-4),sl=max(dot(uSky,vec3(.333)),1e-4);
       vec3 tint=mix(uSky,dir/dl*sl,.55);
       irradiance=PI*(sv*(tint+uBounce)+(lv*${{ shell: '1.3', struct: '1.7', site: '1.6' }[set]}*${LAMP}+ev*uLed*vec3(1.,.40,.22))*uLamp);
