@@ -8,7 +8,7 @@ export function sunDir(h, out = V()) { const a = (h - 12.35) / 12 * Math.PI, lat
   return out.set(0, 0, 0).addScaledVector(EAST, e).addScaledVector(SOUTH, s).addScaledVector(UP, up).normalize(); }
 //      elev  zenith        horizon(sun)   horizon(away) sky*  sunColour  sun*  cloud lit   cloud dark  lamp  exposure
 const K = [
-  [-14, C('#26303f'), C('#3b4a5a'), C('#3a4856'), 1.9, C('#8fa8ff'), .0, C('#26324f'), C('#0e162a'), 1, 1.75],
+  [-14, C('#26303f'), C('#3b4a5a'), C('#3a4856'), 1.45, C('#8fa8ff'), .0, C('#26324f'), C('#0e162a'), 1, 1.75],
   [-6, C('#1f335f'), C('#a8685a'), C('#45567c'), .85, C('#ff9a66'), .0, C('#8d5e68'), C('#1c2545'), 1, 1.45],
   [-1, C('#2450a0'), C('#ff9c58'), C('#7d7fa8'), .5, C('#ff8a48'), .5, C('#ff9f76'), C('#4a4f77'), .85, 1.15],
   [5, C('#2f6cc0'), C('#ffc583'), C('#a9b4cf'), .8, C('#ffb070'), 4.6, C('#ffd9ae'), C('#7d86a5'), .3, 1.05],
