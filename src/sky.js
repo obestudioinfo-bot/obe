@@ -8,12 +8,12 @@ export function sunDir(h, out = V()) { const a = (h - 12.35) / 12 * Math.PI, lat
   return out.set(0, 0, 0).addScaledVector(EAST, e).addScaledVector(SOUTH, s).addScaledVector(UP, up).normalize(); }
 //      elev  zenith        horizon(sun)   horizon(away) sky*  sunColour  sun*  cloud lit   cloud dark  lamp  exposure
 const K = [
-  [-14, C('#0a1430'), C('#22304f'), C('#141f3a'), .10, C('#8fa8ff'), .0, C('#26324f'), C('#0e162a'), 1, 1.75],
+  [-14, C('#0a1430'), C('#22304f'), C('#1b2a4c'), .2, C('#8fa8ff'), .0, C('#26324f'), C('#0e162a'), 1, 1.75],
   [-6, C('#142a66'), C('#a45a50'), C('#33406e'), .24, C('#ff9a66'), .0, C('#8d5e68'), C('#1c2545'), 1, 1.45],
   [-1, C('#2450a0'), C('#ff9c58'), C('#7d7fa8'), .5, C('#ff8a48'), .5, C('#ff9f76'), C('#4a4f77'), .85, 1.15],
   [5, C('#2f6cc0'), C('#ffc583'), C('#a9b4cf'), .8, C('#ffb070'), 4.6, C('#ffd9ae'), C('#7d86a5'), .3, 1.05],
-  [16, C('#2f7bd4'), C('#d5e6f2'), C('#b9d3ea'), 1.0, C('#ffdfb8'), 8.2, C('#fffaf0'), C('#a3b4ca'), 0, .86],
-  [45, C('#2672d2'), C('#cfe5f5'), C('#c0dcf2'), 1.1, C('#fff1dc'), 9.6, C('#ffffff'), C('#aebfd3'), 0, .74],
+  [16, C('#2f7bd4'), C('#d5e6f2'), C('#b9d3ea'), 1.0, C('#ffdfb8'), 8.2, C('#fffaf0'), C('#a3b4ca'), 0, .76],
+  [45, C('#2672d2'), C('#cfe5f5'), C('#c0dcf2'), 1.1, C('#fff1dc'), 9.6, C('#ffffff'), C('#aebfd3'), 0, .6],
 ];
 const NOISE = `float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}

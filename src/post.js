@@ -21,7 +21,7 @@ export class Post {
     this.mix = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { a: { value: null }, b: { value: null }, k: { value: 1 } }, vertexShader: VS, fragmentShader: 'uniform sampler2D a,b;uniform float k;varying vec2 vUv;void main(){gl_FragColor=mix(texture2D(a,vUv),texture2D(b,vUv),k);}', depthTest: false, depthWrite: false }));
     this.out = new FullScreenQuad(new THREE.ShaderMaterial({ uniforms: { a: { value: null } }, vertexShader: VS, fragmentShader: 'uniform sampler2D a;varying vec2 vUv;float h(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}void main(){vec3 c=texture2D(a,vUv).rgb;gl_FragColor=vec4(c+(h(gl_FragCoord.xy)-.5)/255.,1.);}', depthTest: false, depthWrite: false }));
   }
-  size(w, h, pr) { this.comp.setPixelRatio(pr); this.comp.setSize(w, h); const W = Math.floor(w * pr), H = Math.floor(h * pr); this.A.setSize(W, H); this.B.setSize(W, H); this.W = W; this.H = H; this.n = 0; }
+  size(w, h, pr) { this.comp.setPixelRatio(pr); this.comp.setSize(w, h); const W = Math.floor(w * pr), H = Math.floor(h * pr); this.A.setSize(W, H); this.B.setSize(W, H); this.W = W; this.H = H; this.n = -1; }
   halton(i, b) { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }
   render(still = true) {
     const c = this.cam, r = this.r; c.updateMatrixWorld(); const moved = !still || !this.prev.equals(c.matrixWorld) || this.fov !== c.fov; this.prev.copy(c.matrixWorld); this.fov = c.fov; this.n = moved ? 0 : this.n + 1;
