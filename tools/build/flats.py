@@ -98,20 +98,24 @@ def flat(args):
         if bi is not None: y0 = .02; e['op'][-1] = (s0, s1, y0, y1)
         WINS.append(dict(e=e, s0=s0, s1=s1, y0=y0, y1=y1, g=g, pa=pa, pb=pb, ga=ga, gb=gb, r=r, wet=wet, bi=bi, door=bi is not None and rt in ('living', 'bed'), n=max(2, int(round((s1-s0)/1.0))), T=T))
     # ---- furniture: snap to walls, real sizes
-    REAL = dict(bed=(1.62, 2.02), sofa=(0, .82), wardrobe=(0, .56), tvunit=(0, .34), wc=(.38, .68), basin=(.62, .46), walltv=(1.25, .06), fridge=(.72, .7), stove=(.6, .5), sink=(.62, .46), coffee=(0, 0), dining=(0, 0))
+    REAL = dict(bed=(0, 1.9), sofa=(0, .66), wardrobe=(0, .48), tvunit=(0, .3), wc=(.36, .58), basin=(.46, .35), walltv=(0, .06), fridge=(.6, .6), stove=(.6, .5), sink=(.62, .46), coffee=(0, 0), dining=(0, 0))
     placed = []; STAND = ('bed', 'sofa', 'wardrobe', 'tvunit', 'fridge')      # these stand in front of the skirting, not in it
     for f in furn:
         P = Point(f['x'], f['y']); ri = next((i for i, r in enumerate(rooms) if r[1].buffer(.12).contains(P)), None)
         if ri is None: continue
         k = f['k']; n = np.array(NV[f['d']], float) if f.get('d') else None; c = np.array([f['x'], f['y']]); along = f['w'] if (n is None or n[1]) else f['h']; deep = f['h'] if (n is None or n[1]) else f['w']
-        rw, rd = REAL.get(k, (0, 0)); W_ = max(along, rw) if k in ('walltv',) else rw or along; D_ = max(deep, rd) if k == 'bed' else rd or deep
+        rw, rd = REAL.get(k, (0, 0)); W_ = max(along, rw) if k in ('walltv',) else rw or along; D_ = rd or deep
         if k in ('coffee', 'dining'):
-            placed.append(dict(k=k, r=ri, c=c, n=np.array([0, -1.]), w=f['w']*(.86 if k == 'coffee' else 1), d=f['h']*(.86 if k == 'coffee' else 1), seats=f.get('seats'), tables=f.get('tables'))); continue
+            placed.append(dict(k=k, r=ri, c=c, n=np.array([0, -1.]), w=f['w'], d=f['h'], seats=f.get('seats'), tables=f.get('tables'))); continue
         if k == 'sofa': W_ = max(W_, 1.0)
+        if k == 'wc':       # the cistern belongs to the wall nearest one of its short ends
+            wl = lambda n_: min([abs((e['a']-(c+n_*deep/2))@n_) for e in E if e['r'] == ri and e['n']@n_ < -.9 and -.05 <= (c-e['a'])@e['d'] <= e['L']+.05]+[9])
+            if wl(-n) < wl(n)-.1: n = -n
+        if k == 'bed' and W_ < 1: W_ = .92      # single bed
         back = c+n*deep/2; bx = [(e, (e['a']-back)@n) for e in E if e['r'] == ri and e['n']@n < -.9 and -.05 <= (c-e['a'])@e['d'] <= e['L']+.05]; bx = [x for x in bx if -.45 < x[1] < .45]
         if bx and k not in ('coffee',): e, g = min(bx, key=lambda x: abs(x[1])); back = back+n*g; s = (back-e['a'])@e['d']; m = W_/2+(.024 if k in STAND else .01); s = min(max(s, m), max(e['L']-m, m)) if e['L'] > W_ else e['L']/2; back = e['a']+e['d']*s; wall = e
         else: wall = None
-        placed.append(dict(k=k, r=ri, c=back-n*(D_/2+(.02 if wall and k in STAND else 0)), n=n, w=W_, d=D_, wall=wall))
+        placed.append(dict(k=k, r=ri, c=back-n*(D_/2+(.015 if wall and k in STAND else 0)), n=n, w=W_, d=D_, wall=wall))
     def rect(p, m=0, front=0):
         n = p['n']; s = np.array([-n[1], n[0]]); c = p['c']; w, dd = p['w']/2+m, p['d']/2+m; return Polygon([c+s*w+n*dd, c-s*w+n*dd, c-s*w-n*(dd+front), c+s*w-n*(dd+front)])
     ring_ = sorted(((a*.02, b*.02) for a in range(-16, 17) for b in range(-16, 17)), key=lambda q: q[0]**2+q[1]**2)
@@ -121,9 +125,6 @@ def flat(args):
         for strict in (1, 0):
             hit_ = next((d_ for d_ in ring_ if (lambda R_: Rb.contains(R_) and not (strict and any(R_.intersection(o).area > .004 for o in oth)))(translate(rect(q), *d_))), None)
             if hit_: q['c'] = c0+np.array(hit_); break
-    if meta['id'] in ('B04', 'B05'):       # master bedroom: the plan's wardrobe closes the only way past the bed to the balcony. Shorter wardrobe, bed a hand's breadth further along
-        wd_ = next((q for q in placed if q['k'] == 'wardrobe' and q['r'] == 2), None); bd_ = next((q for q in placed if q['k'] == 'bed' and q['r'] == 2), None)
-        if wd_ and bd_: ax = np.array([-wd_['n'][1], wd_['n'][0]]); ax = ax*np.sign((wd_['c']-bd_['c'])@ax); wd_['c'] = wd_['c']+ax*(wd_['w']-.9)/2+wd_['n']*.03; wd_['w'], wd_['d'] = .9, .5; [q.__setitem__('c', q['c']-ax*.15) for q in placed if q['r'] == 2 and q['k'] in ('bed', 'side')]
     LEAF = [LineString([q['h'], np.array(q['h'])+np.array(q['o'])*q['L']]).buffer(.045, cap_style=2) for q in meta['doors'] if q['open']]
     for q in [q for q in placed if q['k'] in ('basin', 'wc', 'bed', 'wardrobe', 'side')]:       # clear of open door leaves, and beds clear of wall offsets
         Rb = rooms[q['r']][1].buffer(.012); oth = [rect(o) for o in placed if o is not q and o['r'] == q['r'] and o['k'] != 'walltv']; c0 = q['c']; m_ = .01 if q['k'] == 'bed' else 0
@@ -154,7 +155,7 @@ def flat(args):
             for a_ in placed:
                 if a_['k'] == 'sofa' and a_['r'] == q['r']:
                     gap = (a_['c']-q['c'])@a_['n']-a_['d']/2-(q['d'] if a_['n'][1] else q['w'])/2; lat = abs((a_['c']-q['c'])@np.array([-a_['n'][1], a_['n'][0]]))
-                    if gap < .38 and lat < a_['w']/2+.2: q['c'] = q['c']-a_['n']*(.38-gap)
+                    if gap < .3 and lat < a_['w']/2+.2: q['c'] = q['c']-a_['n']*(.3-gap)
     ctr = [(ri, q) for w in d['counters'] for q in [Polygon(w['o'], w['h']).buffer(0)] for ri, r in enumerate(rooms) if r[0] == 'kitchen' and q.intersection(r[1]).area > .5*q.area and q.area > .25]
     if not ctr and not any(r[0] == 'kitchen' for r in rooms): ctr = [(ri, q) for w in d['counters'] for q in [Polygon(w['o'], w['h']).buffer(0)] for ri, r in enumerate(rooms) if r[0] == 'living' and q.intersection(r[1]).area > .5*q.area and q.area > .25]
     for ri, q in ctr:
@@ -174,6 +175,7 @@ def flat(args):
         if not w['door']: continue
         ri = w['e']['r']; mine = [p for p in placed if p['r'] == ri and p['k'] != 'walltv']; ov = [sum(rect(p).intersection(zone(w, i, .75, 0)).area for p in mine)+.001*abs(i-(w['n']-1)/2) for i in range(w['n'])]; w['open'] = int(np.argmin(ov)); Z_ = zone(w, w['open'], .7, 0)
         for p in sorted(mine, key=lambda p: p['w']):
+            if p['k'] in ('bed', 'wardrobe', 'fridge'): continue      # beds and wardrobes stay where the plan draws them
             if rect(p).intersection(Z_).area < .01: continue
             sv = np.array([-p['n'][1], p['n'][0]]); c0, w0 = p['c'], p['w']; done = False
             for shrink in ((0, .15, .3, .45) if p['k'] in ('sofa', 'tvunit', 'coffee', 'dining') else (0,)):
@@ -193,16 +195,6 @@ def flat(args):
         en = next((np.array(d_['h'])+np.array(d_['o'])*d_['L']/2-np.array(d_['w'])*0 for d_ in meta['doors'] if not d_['open']), None); m_ = min(C_, key=lambda q: q.distance(Point(*en))) if en is not None else max(C_, key=lambda q: q.area)
         return [i for i, r in enumerate(rooms) if m_.intersection(r[1]).area < min(.3, .1*r[1].area)]+[100+i for i, b_ in enumerate(bal) if m_.intersection(b_).area < .12 and any(w['door'] and w['bi'] == i for w in WINS)]
     lost = reach(placed); gone = []
-    for p in [q for q in placed if q['k'] == 'wardrobe']:       # a wardrobe that closes the way past a bed is built shorter
-        if not lost: break
-        c0, w0 = p['c'], p['w']; sv = np.array([-p['n'][1], p['n'][0]]); fit_ = None
-        for w_ in np.arange(w0-.1, .85, -.1):
-            for sg in (-1, 1):
-                p['w'], p['c'] = w_, c0+sv*sg*(w0-w_)/2; l2 = reach(placed)
-                if len(l2) < len(fit_[2] if fit_ else lost): fit_ = (p['c'], w_, l2)
-            if fit_ and not fit_[2]: break
-        if fit_: p['c'], p['w'], lost = fit_; print('  route', meta['id'], vn, 'wardrobe %.2f -> %.2f' % (w0, fit_[1]))
-        else: p['c'], p['w'] = c0, w0
     while lost:       # nothing may stand in the way of a room or a balcony
         cand = [p for k in ('coffee', 'sofa', 'dining', 'tvunit', 'fridge', 'wardrobe') for p in sorted((q for q in placed if q['k'] == k), key=lambda q: q['w']*q['d'])]; best = None
         for p in cand:
@@ -220,8 +212,8 @@ def flat(args):
         if p['k'] == 'bed':
             n = p['n']; s = np.array([-n[1], n[0]])
             for sg in (-1, 1):
-                for w_ in (.48, .38, .3):
-                    q = dict(k='side', r=p['r'], n=n, w=w_, d=.4, c=p['c']+s*sg*(p['w']/2+w_/2+.03)+n*(p['d']/2-.2))
+                for w_ in (.4, .34, .28):
+                    q = dict(k='side', r=p['r'], n=n, w=w_, d=.36, c=p['c']+s*sg*(p['w']/2+w_/2+.03)+n*(p['d']/2-.18))
                     if free(p['r'], rect(q), .015): placed.append(q); obst.append(rect(q)); break
     gapz = [q for r_ in {r[2].wkt: r[2] for r in rooms}.values() for g_ in [r_.difference(unary_union([r[1].buffer(.012) for r in rooms]))] for q in getattr(g_, 'geoms', [g_]) if q.area > .02 and q.length > 1.2]
     for ri, (t, p, _) in enumerate(rooms):       # corners for plants, lamps, chairs; shower
