@@ -121,7 +121,7 @@ function vase(K, x, z, S, R) { K.add(CER(S.ac[2]), smooth([[0, 0], [.1, .005], [
 /** all loose furniture of one room */
 export function furnish(room, S, items, extra) {
   const K = new Kit(), R = rng('f', S.seed), sp_ = []; for (const it of items) { if (it.k === 'spot') { sp_.push(it); continue; } if (it.k === 'shower') { shower(K, it, S); continue; } const f = P[it.k]; if (f) K.at(place(it), () => f(K, it.w, it.d, S, R, it)); }
-  sp_.forEach((it, i) => { const [x, z] = it.c; if (i === 0) plant(K, x, z, S, R); else if (i === 1) floorLamp(K, x, z, S, ...it.s); else vase(K, x, z, S, R); });
+  sp_.forEach((it, i) => { const [x, z] = it.c; if (it.as_ === 'lamp') floorLamp(K, x, z, S, ...it.s); else if (it.as_ === 'vase') vase(K, x, z, S, R); else plant(K, x, z, S, R); });
   if (S.t === 'living' || S.t === 'bed') { const c = items.find(i => i.k === (S.t === 'living' ? 'coffee' : 'bed')); if (c && S.rug) rug(K, c, S, room, items); if (S.t === 'living' && !items.some(i => i.k === 'dining') && room.tray) pendant(K, room.m[0], 2.1, room.m[1], S, 1); else if (room.tray && !(S.t === 'bed' && S.F.bed === 5)) { const D = items.find(i => i.k === 'dining'), q = S.t === 'living' && c ? c.c : room.m; if (!D || Math.hypot(D.c[0] - q[0], D.c[1] - q[1]) > 1.5) fan(K, q[0], q[1], S, 2.64); } }
   return K;
 }

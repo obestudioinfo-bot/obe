@@ -211,13 +211,28 @@ def flat(args):
         spots.sort(key=lambda s: -s[0])
         if t == 'toilet' and spots:
             dd, c, sx, sz, q = spots[0]; meta['items'].append(dict(k='shower', r=ri, c=R3(c), s=[sx, sz], w=float(q.bounds[2]-q.bounds[0]), d=float(q.bounds[3]-q.bounds[1])))
-        elif t in ('living', 'bed'):
-            got = []
-            for dd, c, sx, sz, q in spots:
-                if any(q.distance(g) < .6 for g in got) or dd < .1 or not p.buffer(-.62, join_style=2).buffer(.8).contains(q.centroid) or any(q.distance(g) < .55 for g in gapz): continue
-                got.append(q); cc = q.centroid; meta['items'].append(dict(k='spot', r=ri, c=R3((cc.x, cc.y)), s=[sx, sz])); 
-                if len(got) >= (2 if t == 'living' else 1): break
-            obst += [g.centroid.buffer(.16) for g in got]
+        elif t in ('living', 'bed'):      # loose pieces only where a decorator would put them
+            whole = rooms[ri][2]; got = []; op_ln = [LineString([e['a']+e['d']*o[0], e['a']+e['d']*o[1]]) for e in E if e['r'] == ri for o in e['op'] if o[2] < .5]; dop = [l for l in op_ln if not any(l.distance(LineString([w['pa'], w['pb']])) < .02 for w in WINS)]
+            def ok(q, m=.02, door=.4): return whole.buffer(.012).contains(q) and p.buffer(.012).contains(q) and not any(q.buffer(m).intersects(o) for o in obst) and not any(q.intersects(z) for z in swing) and all(q.distance(l) > door for l in dop) and all(q.distance(g) > door for g in gapz)
+            def add(k, c, s_, r_=.2): got.append(c); obst.append(Point(*c).buffer(r_)); meta['items'].append(dict(k='spot', as_=k, r=ri, c=R3(c), s=[float(v) for v in s_]))
+            if t == 'living':      # reading lamp: at the end of the sofa, back to the wall, leaning over the seat
+                L_ = []
+                for f in placed:
+                    if f['r'] != ri or f['k'] != 'sofa' or f['wall'] is None: continue
+                    n = f['n']; sv = np.array([-n[1], n[0]])
+                    for sg in (-1, 1):
+                        c = f['c']+sv*sg*(f['w']/2+.2)+n*(f['d']/2-.2); q = Point(*c).buffer(.17); wall_ = whole.exterior.distance(Point(*c))
+                        if ok(q, .0) and wall_ < .3 and LineString([c, c+n*.4]).crosses(whole.exterior): back_ = c+n*wall_; hold = whole.exterior.buffer(.03).contains(LineString([back_-sv*.3, back_+sv*.3])); sides = sum(whole.exterior.distance(Point(*(c+np.array(v)*.27))) < .16 for v in ((1,0),(-1,0),(0,1),(0,-1))); (L_.append((sides*10+f['w'], tuple(c), -n-sv*sg)) if hold or sides > 1 else None)
+                if L_: b_ = max(L_, key=lambda q: q[0]); add('lamp', np.array(b_[1]), np.sign(b_[2]), .18)
+            C_ = []
+            for c in cs:      # plant: a real corner, walls on both sides for at least 45 cm, clear of every opening
+                qd = [(sx, sz) for sx in (-1, 1) for sz in (-1, 1) if whole.buffer(.01).contains(box(*sorted((c[0], c[0]+sx*.45))[:1], *sorted((c[1], c[1]+sz*.45))[:1], *sorted((c[0], c[0]+sx*.45))[1:], *sorted((c[1], c[1]+sz*.45))[1:]))]
+                if len(qd) != 1 or whole.exterior.distance(Point(*c)) > .02: continue
+                sx, sz = qd[0]
+                if not (whole.exterior.buffer(.02).contains(LineString([c, c+[sx*.45, 0]])) and whole.exterior.buffer(.02).contains(LineString([c, c+[0, sz*.45]]))): continue
+                v_ = c+np.array([sx*.27, sz*.27]); q = Point(*v_).buffer(.23)
+                if ok(q, .0, .45) and all(np.linalg.norm(v_-g) > .8 for g in got): C_.append((min([q.distance(rect(f)) for f in placed if f['r'] == ri]+[3])*-.2+min([q.distance(z) for z in swing]+[2]), tuple(v_), (sx, sz)))
+            if C_: b_ = max(C_, key=lambda q: q[0]); add('plant', np.array(b_[1]), b_[2], .2)
     # ---- feature walls
     for ri, (t, p, _) in enumerate(rooms):
         k = dict(living='tvunit', bed='bed', toilet='wc').get(t); f = next((q for q in placed if q['r'] == ri and q['k'] == k and q.get('wall')), None)
@@ -286,7 +301,8 @@ def flat(args):
     for bi, p in enumerate(bal):
         ri = len(rooms)+bi; dw = [w for w in WINS if w['bi'] == bi]; dd = [w for w in dw if w['door']]; M.poly(f'{ri}:floor', (0,.016,0), (1,0,0), (0,0,-1), scale(p.buffer(.035, join_style=2), 1, -1, origin=(0,0)), lm=False)
         w0 = max(dd or dw or WINS, key=lambda w: w['s1']-w['s0']); inn = w0['e']['n']
-        if not dd: ln = {tuple(n): sum(np.linalg.norm(b_-a_) for a_, b_ in edges(orient(p, 1)) if np.array([(b_-a_)[1], -(b_-a_)[0]])@np.array(n) > .9*np.linalg.norm(b_-a_) and F.out.contains(Point(*((a_+b_)/2+np.array(n)*.9)))) for n in NV.values()}; inn = -np.array(max(ln, key=ln.get), float)
+        SOLID_ = unary_union([F.walls, F.units]+[Polygon(o['p']) for o in BAL[vn] if o['area'] > 7 and not Polygon(o['p']).equals(p) and Polygon(o['p']).distance(p.centroid) > .5])
+        if not dd: ln = {tuple(n): sum(np.linalg.norm(b_-a_) for a_, b_ in edges(orient(p, 1)) if np.array([(b_-a_)[1], -(b_-a_)[0]])@np.array(n) > .9*np.linalg.norm(b_-a_) and not LineString([(a_+b_)/2+np.array(n)*.35, (a_+b_)/2+np.array(n)*9]).intersects(SOLID_)) for n in NV.values()}; inn = -np.array(max(ln, key=ln.get), float)
         Z_ = [zone(w, w['open'], 0, w['T']+.85, -.02) for w in dd]+[LineString([np.array(q['h'])-np.array(q['w'])*0, np.array(q['h'])+np.array(q['w'])*q['L']]).buffer(.8) for q in meta['doors'] if q['open'] and LineString([q['h'], np.array(q['h'])+np.array(q['w'])*q['L']]).distance(p) < .3]; Zu = unary_union(Z_) if Z_ else Polygon(); mb = p.bounds; dep = min(mb[2]-mb[0], mb[3]-mb[1]); taken = []
         rail = [LineString([a, b]) for a, b in edges(orient(p, 1))]
         def put(k, w, d, want, m=.03, tries=1):

@@ -13,7 +13,7 @@ for fid in ids:
     R = []
     for i in M['items']:
         if 'n' in i: q = rect(i); d.polygon([f(p) for p in q.exterior.coords], outline='#222', fill=COL.get(i['k'], '#ddd')); c = np.array(i['c']); a = c-np.array(i['n'])*i['d']/2; d.line([f(c), f(a)], fill='#c00', width=2); d.text((f(c)[0]-14, f(c)[1]-5), i['k'][:6], fill='black'); R.append((i, q))
-        else: x, y = f(i['c']); d.ellipse((x-8, y-8, x+8, y+8), fill=COL.get(i['k'], '#ddd'))
+        else: x, y = f(i['c']); d.ellipse((x-10, y-10, x+10, y+10), fill='#e8b030' if i.get('as_') == 'lamp' else COL.get(i['k'], '#ddd'))
     for c in M['counters']: q = c['b']; d.rectangle((*f(q[:2]), *f(q[2:])), outline='#a50', fill='#d9c7b0')
     for q in M['doors']: h = np.array(q['h']); d.line([f(h), f(h+np.array(q['w'])*q['L'])], fill='#08f', width=2); d.line([f(h), f(h+np.array(q['o'])*q['L'])], fill='#a0522d', width=4)
     for q in M['windows']: d.line([f(q['a']), f(q['b'])], fill='#39c', width=4); 'open' in q and d.line([f(p) for p in q['open']], fill='#f0f', width=6)
@@ -29,6 +29,12 @@ for fid in ids:
             if o['k'] != 'walltv' and {i['k'], o['k']} != {'stove', 'sink'} and q.intersection(p).area > .015: msg.append(f"{i['k']}x{o['k']} {q.intersection(p).area:.2f}")
         for c in M['counters']:
             if i['k'] not in ('stove', 'sink') and q.intersection(box(*c['b'])).area > .02: msg.append(i['k']+'xcounter')
+    for i in M['items']:       # loose pieces: lamp beside a sofa and against a wall, plant in a corner
+        if i['k'] != 'spot': continue
+        c = Point(*i['c']); ex = rooms[i['r']].exterior; x0, z0 = i['c']; near = sum(ex.distance(Point(x0+a, z0+b)) < .16 for a, b in ((.27,0),(-.27,0),(0,.27),(0,-.27)))
+        if i['as_'] == 'lamp' and (min(q.distance(c) for o, q in R if o['k'] == 'sofa' and o['r'] == i['r']) > .3 or near < 1): msg.append('lamp misplaced')
+        if i['as_'] == 'plant' and near < 2: msg.append('plant not in a corner')
+        if any(np.hypot(*(np.array(d_['h'])+np.array(d_['w'])*d_['L']/2-i['c'])) < .6 for d_ in M['doors']): msg.append(i['as_']+' at a door')
     main = [d_ for d_ in M['doors'] if not d_['open']]; L0 = None; J, I = np.nonzero(g); P = np.c_[w['o'][0]+I*w['g'], w['o'][1]+J*w['g']]
     if main and len(P): h = np.array(main[0]['h'])+np.array(main[0]['o'])*main[0]['L']/2+np.array(main[0]['w'])*0; near = np.argsort(np.linalg.norm(P-h, axis=1)); L0 = next((lb[J[i], I[i]] for i in near if (lb == lb[J[i], I[i]]).sum() > 60), None)
     for i, r in enumerate(M['rooms']):

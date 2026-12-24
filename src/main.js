@@ -130,7 +130,7 @@ async function goRoom(i, dur) {
   await rig.fly(to, dur ?? .01); return true;
 }
 // ---- guided walk
-let tour = 0; const label3 = () => { const t = !!tour; playB.textContent = t ? 'Stop tour' : place ? place.out || flat?.podium ? 'Walk me round' : W < 760 ? 'Walk through' : 'Walk me through' : 'Full tour'; playB.hidden = !t && !(A.state === 'tower' || place && A.state === 'flat'); };
+let tour = 0; const label3 = () => { const t = !!tour; playB.textContent = t ? 'Stop tour' : place ? place.out || flat?.podium ? W < 760 ? 'Tour' : 'Walk me round' : W < 760 ? 'Tour' : 'Walk me through' : 'Full tour'; playB.hidden = !t && !(A.state === 'tower' || place && A.state === 'flat'); };
 function stopTour() { if (!tour) return; tour = 0; rig.halt(); label3(); }
 /** order of a visit: nearest room next, the living room balcony last */
 function route() { const M = place.meta, N = place.nav, L = M.rooms.map((o, i) => i).filter(i => M.rooms[i].view && M.rooms[i].go !== 0); if (place.out) return L; if (place.lobby) return L; if (flat.podium) { const S = L.filter(i => M.rooms[i].t === 'shop'), pk = L.find(i => M.rooms[i].t === 'park'); return [L.find(i => M.rooms[i].t === 'lobby'), S[0], S[S.length >> 1], pk].filter((x, i, a) => x != null && a.indexOf(x) === i); }
