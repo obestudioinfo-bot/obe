@@ -1,6 +1,6 @@
 # Shreeji Greens: website and 3D tour
 
-Real-time WebGL experience: orbit the tower, pick a floor (the storeys above lift away), pick a flat, walk inside. Built from the architect's sale plan, so every flat, wall, door and window is in its drawn position.
+Real-time WebGL experience: orbit the tower, pick a floor (the storeys above lift away), pick a flat, walk inside and out onto the balcony. The garden, car parks, shops, courts and lift lobbies can be walked too, by clicking the ground or as a guided tour. Built from the architect's sale plan, so every flat, wall, door and window is in its drawn position.
 
 ```bash
 npm install
@@ -14,19 +14,25 @@ npm run dev
 `index.html`, `src/site.js` and `src/site.css` are the website. The 3D tour (`src/main.js`, styled by `src/ui.css`) opens full screen over it, is prepared after the page has loaded, and draws only while it is open. Any link can open it:
 
 ```html
-<a href="#tour" data-3d="tower">3D tour</a>          <!-- also floor:12, flat:12:A05, level:G, spot:pool -->
+<a href="#tour" data-3d="tower">3D tour</a>          <!-- also floor:11, flat:11:A05, lobby:11:A, level:G, spot:pool -->
 ```
 
 Contact details go in the `C` object in `src/site.js`; the site-visit form handler at the end of that file still has to be connected to a CRM or email service.
 
-Furniture is built in a worker (`src/fitout.worker.js`), and picture quality adapts to the device (`tier()` in `src/main.js`).
+Furniture is built in a worker (`src/fitout.worker.js`), and picture quality adapts to the device (`ladder()` in `src/main.js`).
+
+Full interiors exist for one floor per plan in the sale drawings: 3 (garden floor), 11 (typical), 13 (refuge) and 18 (top). Any other floor opens the one with the same plan (`FL` and `rep()` in `src/main.js`).
+
+`src/walk.js` finds the way on foot on a walkable grid made with each model; `tools/build/plot_flats.py out.png` draws every flat with that grid and reports furniture that overlaps, sticks into a wall or blocks a room.
 
 ## How it is made
 
 | Step | Command | Output |
 | --- | --- | --- |
 | Read the plan PDF | `python tools/plan/extract.py plan.pdf data/plan.json` | walls, rooms, doors, windows, furniture |
-| Exterior | `python tools/build/export.py`, `node tools/build/trees.mjs` | `public/model` |
+| Balconies | `python tools/plan/balcony.py plan.pdf` | `data/balcony.json`: chajjas extended to the dashed parapet lines, terraces |
+| Lift lobbies | `python tools/plan/lobby.py plan.pdf`, `python tools/build/lobby.py`, `PKL=lobby bake_flats.py` | `data/lobby.json`, `public/model/lobby.json` |
+| Exterior and garden deck | `python tools/build/export.py`, `node tools/build/trees.mjs` | `public/model` |
 | Flats | `python tools/build/flats.py` | `public/model/flats` |
 | Parking and shops | `python tools/plan/podium.py plan.pdf`, `python tools/build/podium.py`, `bake_podium.py` | `public/model/podium` |
 | Finishes | `python tools/build/textures.py`, then `texmeta.py` | `public/tex/in` |

@@ -18,7 +18,7 @@ def denoise(a):
     l.oidnCommitFilter(f); l.oidnExecuteFilter(f); m = C.c_char_p(); e = l.oidnGetDeviceError(l.dev, C.byref(m)); l.oidnReleaseFilter(f)
     if e: raise RuntimeError(m.value)
     return o
-def denoise_charts(lum, mask, pad=28):
+def denoise_charts(lum, mask, pad=28, soft=0):
     """Denoise every lightmap chart on its own with mirrored borders, so thin strips get context and neighbours never bleed in."""
     from scipy.ndimage import label, find_objects, gaussian_filter as G
     lab, n = label(mask, np.ones((3, 3))); out = np.zeros_like(lum)
@@ -31,7 +31,9 @@ def denoise_charts(lum, mask, pad=28):
             a = np.where(m, a, np.where(done, b, a[m].mean()))
         h, w_ = a.shape; ph, pw = (max(pad, (72-v)//2+1) for v in (h, w_)); q = np.pad(a, ((ph, ph), (pw, pw)), 'symmetric').astype(np.float32)
         if min(h, w_) < 12: q = G(q, (4 if h > w_ else .7, 4 if w_ >= h else .7))
-        d = denoise(np.repeat(q[..., None], 3, -1))[ph:ph+h, pw:pw+w_, 0]; out[sl][m] = d[m]
+        d = denoise(np.repeat(q[..., None], 3, -1))[ph:ph+h, pw:pw+w_, 0]
+        if soft: s_ = soft*(1.8 if m.mean() < .45 else 1); w = m.astype(np.float32); d = np.where(m, G(np.where(m, d, 0), s_)/np.maximum(G(w, s_), 1e-4), d)      # long corridors stay grainy after denoising
+        out[sl][m] = d[m]
     return fill(out[..., None], mask)[..., 0]
 def fill(a, mask):
     i = distance_transform_edt(~mask, return_distances=False, return_indices=True); return a[i[0], i[1]]

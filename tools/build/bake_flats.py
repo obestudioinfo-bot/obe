@@ -71,6 +71,7 @@ def bake_one(fid):
         for m, a in EX[v].items():
             if m in ("glass", "alu", "bglass", "brail"): continue
             p = a['p']+[0, f*FH, 0]; t = a['i'].reshape(-1,3); c = p[t].mean(1); k = (c[:,0] > bb[0]-3.5) & (c[:,0] < bb[2]+3.5) & (c[:,2] > bb[1]-3.5) & (c[:,2] < bb[3]+3.5)
+            if M['rooms'][0]['t'] == 'hall': own_p = unary_union(B['polys']).buffer(.06); k &= ~(shapely.contains_xy(own_p, c[:,0], c[:,2]) & (np.ptp(p[t][:,:,1], axis=1) < .3))      # slabs of the shell inside a lobby or its stairwell
             if k.any(): items.append(('white' if m == 'white' else 'ext', p, t[k], np.zeros((len(p),2))))
     from mesh import Mesh; from shapely.geometry import box as sb; F = Floor(v); fp = unary_union([F.walls, F.units, F.winp]).buffer(.3).buffer(-.3).simplify(.1); X = Mesh(); own = sb(bb[0]-.3, bb[1]-.3, bb[2]+.3, bb[3]+.3)
     for y0, y1, g in ((-14, -FH, fp), (-FH, 2*FH, fp.difference(own)), (2*FH, 17, fp)): X.prism('ext', g, y0, y1, lm=False)
@@ -104,6 +105,8 @@ def bake_one(fid):
         if spot: L.spot_size = spot; L.spot_blend = .6
         o = bpy.data.objects.new('l', L); o.location = (x, -z, y); o.hide_render = True; sc.collection.objects.link(o); LS.append(o)
     for r, x, z, h in M['lights']: light('SPOT', x, z, h-.03, 26 if M['rooms'][r]['t'] in ('living', 'bed') else 34, .035, 1.75)
+    if M['rooms'][0]['t'] == 'hall':
+        for r, x, z, h in M['lights']: light('POINT', x, z, 2.0, 17, .16)
     for x, z, y, e, r in lamps: light('POINT', x, z, y, e, r)
     for r in M['rooms']:
         if r['t'] == 'living': light('POINT', *r['m'], 2.05, 16, .16)
@@ -116,7 +119,7 @@ def bake_one(fid):
     for l in ('sky', 'lamp'):
         if l == 'lamp':
             nt.links.remove(bg.inputs[1].links[0]); bg.inputs[1].default_value = 0; [setattr(o, 'hide_render', False) for o in LS]; mats['cove'].node_tree.nodes['em'].inputs[1].default_value = 5.5; [bpy.data.objects.remove(o) for o in list(sc.objects) if o.name.startswith('port')]
-        a = run(T, 'lm'); m = a[..., 3] > .5; lum = np.nan_to_num(a[..., :3].mean(-1)); o = denoise_charts(lum, m); save(f'{OUT}/{fid}_{l}.webp', o, 1.5 if l == 'sky' else 4, 92); res[l] = float(np.median(o[m])), float(np.percentile(o[m], 99)); raw[l] = run(PR, 'pb')[..., :3].mean(-1)
+        a = run(T, 'lm'); m = a[..., 3] > .5; lum = np.nan_to_num(a[..., :3].mean(-1)); o = denoise_charts(lum, m, soft=1.6 if M['rooms'][0]['t'] == 'hall' else 0); save(f'{OUT}/{fid}_{l}.webp', o, 1.5 if l == 'sky' else 4, 92); res[l] = float(np.median(o[m])), float(np.percentile(o[m], 99)); raw[l] = run(PR, 'pb')[..., :3].mean(-1)
     # ambient cube -> L1 SH-ish (mean + gradient), 4 bytes per light, invalid cells filled from neighbours
     cube = np.zeros((2, nz, len(pb['y']), nx, 6), np.float32)
     for li, l in enumerate(('sky', 'lamp')):

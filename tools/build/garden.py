@@ -12,7 +12,7 @@ px = lambda a, b, c, d: box(fx(a), fz(b), fx(c), fz(d))
 def flat(M, m, poly, y, lm=True): M.poly(m, (0,y,0), (1,0,0), (0,0,-1), scale(poly, 1, -1, origin=(0,0)), lm)
 def garden(M, S, P):
     ob = []; B = lambda m, r, y0, y1, lm=True: M.box(m, (r.bounds[0], D+y0, r.bounds[1]), (r.bounds[2], D+y1, r.bounds[3]), lm, 'y-' if y0 < .02 else '')
-    cyl = lambda m, x, z, r, y0, y1, q=8, lm=False: M.prism(m, Point(x, z).buffer(r, quad_segs=q), D+y0, D+y1, bot=y0 > .1, lm=lm)
+    cyl = lambda m, x, z, r, y0, y1, q=8, lm=False: M.prism(m, Point(x, z).buffer(r, quad_segs=q), D+y0, D+y1, bot=None if y0 > .1 else False, lm=lm)
     court = P.buffer(-.02)
     big, kid, rim = px(40,693,274,1124), px(40,528,274,681), px(28,515,287,1137)
     wood = unary_union([px(28,440,377,515), px(287,515,345,1142), px(28,1137,384,1220), px(28,1220,345,1270)]); jog = unary_union([px(390,440,455,2255), px(377,130,468,440), px(377,440,525,515), px(455,1776,935,1842), px(377,2255,468,2480), px(290,2205,555,2255), px(340,1466,390,1556), px(165,1950,390,2020), px(455,920,501,1010), px(455,1466,501,1556)])
@@ -24,14 +24,14 @@ def garden(M, S, P):
     feats = unary_union([rim, wood, jog, lawn, green, zula, stage, kids, temple, senior, pond.buffer(.2)]+voids)
     flat(M, 'dtile', court.difference(feats), D); flat(M, 'wood', wood, D+.03); flat(M, 'path', jog.difference(wood), D+.012); flat(M, 'lawn', lawn, D+.035); flat(M, 'lawn', green.difference(pond.buffer(.2)), D+.03); flat(M, 'stone', zula.difference(jog), D+.014); flat(M, 'rubber', kids, D+.015); flat(M, 'dtile', senior, D+.045)
     for v in voids: M.prism('white', v.difference(v.buffer(-.14, join_style=2)), D, D+1.0, bot=False); flat(M, 'dark', v.buffer(-.14, join_style=2), D+.02, lm=False); ob.append(v)
-    ring = court.difference(court.buffer(-.28)).difference(box(.9,-60,40,60)); M.prism('white', ring, D, D+.34, bot=False); mid = court.buffer(-.14).exterior.difference(box(.9,-60,40,60)); M.prism('brail', mid.buffer(.03, cap_style=2), D+1.14, D+1.19, lm=False)
+    homes = unary_union([G(r['p']) for u in PLAN['podium']['units'] for r in u['rooms']]+[Polygon(b['p']) for b in BAL['podium']]).buffer(.16, join_style=2); ring = court.difference(court.buffer(-.28)).difference(box(.9,-60,40,60)).difference(homes); M.prism('white', ring, D, D+.34, bot=False); mid = court.buffer(-.14).exterior.difference(box(.9,-60,40,60)).difference(homes); M.prism('brail', mid.buffer(.03, cap_style=2), D+1.14, D+1.19, lm=False)
     for l in getattr(mid, 'geoms', [mid]):
         c = np.array(l.simplify(.02).coords)
         for a, b in zip(c[:-1], c[1:]):
             L = np.linalg.norm(b-a); m = max(1, round(L/1.4)); u = (b-a)/max(L, 1e-6)
             for e in range(m):
                 if L > .2: M.wall('bglass', a+u*(L*e/m+.012), a+u*(L*(e+1)/m-.012), D+.34, D+1.14, lm=False)
-    M.prism('white', court.difference(court.buffer(-.28)).intersection(box(.9,-60,40,60)), D, D+.16, bot=False)
+    0
     # pools
     M.prism('stone', rim.difference(big).difference(kid), D, D+.14, bot=False)
     for p, dep in ((big, 1.0), (kid, .5)):
