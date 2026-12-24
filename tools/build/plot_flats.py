@@ -39,7 +39,8 @@ for fid in ids:
     if main and len(P): h = np.array(main[0]['h'])+np.array(main[0]['o'])*main[0]['L']/2+np.array(main[0]['w'])*0; near = np.argsort(np.linalg.norm(P-h, axis=1)); L0 = next((lb[J[i], I[i]] for i in near if (lb == lb[J[i], I[i]]).sum() > 60), None)
     for i, r in enumerate(M['rooms']):
         q = rooms[i]; import shapely; m = shapely.contains_xy(q, P[:,0], P[:,1]); a = ((lb[J, I] == L0) & m).sum()*w['g']**2
-        if a < .12: msg.append(f"cannot reach {r['t']} {i}")
+        if a < .12 and r.get('ledge'): print('   note', fid, f"balcony {i} is a service ledge outside a kitchen or toilet: the plan draws no door to it")
+        elif a < .12: msg.append(f"cannot reach {r['t']} {i}")
     d.text((6, 6), fid+' '+B['v']+'  '+'; '.join(msg), fill='#c00' if msg else '#060'); T.append(im); print(fid, B['v'], 'OK' if not msg else '; '.join(msg))
 x = y = h = 0; pos = []; MW = 2000
 for im in T:

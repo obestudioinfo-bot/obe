@@ -50,7 +50,7 @@ export async function foliage(I, data, isFree) {
   const far = mergeGeometries([leafBox(.84, .66, .84, 21, .6, { dome: true }).translate(0, .28, 0), leafBox(.5, .4, .5, 6, .52, { dome: true }).translate(.2, .2, .1)]), FL = []; let guard = 0;
   while (FL.length < (matchMedia('(pointer:coarse)').matches ? 1700 : 3200) && guard++ < 40000) { const a = R() * 6.283, r = 27 + 337 * Math.pow(R(), .78), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!isFree(x, z, 3.5)) continue; const h = rr(5.5, 10.5); FL.push([x, -.4, z, h * rr(.9, 1.2), h, h * rr(.9, 1.2), R() * 6.28]); }
   const near = FL.filter(p => Math.hypot(p[0], p[2]) < 62).slice(0, 18), rest = FL.filter(p => !near.includes(p)); add('oak', leafO, near.map(p => [p[0], p[1] + .3, p[2], p[4], p[4], p[4], p[6]]), true);
-  const fmat = leafMaterial(oak, 0x8fb068, { sway: .008, night: .17 }); for (let s = 0; s < 14; s++) { const L = rest.filter(p => ((Math.atan2(p[2], p[0]) / 6.28319 + 1) * 14 | 0) % 14 === s); if (L.length) { const F = inst(far, fmat, L, false); F.receiveShadow = false; F.renderOrder = 2; G.add(F); } }
+  const fmat = leafMaterial(oak, 0x8fb068, { sway: .008, night: .17 }); for (let s = 0; s < 14; s++) { const L = rest.filter(p => ((Math.atan2(p[2], p[0]) / 6.28319 + 1) * 14 | 0) % 14 === s); if (L.length) { const F = inst(far, fmat, L, false); F.receiveShadow = false; F.name = 'fartree'; F.renderOrder = 2; G.add(F); } }
   G.userData = { leaf: oak, fern: hm }; return G;
 }
 /** planters on the chajjas: deterministic pattern, instanced per window bay and storey */

@@ -8,9 +8,9 @@ const VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,
 const hf = (o = {}) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false, ...o });
 export class Post {
   constructor(r, scene, cam) {
-    this.r = r; this.scene = scene; this.cam = cam; this.useAO = true; this.max = 20; this.n = 0; this.has = false;
-    this.fast = hf({ depthBuffer: true, samples: 2 }); this.full = hf({ depthBuffer: true }); this.comp = new EffectComposer(r, hf()); this.comp.renderToScreen = false; const ao = this.ao = new N8AOPass(scene, cam, 4, 4); Object.assign(ao.configuration, { aoRadius: 2.2, distanceFalloff: .7, intensity: 2.6, gammaCorrection: false, halfRes: true, transparencyAware: false }); ao.setQualityMode('Low'); this.comp.addPass(ao);
-    this.g = [hf(), hf(), hf(), hf()]; this.A = hf(); this.B = hf(); this.bloom = { strength: .1 };
+    this.r = r; this.scene = scene; this.cam = cam; this.useAO = true; this.max = 16; this.n = 0; this.has = false;
+    this.fast = hf({ depthBuffer: true, samples: 4 }); this.full = hf({ depthBuffer: true, samples: 2 }); this.comp = new EffectComposer(r, hf()); this.comp.renderToScreen = false; const ao = this.ao = new N8AOPass(scene, cam, 4, 4); Object.assign(ao.configuration, { aoRadius: 2.2, distanceFalloff: .7, intensity: 2.6, gammaCorrection: false, halfRes: true, transparencyAware: false }); ao.setQualityMode('Low'); this.comp.addPass(ao);
+    this.g = [hf(), hf(), hf(), hf()]; this.A = hf(); this.B = hf(); this.M = hf(); this.bloom = { strength: .1 };
     this.pick = quad({ t: null, px: new THREE.Vector2() }, 'uniform sampler2D t;uniform vec2 px;vec3 b(vec2 o){vec3 c=min(texture2D(t,vUv+o*px).rgb,vec3(24.));return c*smoothstep(1.,1.6,dot(c,vec3(.2126,.7152,.0722)));}void main(){gl_FragColor=vec4((b(vec2(-1.,-1.))+b(vec2(1.,-1.))+b(vec2(-1.,1.))+b(vec2(1.,1.)))*.25,1.);}');
     this.blur = quad({ t: null, d: new THREE.Vector2() }, 'uniform sampler2D t;uniform vec2 d;void main(){vec3 c=texture2D(t,vUv).rgb*.227;c+=(texture2D(t,vUv+d*1.385).rgb+texture2D(t,vUv-d*1.385).rgb)*.3162;c+=(texture2D(t,vUv+d*3.231).rgb+texture2D(t,vUv-d*3.231).rgb)*.0703;gl_FragColor=vec4(c,1.);}');
     this.grade = quad({ t: null, b1: null, b2: null, exposure: 1, bloom: 0, sharp: 0, px: new THREE.Vector2() }, `uniform sampler2D t,b1,b2;uniform float exposure,bloom,sharp;uniform vec2 px;
@@ -23,7 +23,7 @@ export class Post {
     this.grade.uniforms = this.grade.material.uniforms; this.mix = quad({ a: null, b: null, k: 1 }, 'uniform sampler2D a,b;uniform float k;void main(){gl_FragColor=mix(texture2D(a,vUv),texture2D(b,vUv),k);}'); this.copy = quad({ a: null }, 'uniform sampler2D a;void main(){gl_FragColor=texture2D(a,vUv);}');
   }
   /** w,h: size at rest in pixels; s: share of it used while moving */
-  size(w, h, s = 1) { this.W = w; this.H = h; this.comp.setPixelRatio(1); this.comp.setSize(w, h); this.full.setSize(w, h); this.A.setSize(w, h); this.B.setSize(w, h); this.scale(s); }
+  size(w, h, s = 1) { this.W = w; this.H = h; this.comp.setPixelRatio(1); this.comp.setSize(w, h); this.full.setSize(w, h); this.A.setSize(w, h); this.B.setSize(w, h); this.M.setSize(w, h); this.scale(s); }
   scale(s, samples = this.fast.samples) { this.s = s; if (samples !== this.fast.samples) { this.fast.dispose(); this.fast.samples = samples; } this.fast.setSize(Math.max(2, Math.round(this.W * s)), Math.max(2, Math.round(this.H * s))); const w = Math.max(2, this.W * .25 | 0), h = Math.max(2, this.H * .25 | 0); this.g[0].setSize(w, h); this.g[1].setSize(w, h); this.g[2].setSize(w >> 2 || 1, h >> 2 || 1); this.g[3].setSize(w >> 2 || 1, h >> 2 || 1); this.n = 0; this.has = false; }
   to(q, rt) { this.r.setRenderTarget(rt); q.render(this.r); }
   finish(tex, w, h, out, sharp) {
@@ -34,8 +34,9 @@ export class Post {
   get done() { return this.n >= this.max; }
   halton(i, b) { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; }
   refine() {
-    const r = this.r, c = this.cam, W = this.W, H = this.H; if (!this.has) this.motion(); if (!this.n) { const f = this.fast; this.finish(f.texture, f.width, f.height, this.A, this.s < .97 ? .14 : 0); } const n = ++this.n; c.updateMatrixWorld(); c.setViewOffset(W, H, this.halton(n % 20 + 1, 2) - .5, this.halton(n % 20 + 1, 3) - .5, W, H); let t;
+    const r = this.r, c = this.cam, W = this.W, H = this.H; if (!this.has) this.motion(); if (!this.n) { const f = this.fast; this.finish(f.texture, f.width, f.height, this.M, this.s < .97 ? .14 : 0); } const n = ++this.n; c.updateMatrixWorld(); c.setViewOffset(W, H, this.halton(n % 20 + 1, 2) - .5, this.halton(n % 20 + 1, 3) - .5, W, H); let t;
     if (this.useAO) { this.comp.render(); t = this.comp.readBuffer.texture; } else { r.setRenderTarget(this.full); r.clear(); r.render(this.scene, c); t = this.full.texture; } c.clearViewOffset(); this.full2 ??= hf(); if (this.full2.width !== W || this.full2.height !== H) this.full2.setSize(W, H); this.finish(t, W, H, this.full2, 0);
-    const u = this.mix.material.uniforms; u.a.value = this.A.texture; u.b.value = this.full2.texture; u.k.value = n < 3 ? .5 : 1 / n; this.to(this.mix, this.B);[this.A, this.B] = [this.B, this.A]; this.copy.material.uniforms.a.value = this.A.texture; this.to(this.copy, null); r.setRenderTarget(null);
+    const u = this.mix.material.uniforms, K = this.copy.material.uniforms; if (n === 1) { K.a.value = this.full2.texture; this.to(this.copy, this.A); } else { u.a.value = this.A.texture; u.b.value = this.full2.texture; u.k.value = 1 / n; this.to(this.mix, this.B);[this.A, this.B] = [this.B, this.A]; }
+    if (n < 5) { u.a.value = this.M.texture; u.b.value = this.A.texture; u.k.value = n / 5; this.to(this.mix, null); } else { K.a.value = this.A.texture; this.to(this.copy, null); } r.setRenderTarget(null);
   }
 }

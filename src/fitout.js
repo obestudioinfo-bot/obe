@@ -74,9 +74,13 @@ function lobbyKits(me, design, tag) {
   });
 }
 const M4 = d => M(d.c[0], 0, d.c[1], Math.atan2(d.n[0], d.n[1]));
+const M_ = M;
 export function flatKits(M, design) { // furniture + decoration per room
-  return M.rooms.map((r, i) => { const S = design[i], it = M.items.filter(q => q.r === i); if (r.t === 'balcony') return F.furnish(r, S, it); const W = M.windows.filter(q => q.r === i), K = F.furnish(r, S, S.t === 'kitchen' ? it.filter(q => q.k === 'fridge') : it); const ct = M.counters.filter(q => q.r === i); if (ct.length) F.kitchen(K, r, S.base ? S : { ...design.find(d => d.base) || {}, ...S }, ct, it, W);
-      if (S.t === 'living' || S.t === 'bed') for (const w of W) if (!w.wet) F.curtains(K, w, S, r); art(M, design, K, i); for (const [ri, x, z, h] of M.lights) if (ri === i) { K.add(F.mat(null, '#f3f1ec', { r: .5 }), new THREE.CylinderGeometry(.052, .052, .012, 24).translate(x, h - .004, z)); K.add(F.mat(null, '#ffe2ba', { e: 7 }), new THREE.CylinderGeometry(.036, .036, .004, 20).translate(x, h - .0165, z)); } return K; });
+  return M.rooms.map((r, i) => flatKit(M, design, i));
+}
+export function flatKit(M, design, i) {
+  const r = M.rooms[i], S = design[i], it = M.items.filter(q => q.r === i); if (r.t === 'balcony') { const K = F.furnish(r, S, it); F.hugWalls(K, r.p); return K; } const W = M.windows.filter(q => q.r === i), K = F.furnish(r, S, S.t === 'kitchen' ? it.filter(q => q.k === 'fridge') : it); const ct = M.counters.filter(q => q.r === i); if (ct.length) F.kitchen(K, r, S.base ? S : { ...design.find(d => d.base) || {}, ...S }, ct, it, W);
+      if (S.t === 'living' || S.t === 'bed') for (const w of W) if (!w.wet) F.curtains(K, w, S, r, it, M.doors.filter(d => d.open)); art(M, design, K, i); F.hugWalls(K, r.p); for (const [ri, x, z, h] of M.lights) if (ri === i) K.at(M_(x, 0, z), () => { K.add(F.mat(null, '#f3f1ec', { r: .5 }), new THREE.CylinderGeometry(.052, .052, .012, 24).translate(0, h - .004, 0)); K.add(F.mat(null, '#ffe2ba', { e: 7 }), new THREE.CylinderGeometry(.036, .036, .004, 20).translate(0, h - .0165, 0)); }); return K;
 }
 function art(M, design, K, i) { // pictures on free wall stretches
     const r = M.rooms[i], S = design[i]; if (!S.art) return; const P = r.p, n = P.length, busy = [...M.doors.flatMap(d => [[d.h[0] + d.w[0] * d.L / 2, d.h[1] + d.w[1] * d.L / 2, .75], [d.h[0] + d.o[0] * d.L / 2, d.h[1] + d.o[1] * d.L / 2, .55]]), ...M.windows.map(w => [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2, Math.hypot(w.a[0] - w.b[0], w.a[1] - w.b[1]) / 2 + .1]), ...M.items.filter(q => /wardrobe|tvunit|walltv|fridge/.test(q.k)).map(q => [q.c[0] + q.n[0] * q.d / 2, q.c[1] + q.n[1] * q.d / 2, q.w / 2 + .15])]; let c = 0;
