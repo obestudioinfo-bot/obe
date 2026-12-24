@@ -40,6 +40,7 @@ def lobby(v, w):
                     H.append((s[0], s[1], 0, DH, q)); feat |= q['k'] in ('lift', 'fire')
                     if ri == 0 and q['k'] in ('flat', 'lift') or q['k'] == 'fire' and t == 'hall': c = a+d*(s[0]+s[1])/2; meta['ld'].append(dict(k=q['k'], u=q['u'], c=R3(c), n=R3(n), w=round(float(s[1]-s[0]), 3), r=ri))
                     elif q['k'] in ('stair', 'open') and t == 'hall': meta['ld'].append(dict(k='arch', u=None, c=R3(a+d*(s[0]+s[1])/2), n=R3(n), w=round(float(s[1]-s[0]), 3), r=ri))
+            if t == 'hall': a, b = a+n*.006, b+n*.006      # clear of the building walls behind the finish
             if v == 'podium' and ri == 0 and abs(d[0]) < .02 and abs(a[0]-2.737) < .05 and Le > 2: H = [(.25, Le-.25, 0, 2.3, dict(k='garden'))]; meta['garden'] = R3((a+b)/2); a, b = a+n*.012, b+n*.012      # clear of the outside wall behind it
             if t == 'stair':
                 for wi, wn in enumerate(F.win):

@@ -1,7 +1,7 @@
 // Decides how much to draw while the picture is moving. Sharpness is the last thing to go: distant trees, near trees and reflection updates are cut first,
 // the picture never drops below 0.6 megapixels and is always antialiased. At rest every step sharpens to full quality (post.refine).
 //   mp: megapixels while moving, aa: antialiasing samples, far: share of distant trees, eco: 1 = near trees off, 2 = reflections keep their last state too
-export const STEPS = [{ mp: 2.6, aa: 4, far: 1, eco: 0 }, { mp: 1.9, aa: 4, far: 1, eco: 0 }, { mp: 1.45, aa: 4, far: .8, eco: 0 }, { mp: 1.15, aa: 4, far: .65, eco: 0 }, { mp: 1.15, aa: 4, far: .4, eco: 1 }, { mp: .9, aa: 4, far: .4, eco: 1 }, { mp: .9, aa: 2, far: .25, eco: 2 }, { mp: .6, aa: 2, far: .15, eco: 2 }];
+export const STEPS = [{ mp: 2.6, aa: 4, far: 1, eco: 0 }, { mp: 1.9, aa: 4, far: 1, eco: 0 }, { mp: 1.45, aa: 4, far: .9, eco: 0 }, { mp: 1.15, aa: 4, far: .85, eco: 0 }, { mp: 1.15, aa: 4, far: .75, eco: 1 }, { mp: .9, aa: 4, far: .7, eco: 1 }, { mp: .9, aa: 2, far: .6, eco: 2 }, { mp: .6, aa: 2, far: .5, eco: 2 }];
 const median = a => { const s = [...a].sort((x, y) => x - y); return s[s.length >> 1]; };
 export class Pace {
   constructor(start, set) { this.t = start; this.set = set; this.win = []; this.skip = 6; this.cap = 0; this.trial = null; this.good = 0; this.wait = 4; }
