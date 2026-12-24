@@ -134,7 +134,7 @@ nav .btn,#menu{font-size:13px}#dock a,#dock a:first-child,#dock a:last-child{box
 /* ---- live 3D ---- */
 .btn.main,.hero .btn.main{background:var(--deep);color:#fff;border-color:var(--deep);box-shadow:4px 4px 0 -1px var(--sand),4px 4px 0 0 var(--gold)}.btn.main:hover,.hero .btn.main:hover{background:var(--leaf);border-color:var(--leaf);color:#fff;box-shadow:none}
 #flat .btn.main{box-shadow:4px 4px 0 -1px var(--sand),4px 4px 0 0 var(--gold)}#flat .btn.main:hover{box-shadow:none}
-.deep .acts .btn{background:#111;color:var(--gold);box-shadow:4px 4px 0 -1px #111,4px 4px 0 0 var(--gold)}.deep .acts .btn:hover{background:var(--gold);color:#16130f;box-shadow:none}
+.deep .acts .btn{background:var(--gold);color:#16130f;border-color:var(--gold);font-size:15px;min-height:58px;box-shadow:4px 4px 0 -1px #111,4px 4px 0 0 #f5e4cf}.deep .acts .btn:hover{background:#f5e4cf;border-color:#f5e4cf;color:var(--deep);box-shadow:none}.deep .acts{gap:18px}.deep :focus-visible{outline-color:#fff}
 .see{display:inline-block;margin-top:18px;padding:6px 0;font:600 14px/1.2 var(--cap);letter-spacing:.05em;text-transform:uppercase;color:var(--bronze);text-decoration-color:var(--gold);text-underline-offset:6px;text-decoration-thickness:1px}.see:hover{color:var(--deep)}
 html.touring{overflow:hidden}
 @media(max-width:700px){#dock{grid-template-columns:repeat(3,1fr)}#dock a{padding:0 6px;white-space:nowrap;font-size:12px!important;letter-spacing:.02em}#dock a:nth-child(2){background:var(--pale)}}
