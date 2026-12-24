@@ -17,12 +17,15 @@ export function fitout(job) {
 }
 export const flatId = (v, u) => data.index[v][u], flatMeta = id => data.flats[id];
 const map = (n, srgb) => { const k = n + (srgb ? '' : '_n'); if (!T.has(k)) T.set(k, tex(`tex/in/${k}.webp`, { srgb, repeat: true, aniso: 8 }).catch(() => null)); return T.get(k); };
+/** normal xy and roughness share one texture */
+const packedNormal = g => g.replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace(/vec3 mapN = [^;]+;/, 'vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;mapN.z=sqrt(max(1.-dot(mapN.xy,mapN.xy),.05));')).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(roughness*texture2D(normalMap,vNormalMapUv).b,.04,1.);');
 /** balconies stand in the open: daylight and sun as on the facade, a soft glow from the room after dark */
 function outLit(m, room, s) {
   const flat = m.isMeshLambertMaterial; m.onBeforeCompile = sh => { Object.assign(sh.uniforms, { uSky: U.sky, uBounce: U.bounce, uLamp: U.lamp });
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec3 uSky,uBounce;uniform float uLamp;').replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>\n{vec3 nW=normalize((vec4(normal,0.)*viewMatrix).xyz);irradiance=PI*(uSky*(.42+.26*nW.y)+uBounce*(.75-.25*nW.y)+vec3(1.,.72,.44)*uLamp*.17);${flat ? '' : 'radiance*=.7;'}}`);
     if (s?.e) sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=diffuseColor.rgb*uLamp*1.6;');
-  }; m.customProgramCacheKey = () => 'bal' + (flat ? 'L' : '') + (s?.e ? 'e' : ''); return m;
+    if (m.normalMap) sh.fragmentShader = packedNormal(sh.fragmentShader);
+  }; m.customProgramCacheKey = () => 'bal' + (flat ? 'L' : '') + (m.normalMap ? 'n' : '') + (s?.e ? 'e' : ''); return m;
 }
 /** indirect light: lightmap on the shell, ambient-cube volume on furniture; box-projected local reflections */
 function inLit(m, f, room, mode, s) {
@@ -37,7 +40,7 @@ function inLit(m, f, room, mode, s) {
       float s1=pow(max(L.x,0.)+.0015,.80);vec3 sk=mix(vec3(dot(uSky,vec3(.333))),uSky,.42);irradiance=PI*(s1*(sk*uIS+uSunIn)*uTint+L.y*uIL*uWm*mix(vec3(1.),uTint,.7))*uBo;
       ${flat ? '' : 'float occ=clamp(s1*uIS*1.6+L.y*uIL*1.4,0.,1.);radiance*=mix(.35,1.,occ);'}}`);
     if (!flat) g = g.replace('#include <envmap_physical_pars_fragment>', `#include <envmap_physical_pars_fragment>`).replace(/#include <envmap_physical_pars_fragment>/, THREE.ShaderChunk.envmap_physical_pars_fragment.replace(/envMapRotation \* reflectVec/g, "envMapRotation * boxP(reflectVec)").replace('#ifdef USE_ENVMAP', '#ifdef USE_ENVMAP\nvec3 boxP(vec3 r){vec3 d=r+sign(r)*1e-5;vec3 t=max((bLo-vW)/d,(bHi-vW)/d);float k=min(t.x,min(t.y,t.z));return normalize(vW+d*max(k,.01)-bC);}'));
-    if (m.normalMap) g = g.replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace(/vec3 mapN = [^;]+;/, 'vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;mapN.z=sqrt(max(1.-dot(mapN.xy,mapN.xy),.05));')).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(roughness*texture2D(normalMap,vNormalMapUv).b,.04,1.);');
+    if (m.normalMap) g = packedNormal(g);
     if (s?.k === 'shade') g = g.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=diffuseColor.rgb*vec3(1.,.72,.44)*uEm*uIL*1.35*(.65+.35*abs(dot(normalize(vWN),normalize(cameraPosition-vW))));');
     else if (s?.e) g = g.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=diffuseColor.rgb*uEm*(uIL*.9+.08);diffuseColor.rgb*=.2;');
     if (/sheer|drape/.test(s?.k)) g = g.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n{vec3 nW=normalize(vWN)*(gl_FrontFacing?1.:-1.);vec2 o=max(cubeL(vW,-nW),cubeL(vW,nW));reflectedLight.indirectDiffuse+=diffuseColor.rgb*(uSky*o.x*uIS*${s.k === 'sheer' ? '.9' : '.10'}+uSunIn*o.x*${s.k === 'sheer' ? '.8' : '.1'});}`);

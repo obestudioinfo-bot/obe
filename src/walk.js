@@ -45,4 +45,5 @@ export function reach(place, a, b) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(L / .07), N = place.nav, g = N.g, ok = (x, z) => place.roomAt(x, z) >= 0 || N.ok(x, z) || N.ok(x + g * 1.7, z) || N.ok(x - g * 1.7, z) || N.ok(x, z + g * 1.7) || N.ok(x, z - g * 1.7); if (place.out) return b; let e = a;
   for (let i = 1; i <= n; i++) { const p = [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]; if (!ok(...p)) return e; e = p; } return b;
 }
-export { cl };
+/** the direction with the longest open view from a point, as a camera yaw */
+export function openYaw(place, x, z) { const d = [], n = 32; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, e = reach(place, [x, z], [x - Math.sin(a) * 9, z - Math.cos(a) * 9]); d.push(Math.hypot(e[0] - x, e[1] - z)); } let b = 0, s = -1; for (let i = 0; i < n; i++) { let q = 0; for (let k = -4; k <= 4; k++) q += Math.min(7, d[(i + k + n) % n]) * (1 - Math.abs(k) * .14); if (q > s) { s = q; b = i; } } return b / n * Math.PI * 2; }

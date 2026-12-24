@@ -9,13 +9,13 @@ put('c-phone',C.phone,'tel:'+num(C.phone));put('c-wa',C.whatsapp,'https://wa.me/
 const HOURS=[7.6,18.42,20],box=$('tour3d');let engine=null,E=null,queued=null,hour=HOURS[0];
 const tour={time(h){hour=h},
 load(){return engine??=import('./main.js').then(m=>m.start({host:box,hour,describe:(f,k)=>{const o=on(k,f);return o&&{type:o.t,area:o.a,floor:nth(f)+' floor'}},onClose:tour.close,onLost:()=>{tour.close();E=null;alertBar('The 3D view was stopped by your browser. Reload the page to start it again.')},onAsk:(f,k)=>{tour.close();floor=f;cur=k;type='';show();ask()}})).then(e=>{E=e;return e}).catch(e=>{console.error(e);engine=null;box.classList.remove('full','wait');document.documentElement.classList.remove('touring');throw e})},
-async open(what){const back=document.activeElement;tour.back=back;box.classList.add('full','wait');document.documentElement.classList.add('touring');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','3D tour');try{const e=await tour.load();if(!box.classList.contains('full'))return;box.classList.remove('wait');e.enter(hour);const [a,b,c]=what.split(':');if(a==='flat')e.openFlat(+b,c);else if(a==='floor')e.showFloor(+b);else if(a==='level')e.showFloor(b);else if(a==='spot')e.goSpot(b);else e.showTower()}catch{alertBar('The 3D tour could not open on this device. The floor plans below have every layout and size.')}},
+async open(what){const back=document.activeElement;tour.back=back;box.classList.add('full','wait');document.documentElement.classList.add('touring');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','3D tour');try{const e=await tour.load();if(!box.classList.contains('full'))return;box.classList.remove('wait');e.enter(hour);const [a,b,c]=what.split(':');if(a==='flat')e.openFlat(+b,c);else if(a==='lobby')e.openLobby(+b,c);else if(a==='floor')e.showFloor(+b);else if(a==='level')e.showFloor(b);else if(a==='spot')e.goSpot(b);else e.showTower()}catch{alertBar('The 3D tour could not open on this device. The floor plans below have every layout and size.')}},
 close(){if(!box.classList.contains('full'))return;box.classList.remove('full','wait');for(const a of ['role','aria-modal','aria-label'])box.removeAttribute(a);document.documentElement.classList.remove('touring');E?.leave();tour.back?.focus({preventScroll:true})}};
 const alertBar=t=>{let e=$('no3d');if(!e){e=document.createElement('p');e.id='no3d';e.className='note';e.setAttribute('role','status');$('sky').after(e)}e.textContent=t};
 document.addEventListener('click',e=>{const a=e.target.closest('[data-3d]');if(a){e.preventDefault();tour.open(a.dataset['3d'])}});
 /* phones and data-saver visitors load the 3D only when they ask for it */
 if(!matchMedia('(pointer:coarse)').matches&&!navigator.connection?.saveData){const go=()=>setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>tour.load().catch(()=>{})),2500);document.readyState==='complete'?go():addEventListener('load',go)}
-for(const ev of ['pointerover','touchstart','focusin'])document.addEventListener(ev,e=>{if(e.target.closest?.('[data-3d],#f-3d')&&!navigator.connection?.saveData)tour.load().catch(()=>{})},{passive:true});
+for(const ev of ['pointerover','touchstart','focusin'])document.addEventListener(ev,e=>{if(e.target.closest?.('[data-3d],#f-3d,#f-lob')&&!navigator.connection?.saveData)tour.load().catch(()=>{})},{passive:true});
 
 /* ---- morning, dusk and night pictures ---- */
 const skies=[...$('sky').querySelectorAll('img')],times=[...$('sky').querySelectorAll('button')];let at=0;
@@ -75,12 +75,13 @@ $('tabs').innerHTML=['',...types].map(t=>`<button data-t="${t}" aria-pressed="${
 const p=floor===3?'f3':refuge()?'ref':floor===18?'f18':'typ';for(const o of 'hv'){const u=`./assets/plans/${p}-${o}.webp`;if(!$('p-'+o).src.endsWith(u.slice(1)))$('p-'+o).src=u}
 for(const b of flats){const k=b.dataset.k,o=on(k);b.hidden=!o;b.setAttribute('aria-pressed',k===cur);b.classList.toggle('off',!!o&&!fit(k));if(o)b.setAttribute('aria-label',`Flat ${k}, ${o.t}, ${o.a} square feet`)}
 $('p-note').textContent=floor===3?'The garden floor. Homes here have open terraces, the largest 535 sq ft.':refuge()?'This floor includes a fire refuge area in each wing, so it has 16 homes.':floor===18?'The top floor. Six homes have a 140 sq ft terrace in place of a second bedroom.':'Wing A is nearest the road. Wing B is farther back.';
+if(![3,11,13,18].includes(floor))$('p-note').textContent+=` In 3D this plan is shown on the ${nth(refuge()?13:11)} floor.`;
 const o=on(cur);$('f-img').src=`./assets/plans/${o.img}-${cur}.webp`;$('f-img').alt='Layout of flat '+cur;$('f-name').textContent=`${o.t}, flat ${cur}`;$('f-area').textContent=o.a.toLocaleString('en-IN')+' sq ft';
 $('f-rooms').innerHTML=[...o.r,[o.w>1?'Toilets':'Toilet',o.w]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}
 $('fl').oninput=e=>{floor=+e.target.value;show()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){type=b.dataset.t;show()}};
 $('plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;if(type&&on(cur).t!==type)type='';show();const r=$('flat').getBoundingClientRect();if(r.top>innerHeight*.72)$('flat').scrollIntoView({block:innerWidth>820?'end':'start'})};
-$('f-3d').onclick=()=>tour.open(`flat:${floor}:${cur}`);
+$('f-3d').onclick=()=>tour.open(`flat:${floor}:${cur}`);$('f-lob').onclick=()=>tour.open(`lobby:${floor}:${cur[0]}`);
 const ask=()=>{const o=on(cur);$('v-topic').value=o.t;$('v-msg').value=`I am interested in flat ${cur} on the ${nth(floor)} floor (${o.a} sq ft).`;$('contact').scrollIntoView();$('v-name').focus({preventScroll:true})};
 $('f-ask').onclick=ask;
 
