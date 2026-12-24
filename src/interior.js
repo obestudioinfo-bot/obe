@@ -19,7 +19,7 @@ export const flatId = (v, u) => data.index[v][u], flatMeta = id => data.flats[id
 const map = (n, srgb) => { const k = n + (srgb ? '' : '_n'); if (!T.has(k)) T.set(k, tex(`tex/in/${k}.webp`, { srgb, repeat: true, aniso: 8 }).catch(() => null)); return T.get(k); };
 /** indirect light: lightmap on the shell, ambient-cube volume on furniture; box-projected local reflections */
 function inLit(m, f, room, mode, s) {
-  const lm = mode === 'lm', b = room.b; m.onBeforeCompile = sh => {
+  const lm = mode === 'lm', b = room.b, flat = m.isMeshLambertMaterial; m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, { uSky: U.sky, uLamp: U.lamp, uIS: IN.sky, uIL: IN.lamp, uSunIn: IN.sun, tSky: f.tSky, tLamp: f.tLamp, vA: f.pA, vB: f.pB, vC: f.pC, pO: { value: f.pO }, pS: { value: f.pS }, bLo: { value: new THREE.Vector3(b[0], f.y, b[1]) }, bHi: { value: new THREE.Vector3(b[2], f.y + room.h + .1, b[3]) }, bC: room.uC, uTint: room.uTint, uWm: { value: new THREE.Vector3(...(room.warm || [1, .77, .52])) }, uBo: { value: room.bo ?? (room.t === 'toilet' ? 1.9 : room.t === 'kitchen' ? 1.35 : 1) }, uEm: { value: s?.e || 0 } });
     sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${lm ? 'attribute vec2 lmuv;varying vec2 vLm;' : ''}varying vec3 vW,vWN;`).replace('#include <project_vertex>', `#include <project_vertex>\n${lm ? 'vLm=lmuv;' : ''}vec4 w4=vec4(transformed,1.);vec3 n3=objectNormal;\n#ifdef USE_INSTANCING\nw4=instanceMatrix*w4;n3=mat3(instanceMatrix)*n3;\n#endif\nvW=(modelMatrix*w4).xyz;vWN=mat3(modelMatrix)*n3;`);
     let g = sh.fragmentShader.replace('#include <common>', `#include <common>\nprecision highp sampler3D;uniform vec3 uSky,uSunIn,pO,pS,bLo,bHi,bC,uTint,uWm;uniform float uLamp,uIS,uIL,uEm,uBo;uniform sampler2D tSky,tLamp;uniform sampler3D vA,vB,vC;${lm ? 'varying vec2 vLm;' : ''}varying vec3 vW,vWN;
@@ -27,20 +27,20 @@ function inLit(m, f, room, mode, s) {
     g = g.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
       {vec3 nW=normalize((vec4(normal,0.)*viewMatrix).xyz);vec2 L;${lm ? 'L=vec2(texture2D(tSky,vLm).r,texture2D(tLamp,vLm).r);L*=L;L*=vec2(1.5,4.);{vec3 gn=normalize(vWN);float k=dot(nW-gn,vec3(.35,.8,.45));L*=1.+k*.55;}' : 'L=cubeL(vW,nW);'}
       float s1=pow(max(L.x,0.)+.0015,.80);vec3 sk=mix(vec3(dot(uSky,vec3(.333))),uSky,.42);irradiance=PI*(s1*(sk*uIS+uSunIn)*uTint+L.y*uIL*uWm*mix(vec3(1.),uTint,.7))*uBo;
-      float occ=clamp(s1*uIS*1.6+L.y*uIL*1.4,0.,1.);radiance*=mix(.35,1.,occ);}`);
-    g = g.replace('#include <envmap_physical_pars_fragment>', `#include <envmap_physical_pars_fragment>`).replace(/#include <envmap_physical_pars_fragment>/, THREE.ShaderChunk.envmap_physical_pars_fragment.replace(/envMapRotation \* reflectVec/g, "envMapRotation * boxP(reflectVec)").replace('#ifdef USE_ENVMAP', '#ifdef USE_ENVMAP\nvec3 boxP(vec3 r){vec3 d=r+sign(r)*1e-5;vec3 t=max((bLo-vW)/d,(bHi-vW)/d);float k=min(t.x,min(t.y,t.z));return normalize(vW+d*max(k,.01)-bC);}'));
+      ${flat ? '' : 'float occ=clamp(s1*uIS*1.6+L.y*uIL*1.4,0.,1.);radiance*=mix(.35,1.,occ);'}}`);
+    if (!flat) g = g.replace('#include <envmap_physical_pars_fragment>', `#include <envmap_physical_pars_fragment>`).replace(/#include <envmap_physical_pars_fragment>/, THREE.ShaderChunk.envmap_physical_pars_fragment.replace(/envMapRotation \* reflectVec/g, "envMapRotation * boxP(reflectVec)").replace('#ifdef USE_ENVMAP', '#ifdef USE_ENVMAP\nvec3 boxP(vec3 r){vec3 d=r+sign(r)*1e-5;vec3 t=max((bLo-vW)/d,(bHi-vW)/d);float k=min(t.x,min(t.y,t.z));return normalize(vW+d*max(k,.01)-bC);}'));
     if (m.normalMap) g = g.replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps.replace(/vec3 mapN = [^;]+;/, 'vec3 mapN=texture2D(normalMap,vNormalMapUv).xyz*2.-1.;mapN.z=sqrt(max(1.-dot(mapN.xy,mapN.xy),.05));')).replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(roughness*texture2D(normalMap,vNormalMapUv).b,.04,1.);');
     if (s?.k === 'shade') g = g.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=diffuseColor.rgb*vec3(1.,.72,.44)*uEm*uIL*1.35*(.65+.35*abs(dot(normalize(vWN),normalize(cameraPosition-vW))));');
     else if (s?.e) g = g.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance=diffuseColor.rgb*uEm*(uIL*.9+.08);diffuseColor.rgb*=.2;');
     if (/sheer|drape/.test(s?.k)) g = g.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n{vec3 nW=normalize(vWN)*(gl_FrontFacing?1.:-1.);vec2 o=max(cubeL(vW,-nW),cubeL(vW,nW));reflectedLight.indirectDiffuse+=diffuseColor.rgb*(uSky*o.x*uIS*${s.k === 'sheer' ? '.9' : '.10'}+uSunIn*o.x*${s.k === 'sheer' ? '.8' : '.1'});}`);
     sh.fragmentShader = g;
-  }; m.customProgramCacheKey = () => 'in' + mode + (s?.k || '') + (s?.e ? 'e' : '') + (m.normalMap ? 'n' : ''); return m;
+  }; m.customProgramCacheKey = () => 'in' + (flat ? 'L' : '') + mode + (s?.k || '') + (s?.e ? 'e' : '') + (m.normalMap ? 'n' : ''); return m;
 }
 export { inLit, map as finish };
 export async function material(s, f, room, mode) {
   const [a, n] = await Promise.all([s.t ? map(s.t, true) : null, s.t && meta[s.t]?.[3] ? map(s.t, false) : null]); const soft = /linen|tweed|boucle|velvet|grass/.test(s.t || ''), p = { color: C(s.c), map: a, roughness: s.r ?? (n ? 1 : /^m_/.test(s.t || '') ? .14 : /^t_/.test(s.t || '') ? .22 : soft ? .95 : .55), metalness: s.m || 0, envMapIntensity: 1 };
   if (n) { p.normalMap = n; p.normalScale = new THREE.Vector2(soft ? .7 : .8, soft ? -.7 : -.8); } if (s.k === 'rug') p.roughness = 1; if (/leaf|sheer|drape|shade/.test(s.k || '') || s.t === 'cane') p.side = THREE.DoubleSide; if (s.k === 'glass') { p.transparent = true; p.opacity = .16; p.depthWrite = false; } if (s.k === 'sheer') { p.transparent = true; p.opacity = .6; p.depthWrite = false; }
-  const phys = s.t === 'velvet' || s.k === 'leaf' && 0, m = phys ? new THREE.MeshPhysicalMaterial({ ...p, sheen: .7, sheenRoughness: .35, sheenColor: C(s.c).lerp(C('#fff'), .3) }) : new THREE.MeshStandardMaterial(p); m.shadowSide = THREE.DoubleSide; inLit(m, f, room, mode, s); m.userData.s = s; return m;
+  const phys = s.t === 'velvet' || s.k === 'leaf' && 0, { roughness: rq, metalness: mq, envMapIntensity: eq, ...lp } = p, m = rq >= .9 && !mq && !s.e ? new THREE.MeshLambertMaterial(lp) : phys ? new THREE.MeshPhysicalMaterial({ ...p, sheen: .7, sheenRoughness: .35, sheenColor: C(s.c).lerp(C('#fff'), .3) }) : new THREE.MeshStandardMaterial(p); m.shadowSide = THREE.DoubleSide; inLit(m, f, room, mode, s); m.userData.s = s; return m;
 }
 const tick = () => new Promise(r => setTimeout(r));
 /** scale uv and hand back a mesh-ready geometry */

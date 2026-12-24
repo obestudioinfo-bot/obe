@@ -9,22 +9,24 @@ export const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4);
 
 /** Patch a standard material: indirect diffuse = baked sky visibility * sky colour + baked lamps */
 export function lit(m, set, o = {}) {
-  const lm = LM[set]; m.onBeforeCompile = s => {
+  const lm = LM[set], flat = m.isMeshLambertMaterial; m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uSky: U.sky, uBounce: U.bounce, uLamp: U.lamp, uTime: U.time, uCutY: U.inside, tSky: lm.sky, tLamp: lm.lamp, tLed: lm.led, uLed: U.led });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec2 lmuv;varying vec2 vLm;varying vec3 vW;\n#ifdef USE_INSTANCING\nattribute vec2 cell;\n#endif`).replace('#include <project_vertex>', `#include <project_vertex>\nvLm=lmuv;\n#ifdef USE_INSTANCING\nvLm=(lmuv+cell)*.25;vW=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;\n#else\nvW=(modelMatrix*vec4(transformed,1.)).xyz;\n#endif`);
     let f = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uSky,uBounce;uniform float uLamp,uTime,uCutY,uLed;uniform sampler2D tSky,tLamp,tLed;varying vec2 vLm;varying vec3 vW;`);
     f = f.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
       {bool nl=vLm.x+vLm.y<1e-5;float sv=nl?${o.open||.6}:texture2D(tSky,vLm).r;sv*=sv*2.;if(vW.y>uCutY)sv=max(sv,.55);float lv=nl?0.:texture2D(tLamp,vLm).r;lv*=lv*4.;float ev=nl?0.:texture2D(tLed,vLm).r;ev*=ev*4.;ev*=smoothstep(.02,.16,ev);
-      vec3 dir=irradiance;float dl=max(dot(dir,vec3(.333)),1e-4),sl=max(dot(uSky,vec3(.333)),1e-4);
-      vec3 tint=mix(uSky,dir/dl*sl,.55);
+      ${flat ? 'vec3 tint=uSky;' : 'vec3 dir=irradiance;float dl=max(dot(dir,vec3(.333)),1e-4),sl=max(dot(uSky,vec3(.333)),1e-4);vec3 tint=mix(uSky,dir/dl*sl,.55);'}
       irradiance=PI*(sv*(tint+uBounce)+(lv*${{ shell: '1.3', struct: '1.7', site: '1.6' }[set]}*${LAMP}+ev*uLed*vec3(1.,.52,.20))*uLamp);
-      radiance*=smoothstep(-.05,.55,sv+.15);}`);
+      ${flat ? '' : 'radiance*=smoothstep(-.05,.55,sv+.15);'}}`);
     if (o.frag) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + o.frag);
     if (o.rough) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + o.rough);
     s.fragmentShader = f;
-  }; m.customProgramCacheKey = () => set + (o.open || '') + (o.frag || '') + (o.rough || ''); return m;
+  }; m.customProgramCacheKey = () => set + (flat ? 'L' : '') + (o.open || '') + (o.frag || '') + (o.rough || ''); return m;
 }
-const S = (p, set, o) => lit(new THREE.MeshStandardMaterial({ roughness: .8, ...p }), set, o);
+/** matte finishes use the light material: no reflections to look up, a fraction of the cost per pixel */
+const S = (p, set, o) => { const { roughness = .8, metalness = 0, envMapIntensity, ...q } = p; return lit(roughness >= .58 && !metalness ? new THREE.MeshLambertMaterial(q) : new THREE.MeshStandardMaterial({ roughness, metalness, ...(envMapIntensity != null && { envMapIntensity }), ...q }), set, o); };
+/** sky light for matte things without a lightmap */
+export const AMB = 'reflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(uSky*.22+uBounce*.9,uSky,normalize((vec4(normal,0.)*viewMatrix).xyz).y*.5+.5)*mix(1.,.55,uLamp);';
 const nz = `float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}`;
 
 export function glassMaterial(instanced, night = 1) {
