@@ -17,7 +17,7 @@ export function lit(m, set, o = {}) {
       {bool nl=vLm.x+vLm.y<1e-5;float sv=nl?${o.open||.6}:texture2D(tSky,vLm).r;sv*=sv*2.;if(vW.y>uCutY)sv=max(sv,.55);float lv=nl?0.:texture2D(tLamp,vLm).r;lv*=lv*4.;float ev=nl?0.:texture2D(tLed,vLm).r;ev*=ev*4.;ev*=smoothstep(.02,.16,ev);
       vec3 dir=irradiance;float dl=max(dot(dir,vec3(.333)),1e-4),sl=max(dot(uSky,vec3(.333)),1e-4);
       vec3 tint=mix(uSky,dir/dl*sl,.55);
-      irradiance=PI*(sv*(tint+uBounce)+(lv*${{ shell: '1.3', struct: '1.7', site: '1.6' }[set]}*${LAMP}+ev*uLed*vec3(1.,.40,.22))*uLamp);
+      irradiance=PI*(sv*(tint+uBounce)+(lv*${{ shell: '1.3', struct: '1.7', site: '1.6' }[set]}*${LAMP}+ev*uLed*vec3(1.,.52,.20))*uLamp);
       radiance*=smoothstep(-.05,.55,sv+.15);}`);
     if (o.frag) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + o.frag);
     if (o.rough) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + o.rough);
@@ -70,7 +70,7 @@ export function build() {
     white: S({ ...X.plaster(40, 6, 92, 5, .03), roughness: .62 }, set), wall: S({ ...X.plaster(24, 9, 45, 4), roughness: .85 }, set), dark: S({ ...X.plaster(225, 6, 24, 4), roughness: .8 }, set),
     stripe: S({ ...X.stripes(), roughness: .7 }, set), deck: S({ ...X.plaster(30, 5, 74, 3, .06), roughness: .8 }, set), alu: S({ color: 0x1a1c1f, roughness: .42, metalness: .55 }, set) });
   const sh = mk('shell'), st = mk('struct'), si = mk('site');
-  const led = new THREE.MeshBasicMaterial({ color: 0xffffff }); led.onBeforeCompile = s => { s.uniforms.uLamp = U.lamp; s.uniforms.uSky = U.sky; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;uniform vec3 uSky;').replace('#include <opaque_fragment>', 'outgoingLight=mix(uSky*.75,vec3(1.,.27,.105)*.8,uLamp);\n#include <opaque_fragment>'); };
+  const led = new THREE.MeshBasicMaterial({ color: 0xffffff }); led.onBeforeCompile = s => { s.uniforms.uLamp = U.lamp; s.uniforms.uSky = U.sky; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;uniform vec3 uSky;').replace('#include <opaque_fragment>', 'outgoingLight=mix(uSky*.75,vec3(1.,.42,.085)*.78,uLamp);\n#include <opaque_fragment>'); };
   const names = [['CAFÉ', 'ORGANIC', 'BAKERY', 'PHARMA+', 'OPTICS', 'SUPERMART', 'FLORIST', 'BOOKS', 'FASHION', 'SALON'], ['STUDIO', 'FITNESS', 'DENTAL', 'TUTORS', 'TRAVEL', 'HOME DÉCOR', 'JEWELS', 'KIDS', 'ELECTRONICS', 'SPA']], SX = [0, 43, 90, 137, 180, 222, 292, 335, 377, 447, 490];
   const sign = l => { const t = X.text(4096, 108, (x, w, h) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; names[l].forEach((n, i) => { x.font = `${i % 3 ? 600 : 400} ${i % 2 ? 58 : 62}px ${i % 4 === 1 ? serif : "'Montserrat','Liberation Sans',Arial,sans-serif"}`; x.fillText(n, (SX[i] + SX[i + 1]) / 2 / 490 * w, h / 2, (SX[i + 1] - SX[i]) / 490 * w * .84); }); });
     const m = new THREE.MeshBasicMaterial({ map: t, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false }); m.onBeforeCompile = s => { s.uniforms.uLamp = U.lamp; s.uniforms.uSky = U.sky; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uLamp;uniform vec3 uSky;').replace('#include <opaque_fragment>', 'outgoingLight*=uSky*.9+uLamp*1.3;\n#include <opaque_fragment>'); }; return m; };

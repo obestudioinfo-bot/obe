@@ -34,8 +34,8 @@ export function treeGeom({ buf, at }, e, flat = false) {
   g.setIndex(new THREE.BufferAttribute(e.i32 ? new Uint32Array(buf, at + e.i, e.k) : new Uint16Array(buf, at + e.i, e.k), 1));
   return g;
 }
-export async function tex(p, { srgb = false, repeat = false, mip = true, format, aniso = 8 } = {}) {
-  const e = packs && (await packs)[p], o = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }; let im;
+export async function tex(p, { srgb = false, repeat = false, mip = true, format, aniso = 8, flip = false } = {}) {
+  const e = packs && (await packs)[p], o = { colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...(flip && { imageOrientation: 'flipY' }) }; let im;
   if (e) { const [f, x, y, w, h] = e; if (!open.has(f)) { open.set(f, fetch(url(f)).then(r => r.blob())); if (/light-/.test(f)) setTimeout(() => open.delete(f), 60000); } im = await createImageBitmap(await open.get(f), x, y, w, h, o); }
   else { const r = await fetch(url(p)); if (!r.ok || !(r.headers.get('content-type') || 'image').startsWith('image')) return null; im = await createImageBitmap(await r.blob(), o); }
   const t = new THREE.Texture(im); t.flipY = false; if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;

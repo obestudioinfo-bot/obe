@@ -1,4 +1,4 @@
-# Shreeji Greens: 3D tower
+# Shreeji Greens: website and 3D tour
 
 Real-time WebGL experience: orbit the tower, pick a floor (the storeys above lift away), pick a flat, walk inside. Built from the architect's sale plan, so every flat, wall, door and window is in its drawn position.
 
@@ -9,16 +9,17 @@ npm run dev
 
 `npm run build` writes a static site to `dist/`. `VITE_PACK=1 npx vite build && python tools/pack.py` makes the same site with its assets bundled into about 100 files.
 
-## Using it from the website UI
+## The website and the 3D tour
 
-`window.tower` drives everything, so the overlay in `src/main.js` can be swapped for the final design:
+`index.html`, `src/site.js` and `src/site.css` are the website. The 3D tour (`src/main.js`, styled by `src/ui.css`) opens full screen over it, is prepared after the page has loaded, and draws only while it is open. Any link can open it:
 
-```js
-tower.showTower(); tower.showFloor(12); tower.showFloor('G');   // 'B', 'G', 1, 2 = parking and shops tower.openFlat(12, 'A05'); tower.goToRoom(2);
-tower.setTime(18.5);            // 24 h clock
-tower.floors();                 // [{ floor, flats: [{ id, number, bhk, area }] }]
-tower.on('flat', d => {});      // ready, tower, floor, floorReady, flat, inside, hoverFloor, hoverFlat, time
+```html
+<a href="#tour" data-3d="tower">3D tour</a>          <!-- also floor:12, flat:12:A05, level:G, spot:pool -->
 ```
+
+Contact details go in the `C` object in `src/site.js`; the site-visit form handler at the end of that file still has to be connected to a CRM or email service.
+
+Furniture is built in a worker (`src/fitout.worker.js`), and picture quality adapts to the device (`tier()` in `src/main.js`).
 
 ## How it is made
 

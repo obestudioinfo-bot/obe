@@ -1,13 +1,13 @@
 // Assembles the tower: 16 instanced storeys + podium, frames, roof, deck and site.
 import * as THREE from 'three';
 import { bin, geom, json, tex } from './loader.js';
-import * as M from './materials.js';
+import * as M from './materials.js'; import * as TX from './tex.js';
 import { foliage, planters, inst } from './foliage.js';
 import { city, isFree, cars, lamps } from './city.js';
 export class Building {
   async load(progress = () => {}) {
     const [B, data, grassT] = await Promise.all([bin('model/exterior.bin'), json('model/scene.json'), tex('tex/grass.webp', { srgb: true, repeat: true })]); progress(.45);
-    this.data = data; this.group = new THREE.Group(); this.tower = new THREE.Group(); this.group.add(this.tower); const mats = M.build(); this.mats = mats; this.storeys = [];
+    this.data = data; this.group = new THREE.Group(); this.tower = new THREE.Group(); this.group.add(this.tower); const mats = M.build(); this.mats = mats; await TX.ready(); this.storeys = [];
     mats.st.lawn = M.grass(grassT, 'struct', 0xc4d69a); mats.si.lawn = mats.si.turf = M.grass(grassT, 'site', 0xb6cc8c); mats.si.terrain = M.grass(grassT, 'site', 0x9aa67e, { terrain: true });
     // storeys
     const by = {}; for (let f = data.first; f <= data.last; f++) (by[data.variant[f] || 'typical'] ??= []).push(f); const m4 = new THREE.Matrix4();

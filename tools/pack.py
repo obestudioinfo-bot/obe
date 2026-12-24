@@ -9,6 +9,8 @@ def sheet(name, files, cols, q):
     o.save(f'{D}packs/{name}.webp', quality=q, method=4)
 for d in ('flats', 'podium'):
     for f in sorted(glob.glob(f'{D}light/{d}/*_sky.webp')): n = os.path.basename(f)[:-9]; jobs.append((f'light-{n}', [f'light/{d}/{n}_sky.webp', f'light/{d}/{n}_lamp.webp'], 2, 95))
+ext = sorted(glob.glob(D+'tex/ext/*.webp')); small = [f[len(D):] for f in ext if Image.open(f).width <= 512]
+for i in range(0, len(small), 8): jobs.append((f'ext-{i//8}', small[i:i+8], 4, 92))
 names = sorted({re.sub(r'(_n)?\.webp$', '', os.path.basename(f)) for f in glob.glob(D+'tex/in/*.webp')})
 def kind(n): return 'art' if re.match(r'a\d', n) else 'rug' if n[:2] == 'r_' else 'paper' if n[:2] == 'p_' else 'stone' if n[:2] in ('m_', 't_') else 'tile' if n[:2] in ('g_', 'h_', 'e_', 'b_') or n in ('concrete', 'limewash', 'paint') else 'wood' if re.match(r'(oak|walnut|ash|smoked|cherry|herr|v_|f_)', n) else 'cloth'
 for n in names: G.setdefault(kind(n), []).append(n)
