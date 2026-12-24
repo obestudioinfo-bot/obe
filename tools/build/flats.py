@@ -413,6 +413,8 @@ def flat(args):
     b0 = U.bounds; dens = M.pack(LM, pad=2); s, hs = PROBE; px, pz = int(np.ceil((b0[2]-b0[0])/s))+1, int(np.ceil((b0[3]-b0[1])/s))+1; meta['probe'] = dict(o=R3(b0[:2]), s=s, n=[px, pz], y=hs); meta['density'] = round(dens, 1); meta['b'] = R3(b0)
     parts = M.final()
     for a in parts.values(): k = np.abs(a['p'][:,1]-HIGH) < 1e-4; a['p'][k,1] = HIGH-.012      # clear of the slab above
+    for k_, a in parts.items():
+        if k_.endswith(':tray'): k = np.abs(a['p'][:,1]-LOW) < 1e-4; a['p'][k,1] = LOW+.06      # the hidden sides of a raised ceiling end above the lowered part, not on its face
     for ri in range(len(rooms)):
         a = parts.get(f'{ri}:rev')
         if a is not None:      # sides of the window openings: turned towards the opening, lit from the room's light volume
