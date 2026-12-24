@@ -12,7 +12,9 @@ def sh(n):
     k = (q[:,:,1].max(1) > .1) & (q[:,:,1].max(1) < 1.07) & (q[:,:,1].min(1) > -.02) & np.array([Z.contains(Point(x, z)) for x, _, z in c]); a['i'] = t[~k].ravel(); print(n, 'old parapet triangles dropped', int(k.sum())); return n, f, w, d
 if __name__ == '__main__':
     with ProcessPoolExecutor(4) as ex: S = {n: (f, w) for n, f, w, d in ex.map(sh, ('typical', 'podium', 'refuge', 'top'))}
-    M, T, inst, ports = structure.build(); K = Mesh(); nav = garden.garden(K, inst, M.P); print('deck', K.pack(2048), 'struct', M.pack(4096), 'site', T.pack(2048))
+    # everything indoors on the 3rd floor (homes, walls, balconies, terraces, lobbies, lifts) and the slab drawn with the storey: the garden paving stops there
+    F3 = Floor('podium'); d_ = S['podium'][0]['deck']; t_ = d_['p'][d_['i'].reshape(-1, 3)]; IN = unary_union([F3.walls, F3.winp, F3.units]+[Polygon(q).buffer(.004) for q in t_[:,:,[0,2]][np.ptp(t_[:,:,1], axis=1) < 1e-3]]+[Polygon(b['p']).buffer(.05, join_style=2) for b in BAL['podium']]+[Polygon(c['p']).buffer(.05, join_style=2) for L in LOB['podium'].values() for c in L['cells']]).buffer(.12, join_style=2).buffer(-.12, join_style=2)
+    M, T, inst, ports = structure.build(); K = Mesh(); nav = garden.garden(K, inst, M.P, IN); print('deck', K.pack(2048), 'struct', M.pack(4096), 'site', T.pack(2048))
     parts = {n: S[n][0] for n in S}; parts['struct'] = M.final(); parts['site'] = T.final(); parts['deck'] = K.final()
     # facade frames are 1.25 m deep; where one would stand in a balcony its inner edge is pulled back to the facade (positions only, the light atlas is unchanged)
     BU = unary_union([Polygon(b['p']) for v in BAL for b in BAL[v]]+[G(r['p']) for v in PLAN for u in PLAN[v]['units'] for r in u['rooms']]).buffer(.4, join_style=2); moved = 0

@@ -51,7 +51,7 @@ def shell(name):
             C = np.array(r.coords)
             for a, b in zip(C[:-1], C[1:]):
                 m = (a+b)/2; d = b-a; l = np.linalg.norm(d)
-                if l > 1e-3 and O.contains(Point(m+np.array([d[1], -d[0]])/l*.03)): M.wall('white', a, b, -SLAB-.04, .06); (lambda P: P.__setitem__((slice(None), 1), np.minimum(P[:, 1], -.004)))(M.g['white']['p'][-1]) if ext.buffer(-.1).contains(Point(m+np.array([d[1], -d[0]])/l*.1)) else None
+                if l > 1e-3 and O.contains(Point(m+np.array([d[1], -d[0]])/l*.03)): M.wall('white', a, b, -SLAB-.04, .06); (lambda P: P.__setitem__((slice(None), [0, 2]), P[:, [0, 2]]+np.array([d[1], -d[0]])/l*.009))(M.g['white']['p'][-1]); (lambda P: P.__setitem__((slice(None), 1), np.minimum(P[:, 1], -.004)))(M.g['white']['p'][-1]) if ext.buffer(-.1).contains(Point(m+np.array([d[1], -d[0]])/l*.1)) else None
     # --- windows
     wins = []
     for wi, (x0, z0, x1, z1) in enumerate(F.win):

@@ -2,7 +2,7 @@
 -> public/model/flats/<id>.bin, public/model/flats.json, .cache/flats.pkl (for the light bake)"""
 import sys, json, pickle, hashlib, base64
 from concurrent.futures import ProcessPoolExecutor
-from common import *; from mesh import Mesh, write_bin
+from common import *; from mesh import Mesh, write_bin; from carve import carve
 from shapely.geometry import MultiPolygon
 from shapely.geometry.polygon import orient
 from shapely.affinity import scale, translate
@@ -69,7 +69,7 @@ def flat(args):
             for x in pr:   # architrave
                 O = x[0]['a']; D = x[0]['d']; N = x[0]['n']
                 for s0, s1, y0, y1 in ((x[1]-.06, x[1], 0, DOOR+.06), (x[2], x[2]+.06, 0, DOOR+.06), (x[1], x[2], DOOR, DOOR+.06)):
-                    c = np.array([O+D*s0, O+D*s1, O+D*s0+N*.014]); lo, hi = c.min(0), c.max(0); M.box('trim', (lo[0],y0,lo[1]), (hi[0],y1,hi[1]))
+                    c = np.array([O+D*s0, O+D*s1, O+D*s0+N*.024]); lo, hi = c.min(0), c.max(0); M.box('trim', (lo[0],y0,lo[1]), (hi[0],y1,hi[1]))
             od = (t-h)/np.linalg.norm(t-h); H = h+od*0; wall = abs(off)
             # hinge on the face of the room the leaf swings into
             face = max((A, B), key=lambda x: x[0]['n']@od); H = h-nn*((h-face[0]['a'])@nn) if abs(nn@od) > .5 else h
@@ -77,13 +77,13 @@ def flat(args):
         elif hs and any(q.buffer(.3).contains(Point(*(hs[0][0]['a']+hs[0][0]['d']*(hs[0][1]+hs[0][2])/2-hs[0][0]['n']*.45))) for q in bal):
             A = hs[0]; A[0]['op'].append((A[1], A[2], 0, DOOR)); O = A[0]['a']; D = A[0]['d']; N = A[0]['n']; pa = [O+D*s for s in A[1:3]]; pb = [v-N*.2 for v in pa]; q4 = orient(Polygon([pa[0], pa[1], pb[1], pb[0]]), 1)
             M.poly('trim', (0,.018,0), (1,0,0), (0,0,-1), scale(q4, 1, -1, origin=(0,0)), lm=False); M.poly('trim', (0,DOOR,0), (1,0,0), (0,0,1), q4, lm=False); M.wall('trim', pa[0], pb[0], 0, DOOR, lm=False); M.wall('trim', pb[1], pa[1], 0, DOOR, lm=False)
-            for s0, s1, y0, y1 in ((A[1]-.06, A[1], 0, DOOR+.06), (A[2], A[2]+.06, 0, DOOR+.06), (A[1], A[2], DOOR, DOOR+.06)): c = np.array([O+D*s0, O+D*s1, O+D*s0+N*.014]); lo, hi = c.min(0), c.max(0); M.box('trim', (lo[0],y0,lo[1]), (hi[0],y1,hi[1]))
+            for s0, s1, y0, y1 in ((A[1]-.06, A[1], 0, DOOR+.06), (A[2], A[2]+.06, 0, DOOR+.06), (A[1], A[2], DOOR, DOOR+.06)): c = np.array([O+D*s0, O+D*s1, O+D*s0+N*.024]); lo, hi = c.min(0), c.max(0); M.box('trim', (lo[0],y0,lo[1]), (hi[0],y1,hi[1]))
             od = (t-h)/np.linalg.norm(t-h); H = h-N*((h-pa[0])@N) if od@N > 0 else h-N*((h-pb[0])@N); meta['doors'].append(dict(h=R3(H+wd*.02), o=R3(od), w=R3(wd), L=round(float(L-.03), 3), r=[A[0]['r']], open=1, terrace=1))
         elif hs:
             A = hs[0]; A[0]['op'].append((A[1], A[2], 0, DOOR)); O = A[0]['a']; D = A[0]['d']; N = A[0]['n']; pa = [O+D*s for s in A[1:3]]; pb = [v-N*.09 for v in pa]
             q4 = orient(Polygon([pa[0], pa[1], pb[1], pb[0]]), 1); M.poly('trim', (0,0,0), (1,0,0), (0,0,-1), scale(q4, 1, -1, origin=(0,0)), lm=False); M.poly('trim', (0,DOOR,0), (1,0,0), (0,0,1), q4, lm=False); M.wall('trim', pa[0], pb[0], 0, DOOR, lm=False); M.wall('trim', pb[1], pa[1], 0, DOOR, lm=False)
             for s0, s1, y0, y1 in ((A[1]-.08, A[1], 0, DOOR+.08), (A[2], A[2]+.08, 0, DOOR+.08), (A[1], A[2], DOOR, DOOR+.08)):
-                c = np.array([O+D*s0, O+D*s1, O+D*s0+N*.018]); lo, hi = c.min(0), c.max(0); M.box('trim', (lo[0],y0,lo[1]), (hi[0],y1,hi[1]))
+                c = np.array([O+D*s0, O+D*s1, O+D*s0+N*.026]); lo, hi = c.min(0), c.max(0); M.box('trim', (lo[0],y0,lo[1]), (hi[0],y1,hi[1]))
             meta['doors'].append(dict(h=R3(pb[0]), o=R3(D), w=R3(N), L=round(float(A[2]-A[1]), 3), r=[A[0]['r']], open=0))
     WINS = []
     for w in F.win:
@@ -99,7 +99,7 @@ def flat(args):
         WINS.append(dict(e=e, s0=s0, s1=s1, y0=y0, y1=y1, g=g, pa=pa, pb=pb, ga=ga, gb=gb, r=r, wet=wet, bi=bi, door=bi is not None and rt in ('living', 'bed'), n=max(2, int(round((s1-s0)/1.0))), T=T))
     # ---- furniture: snap to walls, real sizes
     REAL = dict(bed=(1.62, 2.02), sofa=(0, .82), wardrobe=(0, .56), tvunit=(0, .34), wc=(.38, .68), basin=(.62, .46), walltv=(1.25, .06), fridge=(.72, .7), stove=(.6, .5), sink=(.62, .46), coffee=(0, 0), dining=(0, 0))
-    placed = []
+    placed = []; STAND = ('bed', 'sofa', 'wardrobe', 'tvunit', 'fridge')      # these stand in front of the skirting, not in it
     for f in furn:
         P = Point(f['x'], f['y']); ri = next((i for i, r in enumerate(rooms) if r[1].buffer(.12).contains(P)), None)
         if ri is None: continue
@@ -109,9 +109,9 @@ def flat(args):
             placed.append(dict(k=k, r=ri, c=c, n=np.array([0, -1.]), w=f['w']*(.86 if k == 'coffee' else 1), d=f['h']*(.86 if k == 'coffee' else 1), seats=f.get('seats'), tables=f.get('tables'))); continue
         if k == 'sofa': W_ = max(W_, 1.0)
         back = c+n*deep/2; bx = [(e, (e['a']-back)@n) for e in E if e['r'] == ri and e['n']@n < -.9 and -.05 <= (c-e['a'])@e['d'] <= e['L']+.05]; bx = [x for x in bx if -.45 < x[1] < .45]
-        if bx and k not in ('coffee',): e, g = min(bx, key=lambda x: abs(x[1])); back = back+n*g; s = (back-e['a'])@e['d']; m = W_/2+.01; s = min(max(s, m), max(e['L']-m, m)) if e['L'] > W_ else e['L']/2; back = e['a']+e['d']*s; wall = e
+        if bx and k not in ('coffee',): e, g = min(bx, key=lambda x: abs(x[1])); back = back+n*g; s = (back-e['a'])@e['d']; m = W_/2+(.024 if k in STAND else .01); s = min(max(s, m), max(e['L']-m, m)) if e['L'] > W_ else e['L']/2; back = e['a']+e['d']*s; wall = e
         else: wall = None
-        placed.append(dict(k=k, r=ri, c=back-n*D_/2, n=n, w=W_, d=D_, wall=wall))
+        placed.append(dict(k=k, r=ri, c=back-n*(D_/2+(.02 if wall and k in STAND else 0)), n=n, w=W_, d=D_, wall=wall))
     def rect(p, m=0, front=0):
         n = p['n']; s = np.array([-n[1], n[0]]); c = p['c']; w, dd = p['w']/2+m, p['d']/2+m; return Polygon([c+s*w+n*dd, c-s*w+n*dd, c-s*w-n*(dd+front), c+s*w-n*(dd+front)])
     ring_ = sorted(((a*.02, b*.02) for a in range(-16, 17) for b in range(-16, 17)), key=lambda q: q[0]**2+q[1]**2)
@@ -297,9 +297,9 @@ def flat(args):
             bar(s0+f, s1-f, y0, y0+f); nm = max(1, int(round(Lw/1.0))); pane(s0, s1, y0+f, y1-f)
             for i in range(1, nm): bar(s0+Lw*i/nm-.022, s0+Lw*i/nm+.022, y0+f, y1-f, .05)
         meta['windows'].append(W_)
-    bob = []
+    bob = []; SILL = [LineString([q['h'], np.array(q['h'])+np.array(q['w'])*q['L']]).buffer(.21, cap_style=2) for q in meta['doors'] if q.get('terrace')]
     for bi, p in enumerate(bal):
-        ri = len(rooms)+bi; dw = [w for w in WINS if w['bi'] == bi]; dd = [w for w in dw if w['door']]; M.poly(f'{ri}:floor', (0,.016,0), (1,0,0), (0,0,-1), scale(p.buffer(.035, join_style=2), 1, -1, origin=(0,0)), lm=False)
+        ri = len(rooms)+bi; dw = [w for w in WINS if w['bi'] == bi]; dd = [w for w in dw if w['door']]; M.poly(f'{ri}:floor', (0,.016,0), (1,0,0), (0,0,-1), scale(p.buffer(.035, join_style=2).difference(unary_union([F.winp.buffer(.002, join_style=2)]+SILL)), 1, -1, origin=(0,0)), lm=False)
         w0 = max(dd or dw or WINS, key=lambda w: w['s1']-w['s0']); inn = w0['e']['n']
         SOLID_ = unary_union([F.walls, F.units]+[Polygon(o['p']) for o in BAL[vn] if o['area'] > 7 and not Polygon(o['p']).equals(p) and Polygon(o['p']).distance(p.centroid) > .5])
         if not dd: ln = {tuple(n): sum(np.linalg.norm(b_-a_) for a_, b_ in edges(orient(p, 1)) if np.array([(b_-a_)[1], -(b_-a_)[0]])@np.array(n) > .9*np.linalg.norm(b_-a_) and not LineString([(a_+b_)/2+np.array(n)*.35, (a_+b_)/2+np.array(n)*9]).intersects(SOLID_)) for n in NV.values()}; inn = -np.array(max(ln, key=ln.get), float)
@@ -382,7 +382,16 @@ def flat(args):
     else: L0 = np.argmax(cnt)
     for ri, (q, p) in enumerate(zip(meta['rooms'], [r[1] for r in rooms]+bal)): q['go'] = int((shapely.contains_xy(p, P_[:,0], P_[:,1])&(L_ == L0)).sum() > 18)
     b0 = U.bounds; dens = M.pack(LM, pad=2); s, hs = PROBE; px, pz = int(np.ceil((b0[2]-b0[0])/s))+1, int(np.ceil((b0[3]-b0[1])/s))+1; meta['probe'] = dict(o=R3(b0[:2]), s=s, n=[px, pz], y=hs); meta['density'] = round(dens, 1); meta['b'] = R3(b0)
-    parts = M.final(); return dict(v=vn, i=ui, meta=meta, parts=parts, polys=[r[1] for r in rooms])
+    parts = M.final()
+    for a in parts.values(): k = np.abs(a['p'][:,1]-HIGH) < 1e-4; a['p'][k,1] = HIGH-.012      # clear of the slab above
+    for ri in range(len(rooms)):
+        a = parts.get(f'{ri}:rev')
+        if a is not None:      # sides of the window openings: turned towards the opening, lit from the room's light volume
+            t = a['i'].reshape(-1, 3); v_ = np.abs(a['n'][t][:,0,1]) < .1; q = t[v_].ravel()
+            if v_.any(): parts[f'{ri}:jamb'] = dict(p=a['p'][q], n=-a['n'][q], uv=a['uv'][q], uv2=np.zeros((len(q), 2)), lm=np.zeros(len(q), bool), aux=a['aux'][q], i=np.arange(len(q)).reshape(-1, 3)[:, ::-1].ravel()); a['i'] = t[~v_].ravel()
+        s_ = parts.get(f'{ri}:sill'); fl_ = [Polygon(x) for a in ([s_] if s_ is not None else []) for x in a['p'][a['i'].reshape(-1, 3)][:,:,[0,2]]]
+        if fl_: [carve(parts[f'{o}:floor'], unary_union(fl_), -.01, .01, 1) for o in range(len(rooms))]
+    parts = {k: a for k, a in parts.items() if len(a['i'])}; return dict(v=vn, i=ui, meta=meta, parts=parts, polys=[r[1] for r in rooms])
 def key(r):
     h = hashlib.md5()
     for m in sorted(r['parts']): h.update(m.encode()); h.update(np.round(r['parts'][m]['p'], 2).tobytes())

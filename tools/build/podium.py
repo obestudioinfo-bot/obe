@@ -127,7 +127,7 @@ def build(lv):
     for z in np.arange(-36, 37, 5.4):
         for x in np.arange(-20.4, 21, 5.1):
             q = box(x-.75, z-.06, x+.75, z+.06)
-            if P.buffer(-.3).contains(q): meta['tubes'].append([round(float(x), 2), round(float(z), 2)]); M.box('housing', (x-.78, h-.09, z-.075), (x+.78, h-.045, z+.075)); M.quad('tube', (x-.74, h-.092, z-.05), (1,0,0), (0,0,1), 1.48, .1, False)
+            if P.buffer(-.3).contains(q): meta['tubes'].append([round(float(x), 2), round(float(z), 2)]); M.box('housing', (x-.78, h-.09, z-.075), (x+.78, h-.045, z+.075)); M.quad('tube', (x-.74, h-.098, z-.05), (1,0,0), (0,0,1), 1.48, .1, False)
     for x, r_, m in ((-13.7, .06, 'pipe'), (-13.3, .04, 'pipe2'), (10.6, .05, 'pipe'), (15.6, .16, 'duct')):
         ln = LineString([(x, -40), (x, 40)]).intersection(P.buffer(-.25))
         for l in getattr(ln, 'geoms', [ln]):

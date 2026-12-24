@@ -57,8 +57,8 @@ const tick = () => new Promise(r => setTimeout(r));
 /** scale uv and hand back a mesh-ready geometry */
 function shellGeom(B, e, t) { const g = geom(B, e); if (t) { const u = g.attributes.uv, k = 1 / scaleOf(t); for (let i = 0; i < u.array.length; i++) u.array[i] *= k; } return g; }
 export function specs(S) { // finishes of the shell surfaces of one room
-  const paint = c => ({ t: 'paint', c, r: 1 }), tx = (t, c = '#ffffff') => ({ t, c }), o = { ceil: paint('#f6f4ef'), tray: paint('#f8f6f2'), rev: paint('#f1eee8'), sill: tx(S.floor), floor: tx(S.floor), skirt: { t: null, c: '#efece5', r: .5 } };
-  if (S.t === 'balcony') { o.wall = o.feat = paint('#f2eee6'); return o; } if (S.t === 'toilet') { o.wall = tx(...S.tile); o.feat = tx(...S.feat); o.splash = o.wall; o.rev = { ...o.wall }; } else if (S.t === 'kitchen') { o.wall = o.feat = paint(S.wall); o.splash = tx(...S.splash); } else { o.wall = o.splash = paint(S.wall); o.feat = tx(...S.feat); o.tray = paint(S.seed > .75 ? S.wall : '#f8f6f2'); } return o;
+  const paint = c => ({ t: 'paint', c, r: 1 }), tx = (t, c = '#ffffff') => ({ t, c }), o = { ceil: paint('#f6f4ef'), tray: paint('#f8f6f2'), rev: paint('#f1eee8'), jamb: paint('#f1eee8'), sill: tx(S.floor), floor: tx(S.floor), skirt: { t: null, c: '#efece5', r: .5 } };
+  if (S.t === 'balcony') { o.wall = o.feat = paint('#f2eee6'); return o; } if (S.t === 'toilet') { o.wall = tx(...S.tile); o.feat = tx(...S.feat); o.splash = o.wall; o.rev = o.jamb = { ...o.wall }; } else if (S.t === 'kitchen') { o.wall = o.feat = paint(S.wall); o.splash = tx(...S.splash); } else { o.wall = o.splash = paint(S.wall); o.feat = tx(...S.feat); o.tray = paint(S.seed > .75 ? S.wall : '#f8f6f2'); } return o;
 }
 const lum = (s) => { const a = s.t ? meta[s.t] : [1, 1, 1], c = C(s.c); return [a[0] * c.r, a[1] * c.g, a[2] * c.b]; };
 export const lobbyMeta = {};

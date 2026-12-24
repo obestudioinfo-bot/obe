@@ -3,11 +3,20 @@ import json, pickle, base64, shapely, math, numpy as np
 from common import *; from mesh import Mesh, write_bin
 from shapely.geometry.polygon import orient
 from shapely.affinity import scale
-LOB = json.load(open(ROOT+'/data/lobby.json')); R3 = lambda v: [round(float(x), 3) for x in v]; DH = 2.16; HH, HT = 2.58, 2.735
+LOB = json.load(open(ROOT+'/data/lobby.json')); R3 = lambda v: [round(float(x), 3) for x in v]; DH = 2.16; HH, HT = 2.58, 2.72
 def edges(p): c = np.array(orient(p, 1).exterior.coords); return [(a, b) for a, b in zip(c[:-1], c[1:]) if np.linalg.norm(b-a) > .02]
+def square(p):
+    """walls drawn a few millimetres out of true become exactly parallel to the axes"""
+    c = np.array(p.exterior.coords)[:-1]
+    for _ in range(3):
+        for i in range(len(c)):
+            j = (i+1) % len(c); d = np.abs(c[j]-c[i])
+            for a in (0, 1):
+                if d[a] < .035 and d[1-a] > .3: c[i][a] = c[j][a] = round((c[i][a]+c[j][a])/2, 3)
+    return Polygon(c).buffer(0)
 big = lambda g: max(getattr(g, 'geoms', [g]), key=lambda p: p.area)
 def lobby(v, w):
-    L = LOB[v][w]; F = Floor(v); M = Mesh(); C = L['cells']; pl = lambda c: Polygon(c['p']).buffer(0); halls = sorted([pl(c) for c in C if c['t'] == 'hall'], key=lambda p: -p.area); st = [c for c in C if c['t'] == 'stair']; lifts = [pl(c) for c in C if c['t'] == 'lift']; fl = [pl(c) for c in C if c['t'] == 'firelift']
+    L = LOB[v][w]; F = Floor(v); M = Mesh(); C = L['cells']; pl = lambda c: square(Polygon(c['p']).buffer(0)); halls = sorted([pl(c) for c in C if c['t'] == 'hall'], key=lambda p: -p.area); st = [c for c in C if c['t'] == 'stair']; lifts = [pl(c) for c in C if c['t'] == 'lift']; fl = [pl(c) for c in C if c['t'] == 'firelift']
     st.sort(key=lambda c: abs(pl(c).centroid.y)); rooms = [('hall', halls[0])]+[('hall', h) for h in halls[1:]]+[('stair', pl(c)) for c in st]; D = []; seen = {}
     for q in L['doors']:
         l = LineString([q['a'], q['b']]); k = 'flat' if q['u'] else 'lift' if any(l.distance(p) < .15 for p in lifts) else 'fire' if any(l.distance(p) < .15 for p in fl) else 'stair' if any(l.distance(pl(c)) < .15 for c in st) else 'open'
@@ -63,7 +72,7 @@ def lobby(v, w):
             c = st[ri-len(halls)]; b_ = p.bounds; xl, xr = c['x']; zm = c['z']; dr = next(q for q in D if q['k'] == 'stair' and p.distance(q['l']) < .15); dz = q_z = np.mean([dr['a'][1], dr['b'][1]]); up = (b_[1], zm-.05) if abs(dz-(b_[1]+zm)/2) < abs(dz-(b_[3]+zm)/2) else (zm+.05, b_[3]); dn = (zm+.05, b_[3]) if up[0] == b_[1] else (b_[1], zm-.05); n_ = 7; T = (xr-xl)/n_; r_ = FH/2/(n_+1); land = box(xr, b_[1], b_[2], b_[3]).intersection(p); flp = lambda q: scale(q, 1, -1, origin=(0,0)); nm = f'{ri}:floor'
             M.poly(nm, (0,0,0), (1,0,0), (0,0,-1), flp(land)); M.poly(f'{ri}:ceil', (0,HT,0), (1,0,0), (0,0,1), land); M.wall(f'{ri}:wall', (xr, b_[1]), (xr, b_[3]), HT, FH) if False else None
             for y in (-FH/2, FH/2): M.poly(nm, (0,y,0), (1,0,0), (0,0,-1), flp(box(b_[0], b_[1], xl, b_[3]))); M.poly(f'{ri}:ceil', (0,y-.16,0), (1,0,0), (0,0,1), box(b_[0], b_[1], xl, b_[3])); 
-            M.quad(f'{ri}:wall', (xl, FH/2-.16, b_[3]), (0,0,-1), (0,1,0), b_[3]-b_[1], .16); M.quad(f'{ri}:wall', (xr, -.2, b_[1]), (0,0,1), (0,1,0), b_[3]-b_[1], .2); M.poly(f'{ri}:ceil', (0,4.35,0), (1,0,0), (0,0,1), p.difference(land)); M.quad(f'{ri}:wall', (xr, HT, b_[1]), (0,0,1), (0,1,0), b_[3]-b_[1], FH-HT)
+            M.poly(f'{ri}:ceil', (0,4.35,0), (1,0,0), (0,0,1), p.difference(land)); 0
             def flight(y0, sg, z0, z1, x0):          # sg -1: climbs towards the window
                 P = [(x0, y0)]
                 for k in range(n_+1):
@@ -77,6 +86,9 @@ def lobby(v, w):
                 for k in range(0, n_*2+1, 1): x = x0+sg*(k+.5)*T/2; yb = y0+(int((k+.5)/2)+1)*r_; bar((x, yb, zr), (x, y0+.95+(y1-y0-.17)*((k+.5)/(2*n_)), zr), .007, 4)
             def bar(p_, q_, r, m=6):
                 p_, q_ = np.array(p_, float), np.array(q_, float); d = q_-p_; Ln = np.linalg.norm(d); d /= Ln; u = np.cross(d, (0,0,1.)) if abs(d[2]) < .9 else np.array([1.,0,0]); u /= np.linalg.norm(u); w_ = np.cross(d, u); a_ = np.arange(m+1)*2*math.pi/m; c_ = (np.cos(a_)[:,None]*u+np.sin(a_)[:,None]*w_)*r; M.strip('rail', p_+c_, q_+c_, lm=False, flip=True)
+            gap = (zm-.05, zm+.05)
+            for z0, z1 in (dn, gap): M.quad(f'{ri}:wall', (xl, FH/2-.16, z1), (0,0,-1), (0,1,0), z1-z0, .16)      # edge of the half landing, where no riser meets it
+            for z0, z1 in (up, gap): M.quad(f'{ri}:wall', (xr, -.2, z0), (0,0,1), (0,1,0), z1-z0, .2); M.quad(f'{ri}:wall', (xr, HT, z0), (0,0,1), (0,1,0), z1-z0, FH-HT)
             flight(0, -1, *up, xr); flight(-FH/2, 1, *dn, xl); flight(FH/2, 1, *dn, xl)
             bar((xr-.02, .95, dn[0]+.03 if dn[0] > zm else dn[1]-.03), (xr-.02, 0, dn[0]+.03 if dn[0] > zm else dn[1]-.03), .022); meta['lights'] += [[ri, *R3(((xr+b_[2])/2, zm)), HT]]
             meta.setdefault('stairs', []).append(dict(r=ri, up=R3((xr, sum(up)/2)), dn=R3((xr, sum(dn)/2))))
