@@ -376,6 +376,7 @@ def flat(args):
     for ri, (t, p, _) in enumerate(rooms):
         q = p
         tall = [rect(f) for f in placed if f['r'] == ri and f['k'] in ('wardrobe', 'fridge')]+[Point(*i['c']).buffer(.3, 3) for i in meta['items'] if i['k'] == 'spot' and i['r'] == ri]+[rect(f, .02) for f in placed if f['r'] == ri and f['k'] == 'side']+[LineString([d_['h'], np.array(d_['h'])+np.array(d_['o'])*d_['L']]).buffer(.03, cap_style=2) for d_ in meta['doors'] if d_['open']]
+        tall += [rect(f, .25) for f in placed if f['r'] == ri and f['k'] == 'walltv']
         for mg in (.32, .2, .08, 0):
             in_ = bits & shapely.contains_xy(p.buffer(-mg) if mg else p, X.ravel(), Z.ravel()).reshape(bits.shape) & ~shapely.contains_xy(unary_union(tall).buffer(.3 if mg > .1 else .02), X.ravel(), Z.ravel()).reshape(bits.shape)
             if in_.sum() > 6: break
