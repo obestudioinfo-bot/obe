@@ -25,16 +25,16 @@ light(0);times.forEach((b,i)=>b.onclick=()=>{clearInterval(auto);light(i)});
 
 /* ---- garden story ---- */
 const G=[
-['pool','Swim above the street','Palms and a timber deck line the pool on the podium.',[['Swimming pool',"17'6 × 32'3"],['Kids pool',"17'6 × 11'6"],['Pool deck','']],'Swimming pool'],
-['garden','A lawn to share','The lawn runs between the wings, with a jogging track around it and a stage at one end.',[['Lawn',"29'6 × 68'0"],['Stage',"26'9 × 12'0"],['Zula court',"26'9 × 14'6"],['Multipurpose hall',"13'6 × 53'6"],['Jogging track','']],'Lawn'],
-['temple','Quiet corners','A temple and fish pond sit beside the play area, so grandparents and children share the evening.',[['Temple',''],['Kids play area',"29'6 × 25'0"],['Senior citizen area',"20'3 × 25'0"],['Meditation area',"26'9 × 15'6"],['Fish pond',"26'9 × 13'9"]],'Temple and play area'],
-['aerial','Room to play','Courts sit at ground level behind the building, away from the road.',[['Multipurpose court','ground'],['Box cricket turf','ground'],['Parking','ground, 1st and 2nd']],'Sports']];
-$('steps').innerHTML=G.map(g=>`<div class="step"><img src="./assets/${g[0]}.webp" loading="lazy" alt="${g[1]}"><div><p class="tag">${g[4]}</p><h2>${g[1]}</h2><p class="lead">${g[2]}</p><ul>${g[3].map(r=>`<li>${r[0]}<b>${r[1]}</b></li>`).join('')}</ul><a class="see" href="#tour" data-3d="spot:${g[0]}">See it in 3D</a></div></div>`).join('');
+['pool','Swim above <i>the street</i>','Palms and a timber deck line the pool on the podium.',[['Swimming pool',"17'6 × 32'3"],['Kids pool',"17'6 × 11'6"],['Pool deck','']],'Swimming pool'],
+['garden','A <i>lawn</i> to share','The lawn runs between the wings, with a jogging track around it and a stage at one end.',[['Lawn',"29'6 × 68'0"],['Stage',"26'9 × 12'0"],['Zula court',"26'9 × 14'6"],['Multipurpose hall',"13'6 × 53'6"],['Jogging track','']],'Lawn'],
+['temple','Quiet <i>corners</i>','A temple and fish pond sit beside the play area, so grandparents and children share the evening.',[['Temple',''],['Kids play area',"29'6 × 25'0"],['Senior citizen area',"20'3 × 25'0"],['Meditation area',"26'9 × 15'6"],['Fish pond',"26'9 × 13'9"]],'Temple and play area'],
+['aerial','Room to <i>play</i>','Courts sit at ground level behind the building, away from the road.',[['Multipurpose court','ground'],['Box cricket turf','ground'],['Parking','ground, 1st and 2nd']],'Sports']];
+$('steps').innerHTML=G.map(g=>`<div class="step"><img src="./assets/${g[0]}.webp" loading="lazy" alt="${g[1].replace(/<.?i>/g,'')}"><div><p class="tag">${g[4]}</p><h2>${g[1]}</h2><p class="lead">${g[2]}</p><ul>${g[3].map(r=>`<li>${r[0]}<b>${r[1]}</b></li>`).join('')}</ul><a class="see" href="#tour" data-3d="spot:${g[0]}">See it in 3D</a></div></div>`).join('');
 
 /* ---- floor explorer, from the sale plan dated 18-08-2026 ----
    x: box on the drawing [left, top, right, bottom]; t: type; a: marked area; r: rooms; w: toilets
    f3: third floor [area, main terrace sq ft]; f18: top floor [area, bedroom replaced by a 140 sq ft terrace] */
-const L='Living',D='Dining',K='Kitchen',B='Bedroom',T1='1 BHK',T2='2 BHK',T25='2 BHK with extra room',T3='3 BHK',TT='1 BHK with terrace';
+const L='Living',D='Dining',K='Kitchen',B='Bedroom',T1='1 BHK',T2='2 BHK',T25='3 BHK small',T3='3 BHK large',TT='1 BHK with terrace';
 const mid=d=>[[L,"15'0 × 10'0"],[D,d+" × 8'3"],[K,"10'0 × 7'0"],[B,"11'0 × 10'0"],[B,"10'0 × 9'0"]],road=[[L,"10'0 × 18'3"],[D,"10'3 × 3'6"],[K,"7'6 × 10'0"],[B,"10'0 × 12'0"],[B,"9'0 × 10'0"]],
 one=k=>[[L,"13'0 × 9'0"],[K,k],[B,"10'0 × 9'0"]],arm=(d,k)=>[[L,"10'0 × 15'6"],[D,d],[K,k],[B,"10'0 × 11'0"],[B,"9'0 × 10'0"]];
 const F={
@@ -51,7 +51,7 @@ B01:{x:[539,307,817,520],t:T2,a:1195,r:arm("7'9 × 3'0","7'0 × 10'0"),f18:1025}
 B02:{x:[310,295,537,520],t:T2,a:1195,r:arm("4'0 × 7'9","10'0 × 8'0")},
 B03:{x:[510,52,672,264],t:T1,a:765,r:[[L,"9'0 × 14'0"],[K,"9'0 × 6'0"],[B,"9'0 × 10'0"]],f3:[815,35]},
 B04:{x:[674,60,940,264],t:T2,a:1120,r:[[L,"9'0 × 16'0"],[D,"10'3 × 3'0"],[K,"7'0 × 9'0"],[B,"9'3 × 11'0"],[B,"9'0 × 9'0"]],f3:[1305,140]},
-B05:{x:[942,60,1210,262],t:T25,a:1430,r:[['Living and dining',"10'0 × 22'3"],[K,"7'0 × 9'0"],[B,"10'3 × 11'0"],[B,"9'0 × 12'3"],['Extra room',"8'0 × 9'0"]],f3:[1490,60]},
+B05:{x:[942,60,1210,262],t:T25,a:1430,r:[['Living and dining',"10'0 × 22'3"],[K,"7'0 × 9'0"],[B,"10'3 × 11'0"],[B,"9'0 × 12'3"],[B,"8'0 × 9'0"]],f3:[1490,60]},
 B06:{x:[948,265,1130,488],t:T1,a:745,r:one("10'0 × 6'6"),f3:[1270,355]},
 B07:{x:[948,490,1130,712],t:T1,a:745,r:one("10'0 × 6'6"),f3:[1255,355]},
 B08:{x:[946,714,1110,995],t:T2,a:1130,r:mid("4'0"),f3:[1765,535],f18:985},
