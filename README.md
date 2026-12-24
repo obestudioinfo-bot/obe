@@ -41,3 +41,15 @@ Full interiors exist for one floor per plan in the sale drawings: 3 (garden floo
 Python needs `bpy`, `shapely`, `scipy`, `pillow`, `mapbox_earcut`, `pymupdf`.
 
 Interiors are design proposals: `src/style.js` gives each room its own colour world, finishes and furniture. Shop names and trades, and column positions in the car parks, are placeholders. Trees come from [ez-tree](https://github.com/dgreenheck/ez-tree) (MIT); ambient occlusion from [n8ao](https://github.com/N8python/n8ao).
+
+## Checks
+
+Run these after changing furniture, walls or quality settings (the first two need `python tools/build/flats.py` first):
+
+- `python tools/build/check_plan.py`: every room and piece of furniture against `data/plan.json` (outline, size, place, walking gap). Furniture sizes come from the plan, see `REAL` in `flats.py`.
+- `node tools/check/fit.mjs [3:A07 ...] [--styles 6]`: nothing passes through walls, floors, ceilings, doors or other pieces.
+- `python tools/build/plot_flats.py out.png`: walking routes; `python tools/build/check_clash.py`: facade parts inside rooms and balconies.
+- `node tools/check/coplanar.cjs http://localhost:5199/ [place ...]`: visible surfaces closer than 5 mm (dev server and Playwright needed).
+- `node tools/check/pace.mjs`: how the picture-quality steps (`src/pace.js`) behave on simulated devices.
+
+After moving furniture run `bake_flats.py 26 <ids>` and then `smooth_ceilings.py <ids>`, because contact shadows are part of the baked light.
