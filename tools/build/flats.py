@@ -368,6 +368,9 @@ def flat(args):
             for a in range(48):
                 idx = np.arange(a-5, a+6) % 48; sc = np.minimum(tt[np.arange(a-9, a+10) % 48], 6).mean()*1.6+.3*tt[a]-2.2*max(0, .8-tt[idx].min())
                 for w in wins: v = w-c; l = np.linalg.norm(v); cs_ = v@dr[a]/max(l, .1); sc += (2.6 if t == 'living' else 1.5 if t == 'bed' else .9)*max(0, cs_-.5) if l > (.7 if t == 'toilet' else 1.2) else 0
+                if t == 'bed':      # from the far corner, whole bed and window in one picture
+                    for f in placed:
+                        if f['r'] == ri and f['k'] == 'bed': v = f['c']-c; l = np.linalg.norm(v); sc += 2.4*max(0, v@dr[a]/max(l, .1)-.55)+1.5*min(l, 2.8)
                 if best is None or sc > best[0]: best = (sc, c, a)
         if best is not None: a = best[2]*np.pi/24; meta['rooms'][ri]['view'] = R3((*best[1], np.arctan2(-np.cos(a), -np.sin(a))))      # camera yaw (looks along -z at 0)
     for bi, p in enumerate(bal):
