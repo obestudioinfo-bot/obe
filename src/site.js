@@ -1,7 +1,7 @@
 // Shreeji Greens website: page behaviour, floor explorer and the bridge to the 3D tour (main.js).
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Fill these in when ready. Each line appears on the site only once it has a value. */
-const C={phone:'',whatsapp:'',email:'',office:'',rera:''};
+const C={phone:'+91 98197 54238',whatsapp:'+91 98197 54238',email:'',office:'',rera:''};
 const put=(id,v,h)=>{if(!v)return;const e=$(id);e.textContent=v;if(h)e.href=h;e.parentElement.hidden=false},num=v=>v.replace(/[^\d+]/g,'');
 put('c-phone',C.phone,'tel:'+num(C.phone));put('c-wa',C.whatsapp,'https://wa.me/'+num(C.whatsapp).replace('+',''));put('c-mail',C.email,'mailto:'+C.email);put('c-office',C.office);put('c-rera',C.rera);
 
