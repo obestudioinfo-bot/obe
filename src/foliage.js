@@ -55,6 +55,6 @@ export async function foliage(I, data, isFree) {
 }
 /** planters on the chajjas: deterministic pattern, instanced per window bay and storey */
 export function planters(data, leaf) {
-  const L = [], g = leafBox(1, .66, .72, 62, .4, { drape: .36 }), floors = []; for (let f = data.first; f <= data.last; f++) { const v = data.variant[f] || 'typical'; data.windows[v].forEach((w, i) => { if (w.k > 1 || w.L < 1.3 || w.d < .55) return; const h = Math.abs(Math.sin(f * 12.9898 + i * 78.233) * 43758.5453) % 1; if (!(f === data.first && w.n[1] > .5) && h > .2) return; const o = w.d - .22, r = Math.atan2(w.n[0], w.n[1]); L.push([w.c[0] + w.n[0] * o, data.podium + (f - data.first) * data.fh + .04, w.c[1] + w.n[1] * o, w.L * 1.02, rr(.8, 1.15), .85, r]); floors.push(f); }); }
+  const L = [], g = leafBox(1, .66, .72, 62, .4, { drape: .36 }), floors = []; for (let f = data.first; f <= data.last; f++) { const v = data.variant[f] || 'typical'; data.windows[v].forEach((w, i) => { if (w.k > 1 || w.L < 1.3 || w.d < .55 || [3, 4, 11, 12, 13, 14, 18].includes(f)) return; const h = Math.abs(Math.sin(f * 12.9898 + i * 78.233) * 43758.5453) % 1; if (!(f === data.first && w.n[1] > .5) && h > .2) return; const o = w.d - .22, r = Math.atan2(w.n[0], w.n[1]); L.push([w.c[0] + w.n[0] * o, data.podium + (f - data.first) * data.fh + .04, w.c[1] + w.n[1] * o, w.L * 1.02, rr(.8, 1.15), .85, r]); floors.push(f); }); }
   const m = inst(g, leafMaterial(leaf, 0xb3d26a, { sway: .008, scaleY: 2, glow: .6, night: .3 }), L); m.userData.floors = floors; return m;
 }

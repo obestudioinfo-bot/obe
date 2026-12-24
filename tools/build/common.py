@@ -2,7 +2,7 @@ import json, os, numpy as np
 from shapely.geometry import Polygon, box, LineString, Point
 from shapely.ops import unary_union
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-PLAN = json.load(open(ROOT+'/data/plan.json'))
+PLAN = json.load(open(ROOT+'/data/plan.json')); BAL = json.load(open(ROOT+'/data/balcony.json'))
 FH, SLAB, PODIUM = 2.95, .2, 9.6            # storey height, slab, podium deck level (= 3rd floor)
 FIRST, LAST = 3, 18; NF = LAST-FIRST+1; ROOF = PODIUM+NF*FH
 VARIANT = {3: 'podium', 8: 'refuge', 13: 'refuge', 18: 'top'}

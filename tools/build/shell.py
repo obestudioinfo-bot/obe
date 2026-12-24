@@ -10,7 +10,7 @@ H = FH-SLAB
 def shell(name):
     F = Floor(name); M = Mesh(); W, O = F.walls, F.out; Opts = O.buffer(-.004); solid = W.union(F.winp); Wb = W.buffer(.01); [shapely.prepare(g) for g in (Opts, O, Wb)]
     core = box(.5,-39,7.6,39)
-    blanks = []
+    blanks = []; BP = [(b, Polygon(b['p'])) for b in BAL[name]]; ext = unary_union([p for b, p in BP if b['src'] == 'dash' or p.area > 7] or [Polygon()])
     # --- wall faces that see the sky
     for poly in W.geoms:
         poly = orient(poly.simplify(.01), 1)
@@ -51,7 +51,7 @@ def shell(name):
             C = np.array(r.coords)
             for a, b in zip(C[:-1], C[1:]):
                 m = (a+b)/2; d = b-a; l = np.linalg.norm(d)
-                if l > 1e-3 and O.contains(Point(m+np.array([d[1], -d[0]])/l*.03)): M.wall('white', a, b, -SLAB-.04, .06)
+                if l > 1e-3 and O.contains(Point(m+np.array([d[1], -d[0]])/l*.03)): M.wall('white', a, b, -SLAB-.04, .06); (lambda P: P.__setitem__((slice(None), 1), np.minimum(P[:, 1], -.004)))(M.g['white']['p'][-1]) if ext.buffer(-.1).contains(Point(m+np.array([d[1], -d[0]])/l*.1)) else None
     # --- windows
     wins = []
     for wi, (x0, z0, x1, z1) in enumerate(F.win):
@@ -65,6 +65,7 @@ def shell(name):
         if L < .95 or room == 'toilet': y0, y1, kind = 1.35, 2.3, 2
         elif room is None: y0, y1, kind = .95, 2.35, 3
         else: y0, y1, kind = .08, 2.5, 0 if room == 'living' else 1
+        if L > 1.19 and room not in (None, 'toilet') and any(p.distance(box(x0, z0, x1, z1)) < .2 for _, p in BP): y0 = .02
         d = np.array([-n[1], n[0]])            # a->b with n on its right hand side
         d = d if np.allclose(np.array([d[1], -d[0]]), n) else -d
         a, b = c-d*L/2+n*T/2, c+d*L/2+n*T/2; mat = 'dark' if room is None else 'wall'
@@ -81,7 +82,7 @@ def shell(name):
         def bar(s0, s1, h0, h1, dep=.05, off=0.0):
             p = a+d*s0-n*(inset+off); q = a+d*s1-n*(inset+off); r = q+n*dep; lo = np.minimum(np.minimum(p, q), r); hi = np.maximum(np.maximum(p, q), r)
             sk = ('z-' if n[1] > .5 else 'z+' if n[1] < -.5 else 'x-' if n[0] > .5 else 'x+')
-            M.box('alu', (lo[0],h0,lo[1]), (hi[0],h1,hi[1]), skip=sk)
+            M.box('alu', (lo[0],h0,lo[1]), (hi[0],h1,hi[1]), skip=sk); A_ = M.g['alu']['aux']; [A_.__setitem__(-1-i, np.tile([0., 0, wi+1, 0], (4, 1))) for i in range(5)]
         f = .05; bar(0, L, y0, y0+f); bar(0, L, y1-f, y1); bar(0, f, y0+f, y1-f); bar(L-f, L, y0+f, y1-f)
         nm = max(1, int(round(L/(1.0 if kind != 3 else 1.05))))
         for i in range(1, nm): bar(L*i/nm-.022, L*i/nm+.022, y0+f, y1-f)
@@ -97,4 +98,32 @@ def shell(name):
         edge = p.exterior.intersection(slab.buffer(.02).exterior.buffer(.12) if slab.geom_type == 'Polygon' else unary_union([q.exterior for q in slab.geoms]).buffer(.12)).difference(solid.buffer(.12))
         for l in getattr(edge, 'geoms', [edge]):
             if l.geom_type == 'LineString' and l.length > .5: M.prism('white', l.simplify(.05).buffer(.06, cap_style=2, join_style=2), .0, 1.05, bot=False)
+    balconies(M, F, BP, slab, solid)
     return M, wins
+
+def balconies(M, F, BP, slab, solid):
+    """slab extension out to the dashed parapet line, glass balustrade with handrail, screens between neighbours. No lightmap, so the baked atlas stays as it is."""
+    rooms = F.units.buffer(.03); blocked = unary_union([solid.buffer(.03), rooms]); allp = unary_union([p.buffer(.05) for _, p in BP])
+    for b, p in BP:
+        dash = b['src'] == 'dash' or p.area > 7 and F.name != 'podium'; full = p.buffer(.13 if dash else .02, join_style=2)
+        x = full.difference(slab.buffer(.01)).difference(solid); x = unary_union([q for q in getattr(x, 'geoms', [x]) if q.area > .03])
+        if not x.is_empty and F.name != 'podium': M.prism('bslab', x, -SLAB-.04, 0, lm=False)
+        own = p.buffer(.05); others = unary_union([q for c, q in BP if q is not p] or [Polygon()]); C = np.array(orient(p, 1).exterior.coords); off = .06 if dash else -.06
+        for a, c in zip(C[:-1], C[1:]):
+            d = c-a; L = np.linalg.norm(d)
+            if L < .15: continue
+            d = d/L; n = np.array([d[1], -d[0]]); k = max(1, int(round(L/.05))); t = (np.arange(k)+.5)/k*L
+            st = [None if blocked.contains(Point(a+d*s+n*.1)) or blocked.contains(Point(a+d*s+n*.02)) else 'scr' if others.contains(Point(a+d*s+n*.2)) else 'rail' for s in t]; i = 0
+            while i < k:
+                j = i
+                while j < k and st[j] == st[i]: j += 1
+                s0, s1 = L*i/k, L*j/k
+                if st[i] and s1-s0 > .12:
+                    if s0 < .06: s0 -= max(off, 0)
+                    if s1 > L-.06: s1 += max(off, 0)
+                    P_, Q_ = a+d*s0+n*off, a+d*s1+n*off; seg = LineString([P_, Q_])
+                    if st[i] == 'scr': M.prism('bslab', LineString([a+d*s0+n*.05, a+d*s1+n*.05]).buffer(.045, cap_style=2), 0, 1.6, bot=False, lm=False)
+                    else:
+                        M.prism('brail', seg.buffer(.03, cap_style=2), 1.07, 1.115, lm=False); M.prism('brail', seg.buffer(.035, cap_style=2), -.0, .09, bot=False, lm=False); m = max(1, round((s1-s0)/1.25))
+                        for e in range(m): u0, u1 = s0+(s1-s0)*e/m+.012, s0+(s1-s0)*(e+1)/m-.012; M.wall('bglass', a+d*u0+n*(off+.004), a+d*u1+n*(off+.004), .09, 1.07, lm=False)
+                i = j

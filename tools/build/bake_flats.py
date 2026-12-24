@@ -2,7 +2,7 @@
 import sys, os, pickle, time, numpy as np, bpy, json
 sys.path.insert(0, __file__.rsplit('/', 1)[0]); from common import *; from oidn import *; import shapely
 from shapely.geometry import LineString
-SPP = int(sys.argv[1]); ids = sys.argv[2:]; BK = pickle.load(open(ROOT+'/.cache/flats.pkl', 'rb')); EX = pickle.load(open(ROOT+'/.cache/exterior.pkl', 'rb')); OUT = ROOT+'/public/light/flats'; os.makedirs(OUT, exist_ok=True)
+SPP = int(sys.argv[1]); ids = sys.argv[2:]; BK = pickle.load(open(ROOT+'/.cache/'+os.environ.get('PKL', 'flats')+'.pkl', 'rb')); EX = pickle.load(open(ROOT+'/.cache/exterior.pkl', 'rb')); OUT = ROOT+'/public/light/flats'; os.makedirs(OUT, exist_ok=True)
 ALB = dict(floor=(.42,.36,.30), wall=(.72,.70,.67), feat=(.45,.40,.36), splash=(.6,.59,.57), ceil=(.84,.84,.83), tray=(.84,.84,.83), rev=(.75,.74,.72), sill=(.5,.47,.43), skirt=(.7,.7,.68), trim=(.55,.5,.45), frame=(.1,.1,.1), furn=(.45,.42,.38), door=(.5,.42,.34), dark=(.15,.15,.16), white=(.78,.77,.76), ext=(.4,.39,.37), cloth=(.6,.58,.54))
 R = 1024
 def scene(): 
@@ -69,7 +69,7 @@ def bake_one(fid):
     v = B['v']; bb = M['b']; items = []
     for f in (-1, 0, 1):
         for m, a in EX[v].items():
-            if m in ('glass', 'alu'): continue
+            if m in ("glass", "alu", "bglass", "brail"): continue
             p = a['p']+[0, f*FH, 0]; t = a['i'].reshape(-1,3); c = p[t].mean(1); k = (c[:,0] > bb[0]-3.5) & (c[:,0] < bb[2]+3.5) & (c[:,2] > bb[1]-3.5) & (c[:,2] < bb[3]+3.5)
             if k.any(): items.append(('white' if m == 'white' else 'ext', p, t[k], np.zeros((len(p),2))))
     from mesh import Mesh; from shapely.geometry import box as sb; F = Floor(v); fp = unary_union([F.walls, F.units, F.winp]).buffer(.3).buffer(-.3).simplify(.1); X = Mesh(); own = sb(bb[0]-.3, bb[1]-.3, bb[2]+.3, bb[3]+.3)

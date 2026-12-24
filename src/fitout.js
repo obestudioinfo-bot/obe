@@ -60,8 +60,21 @@ function levelKits(meta, design) {
       if (S.t !== 'park') for (const [ri, x, z, h] of meta.lights) if (ri === i) { K.add(mat(null, '#1c1d1f', { r: .5 }), cy(.055, .055, .1, 18), M(x, h - .05, z)); K.add(GLOW(8), cy(.042, .042, .004, 18), M(x, h - .103, z)); } return K;
     });
   }
+/** lift lobby: flat doors with number plates, lift doors, signs, plants and pictures */
+function lobbyKits(me, design, tag) {
+  return me.rooms.map((r, i) => {
+    const S = design[i], K = new F.Kit(), R = rng('lob', S.seed, i); if (r.virt) return K; const st = metal('chrome'), br = metal('brass'), blk = mat(null, '#17181a', { r: .45 });
+    for (const d of me.ld) if (d.r === i) K.at(M4(d), () => { const w = d.w;
+      if (d.k === 'flat') { const W = wood(S.wood); for (const s of [-1, 1]) K.add(W, bx(.07, 2.24, .1), M(s * (w / 2 + .02), 1.12, .0)); K.add(W, bx(w + .11, .08, .1), M(0, 2.2, 0)); K.add(W, rb(w - .03, 2.14, .045, .003), M(0, 1.08, -.03)); for (const x of [-.24, 0, .24]) K.add(br, bx(.008, 1.9, .004), M(x * w, 1.08, -.006)); K.add(br, cy(.012, .012, .42, 12), M(w / 2 - .11, 1.1, .035)); for (const y of [.93, 1.27]) K.add(br, cy(.008, .008, .05, 8).rotateX(Math.PI / 2), M(w / 2 - .11, y, .012)); K.add(blk, cy(.012, .012, .01, 14).rotateX(Math.PI / 2), M(0, 1.52, -.003)); K.add(mat(null, '#4b4338', { r: .95 }), rb(.72, .014, .42, .004), M(0, .008, .32)); if (d.u) { const k = signKey(tag + '|' + d.u); K.add(blk, rb(.3, .15, .014, .003), M(w / 2 + .27, 1.58, .012)); board(K, k, .28, .13, M(w / 2 + .27, 1.58, .0205), .55); K.add(GLOW(5), cy(.05, .035, .1, 16), M(w / 2 + .27, 2.02, .07)); K.add(br, rb(.05, .12, .05, .006), M(w / 2 + .27, 1.95, .03)); } }
+      else if (d.k === 'lift' || d.k === 'fire') { for (const s of [-1, 1]) { K.add(st, bx(.09, 2.2, .06), M(s * (w / 2 + .03), 1.1, .0)); K.add(mat(null, '#c3c6c8', { r: .24, m: .95 }), bx(w / 2 - .004, 2.14, .02), M(s * w / 4, 1.07, -.05)); } K.add(st, bx(w + .15, .1, .06), M(0, 2.2, 0)); K.add(blk, bx(.005, 2.14, .002), M(0, 1.07, -.039)); K.add(blk, rb(.24, .09, .012, .003), M(0, 2.36, .012)); board(K, signKey('lv|' + tag), .2, .066, M(0, 2.36, .0195), 1.5); if (d.k === 'lift') { K.add(st, rb(.09, .2, .012, .004), M(w / 2 + .22, 1.12, .01)); for (const y of [1.155, 1.085]) K.add(GLOW(3, '#ffd9a0'), cy(.014, .014, .006, 18).rotateX(Math.PI / 2), M(w / 2 + .22, y, .018)); } else board(K, signKey('Fire lift'), .34, .064, M(0, 1.62, -.0385), .5); }
+      else if (d.k === 'arch') { for (const s of [-1, 1]) K.add(blk, bx(.05, 2.2, .1), M(s * (w / 2 - .005), 1.1, -.03)); K.add(blk, bx(w + .04, .05, .1), M(0, 2.18, -.03)); if (me.stairs.some(q => Math.hypot(me.rooms[q.r].c[1] - d.c[1]) < 1.6)) { K.add(blk, rb(.42, .13, .02, .004), M(0, 2.36, .015)); board(K, signKey('Stairs'), .4, .075, M(0, 2.36, .026), 1.1); } } });
+    for (const it of me.items) if (it.r === i) F.plantAt(K, it.c[0], it.c[1], S, R);
+    for (const [ri, x, z, h] of me.lights) if (ri === i) { K.add(mat(null, '#f3f1ec', { r: .5 }), cy(.052, .052, .012, 24), M(x, h - .004, z)); K.add(GLOW(7, '#ffe2ba'), cy(.036, .036, .004, 20), M(x, h - .0115, z)); } return K;
+  });
+}
+const M4 = d => M(d.c[0], 0, d.c[1], Math.atan2(d.n[0], d.n[1]));
 export function flatKits(M, design) { // furniture + decoration per room
-  return M.rooms.map((r, i) => { const S = design[i], it = M.items.filter(q => q.r === i), W = M.windows.filter(q => q.r === i), K = F.furnish(r, S, S.t === 'kitchen' ? it.filter(q => q.k === 'fridge') : it); const ct = M.counters.filter(q => q.r === i); if (ct.length) F.kitchen(K, r, S.base ? S : { ...design.find(d => d.base) || {}, ...S }, ct, it, W);
+  return M.rooms.map((r, i) => { const S = design[i], it = M.items.filter(q => q.r === i); if (r.t === 'balcony') return F.furnish(r, S, it); const W = M.windows.filter(q => q.r === i), K = F.furnish(r, S, S.t === 'kitchen' ? it.filter(q => q.k === 'fridge') : it); const ct = M.counters.filter(q => q.r === i); if (ct.length) F.kitchen(K, r, S.base ? S : { ...design.find(d => d.base) || {}, ...S }, ct, it, W);
       if (S.t === 'living' || S.t === 'bed') for (const w of W) if (!w.wet) F.curtains(K, w, S, r); art(M, design, K, i); for (const [ri, x, z, h] of M.lights) if (ri === i) { K.add(F.mat(null, '#f3f1ec', { r: .5 }), new THREE.CylinderGeometry(.052, .052, .012, 24).translate(x, h - .004, z)); K.add(F.mat(null, '#ffe2ba', { e: 7 }), new THREE.CylinderGeometry(.036, .036, .004, 20).translate(x, h - .0115, z)); } return K; });
 }
 function art(M, design, K, i) { // pictures on free wall stretches
@@ -72,9 +85,9 @@ function art(M, design, K, i) { // pictures on free wall stretches
   }
 
 /** job { level, meta, design, lod, tex } -> rooms: [[spec, geometry]] | lod: { loose, rugs } */
-export function furnish({ level, meta, design, lod, tex }) {
+export function furnish({ level, meta, design, lod, tex, tag }) {
   lite = !!lod; F.lowDetail(!!lod); try {
-    const Ks = level ? levelKits(meta, design) : flatKits(meta, design); if (!lod) return { rooms: Ks.map(K => K.build()) };
+    const Ks = tag ? lobbyKits(meta, design, tag) : level ? levelKits(meta, design) : flatKits(meta, design); if (!lod) return { rooms: Ks.map(K => K.build()) };
     const C = new THREE.Color(), loose = [], rugs = []; for (const K of Ks) for (const [s, g] of K.build()) {
       if (s.k === 'glass' || s.k === 'sheer') continue; if (s.k === 'rug') { rugs.push([s, g]); continue; } g.computeBoundingBox(); if (g.boundingBox.min.y > 2.36) continue;
       const q = s.e && s.k !== 'shade' ? { t: null, c: '#ffe0b0' } : s, a = q.t && tex[q.t] ? tex[q.t] : [1, 1, 1]; C.set(q.c); const n = g.attributes.position.count, c = new Float32Array(n * 3), v = [a[0] * C.r, a[1] * C.g, a[2] * C.b]; for (let i = 0; i < n; i++) c.set(v, i * 3); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.deleteAttribute('uv'); loose.push(g);

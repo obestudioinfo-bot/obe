@@ -37,13 +37,16 @@ const FABRIC = ['linen', 'tweed', 'boucle', 'velvet', 'linen', 'leather'];
 export function rng(...k) { let h = 2166136261; for (const c of k.join('|')) h = Math.imul(h ^ c.charCodeAt(0), 16777619); let a = h >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const UNITS = ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09', 'B01', 'B02', 'B03', 'B04', 'B05', 'B06', 'B07', 'B08', 'B09'];
 /** schemes for all rooms of flat `unit` on `floor`; no two rooms of a flat share a colour world */
-export function design(floor, unit, rooms) {
-  const s = (floor - 3) * 18 + Math.max(0, UNITS.indexOf(unit)), nW = WORLDS.length; let bi = 0, ti = 0; const flat = rng('flat', s), door = Math.floor(flat() * 3), leaf = ['v_oak', 'v_walnut', 'v_ash', 'v_smoked', 'paint:#efece6'][Math.floor(flat() * 5)];
+/** pale floors and walls make a room read larger; colour comes from the feature wall, fabrics and art */
+const PALE = ['m_beige', 'oak', 'm_statuario', 'herr_oak', 'ash', 'm_calacatta', 'herr_ash', 'm_traver', 'g_large', 'oak'], hex = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+export function design(floor, unit, rooms, alt = 0) {
+  const s = (floor - 3) * 18 + Math.max(0, UNITS.indexOf(unit)) + alt * 331, nW = WORLDS.length; let bi = 0, ti = 0; const flat = rng('flat', s), door = Math.floor(flat() * 3), leaf = ['v_oak', 'v_oak', 'v_ash', 'v_walnut', 'paint:#efece6'][Math.floor(flat() * 5)];
   return rooms.map((r, i) => {
-    const R = rng(s, i, r.t), pick = a => a[Math.floor(R() * a.length)], F = {}; for (const k in FORMS) F[k] = Math.floor(R() * FORMS[k]);
+    const R = rng(s, i, r.t), pick = a => a[Math.floor(R() * a.length)], F = {}; for (const k in FORMS) F[k] = Math.floor(R() * FORMS[k]); if (F.bed === 5) F.bed = 6;
     if (r.t === 'kitchen') { const k = KITCHENS[(s * 5 + (floor % 3)) % KITCHENS.length]; return { t: r.t, name: 'Kitchen', base: k[0], upper: k[1], top: k[2], splash: k[3], floor: k[4], metal: k[5], wall: pick(['#efeae1', '#f3f2ee', '#e6e2d8', '#e9ece8', '#f1e6dc']), F, door, leaf, seed: R() }; }
     if (r.t === 'toilet') { const k = BATHS[(s * 7 + 3 * ti + 9 * ti++ + (floor % 5)) % BATHS.length]; return { t: r.t, name: 'Bath', tile: k[0], feat: k[1], floor: k[2], vanity: k[3], basin: k[4], metal: k[5], F, door, leaf, seed: R() }; }
-    const w = WORLDS[(s * 5 + floor * 3 + (r.t === 'living' ? 0 : 4 + 5 * bi++)) % nW], hue = (R() - .5) * .05; return { t: r.t, name: w.name, wall: w.wall, feat: pick(w.feat), floor: pick(w.floor), up: w.up, ac: [...w.ac].sort(() => R() - .5), wood: w.wood, metal: w.metal, curtain: w.curtain, rug: pick(w.rug), art: [0, 1, 2].map(() => 'a' + (w.art + 6 * Math.floor(R() * 4))), fab: R() < .6 && w.fab ? w.fab : pick(FABRIC), hue, F, door, leaf, seed: R() };
+    if (r.t === 'balcony') { const w = WORLDS[(s * 5 + floor * 3) % nW]; return { t: r.t, name: 'Balcony', floor: ['v_oak', 'v_ash', 'm_traver', 'g_large', 'v_walnut'][(s + i) % 5], up: w.up, ac: w.ac, wood: ['oak', 'walnut', 'ash'][s % 3], metal: 'black', fab: 'linen', F, door, leaf, seed: R() }; }
+    const w = WORLDS[(s * 5 + floor * 3 + (r.t === 'living' ? 0 : 4 + 5 * bi++)) % nW], hue = (R() - .5) * .05; return { t: r.t, name: w.name, wall: hex(w.wall, '#f7f2e9', .55), feat: pick(w.feat), floor: PALE[(s * 3 + i * 7 + Math.floor(R() * 2)) % PALE.length], up: w.up, ac: [...w.ac].sort(() => R() - .5), wood: w.wood, metal: w.metal, curtain: hex(w.curtain, '#f1ebe0', .35), rug: pick(w.rug), art: [0, 1, 2].map(() => 'a' + (w.art + 6 * Math.floor(R() * 4))), fab: R() < .6 && w.fab ? w.fab : pick(FABRIC), hue, F, door, leaf, seed: R() };
   });
 }
 export const signature = d => JSON.stringify({ ...d, seed: 0, door: 0, leaf: 0, hue: 0 });

@@ -8,19 +8,19 @@ export class Building {
   async load(progress = () => {}) {
     const [B, data, grassT] = await Promise.all([bin('model/exterior.bin'), json('model/scene.json'), tex('tex/grass.webp', { srgb: true, repeat: true })]); progress(.45);
     this.data = data; this.group = new THREE.Group(); this.tower = new THREE.Group(); this.tower.renderOrder = -2; this.group.add(this.tower); const mats = M.build(); this.mats = mats; await TX.ready(); this.storeys = [];
-    mats.st.lawn = M.grass(grassT, 'struct', 0xc4d69a); mats.si.lawn = mats.si.turf = M.grass(grassT, 'site', 0xb6cc8c); mats.si.terrain = M.grass(grassT, 'site', 0x9aa67e, { terrain: true });
+    mats.st.lawn = M.grass(grassT, 'struct', 0xc4d69a); mats.dk = {}; for (const k in mats.st) mats.dk[k] = k === 'lawn' ? M.grass(grassT, 'deck', 0xc4d69a) : mats.st[k]?.userData.make?.('deck') || mats.st[k]; mats.si.lawn = mats.si.turf = M.grass(grassT, 'site', 0xb6cc8c); mats.si.terrain = M.grass(grassT, 'site', 0x9aa67e, { terrain: true });
     // storeys
     const by = {}; for (let f = data.first; f <= data.last; f++) (by[data.variant[f] || 'typical'] ??= []).push(f); const m4 = new THREE.Matrix4();
     for (const [v, fl] of Object.entries(by)) for (const [k, e] of Object.entries(B.head[v])) {
-      const g = geom(B, e), glass = k === 'glass', o = new THREE.InstancedMesh(g, glass ? mats.glass : mats.sh[k], fl.length); fl.forEach((f, i) => o.setMatrixAt(i, m4.makeTranslation(0, this.y(f), 0)));
+      const g = geom(B, e), glass = k === 'glass', clear = k === 'bglass', o = new THREE.InstancedMesh(g, glass ? mats.glass : mats.sh[k], fl.length); fl.forEach((f, i) => o.setMatrixAt(i, m4.makeTranslation(0, this.y(f), 0)));
       g.setAttribute('cell', new THREE.InstancedBufferAttribute(new Float32Array(fl.flatMap(f => [(f - data.first) % 4, (f - data.first) >> 2])), 2)); g.setAttribute('floorId', new THREE.InstancedBufferAttribute(new Float32Array(fl), 1));
-      if (!g.attributes.lmuv) g.setAttribute('lmuv', new THREE.BufferAttribute(new Uint8Array(e.n * 2), 2)); o.castShadow = !glass; o.receiveShadow = true; o.computeBoundingSphere(); o.userData = { floors: fl, glass, variant: v }; this.tower.add(o); this.storeys.push(o);
+      if (!g.attributes.lmuv) g.setAttribute('lmuv', new THREE.BufferAttribute(new Uint8Array(e.n * 2), 2)); o.castShadow = !glass && !clear; if (clear) o.renderOrder = 4; o.receiveShadow = true; o.computeBoundingSphere(); o.userData = { floors: fl, glass, variant: v }; this.tower.add(o); this.storeys.push(o);
     }
     const above = new Set(['white', 'led', 'slat', 'rooftile', 'wall', 'signglass']);
-    for (const set of ['struct', 'site']) for (const [k, e] of Object.entries(B.head[set])) {
-      const mat = (set === 'struct' ? mats.st : mats.si)[k]; if (!mat) { console.warn('no material', set, k); continue; } const g = geom(B, e); if (!g.attributes.lmuv) g.setAttribute('lmuv', new THREE.BufferAttribute(new Uint8Array(e.n * 2), 2));
+    for (const set of ['struct', 'site', 'deck']) for (const [k, e] of Object.entries(B.head[set])) {
+      const mat = { struct: mats.st, site: mats.si, deck: mats.dk }[set][k]; if (!mat) { console.warn('no material', set, k); continue; } const g = geom(B, e); if (!g.attributes.lmuv) g.setAttribute('lmuv', new THREE.BufferAttribute(new Uint8Array(e.n * 2), 2));
       if (/^(signglass|greensign|signs[01])$/.test(k)) { const u = g.attributes.uv, P = g.attributes.position; for (let i = 0; i + 3 < u.count; i += 4) { let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let j = i; j < i + 4; j++) { a = Math.min(a, u.getX(j)); b = Math.max(b, u.getX(j)); c = Math.min(c, u.getY(j)); d = Math.max(d, u.getY(j)); } for (let j = i; j < i + 4; j++) u.setXY(j, (u.getX(j) - a) / (b - a), (u.getY(j) - c) / (d - c)); } }
-      const o = new THREE.Mesh(g, mat); o.castShadow = !/^(terrain|asphalt|line|led|water|spill|paver|mosaic|lawn|signs)/.test(k); o.receiveShadow = true; o.name = set + ':' + k; if (set === 'struct' && above.has(k)) { mat.clippingPlanes = [M.clip]; mat.clipShadows = false; } if (k === 'water' || k === 'spill') { o.castShadow = false; o.renderOrder = 2; } (set === 'struct' ? this.tower : this.group).add(o);
+      const o = new THREE.Mesh(g, mat); o.castShadow = !/^(terrain|asphalt|line|led|water|spill|dtile|path|rubber|bglass|paver|mosaic|lawn|signs)/.test(k); o.receiveShadow = true; o.name = set + ':' + k; if (set === 'struct' && above.has(k)) { mat.clippingPlanes = [M.clip]; mat.clipShadows = false; } if (k === 'bglass') o.renderOrder = 4; if (k === 'water' || k === 'spill') { o.castShadow = false; o.renderOrder = 2; } (set === 'site' ? this.group : this.tower).add(o);
     }
     progress(.6); this.group.add(city()); const fo = await foliage(data.inst, data, isFree); this.group.add(fo); this.plants = planters(data, fo.userData.leaf); this.tower.add(this.plants); progress(.75);
     this.group.add(cars(data.inst.car), lamps(data.inst.lamp)); this.props(); this.split();

@@ -238,7 +238,10 @@ def build():
     A('x', -9.33, -6.25, -38.4, -1, y0, top+.4); A('x', -.75, 7.52, -37.9, -1, y0, top); A('x', 12.7, 18.34, -37.9, -1, y0, top+.4)
     # west gable ends
     A('z', 34.6, 38.5, -18.29, -1, y0, top-.3, led=True)
-    roof(M); shopfront(M); deck(M, S, P); site(T, S, P)
+    roof(M); shopfront(M)
+    # the first deck stays in the atlas (so the baked light keeps its layout) but is not exported; garden.py draws the deck from the plan
+    cnt = lambda: {m: sum(len(i) for i in g['i']) for m, g in M.g.items()}; c0 = cnt(); old = {k: [] for k in S}; deck(M, old, P); M.drop = {m: (c0.get(m, 0), n) for m, n in cnt().items() if n > c0.get(m, 0)}
+    site(T, S, P); M.P = P
     return M, T, S, port
 if __name__ == '__main__':
     M, T, S, p = build()

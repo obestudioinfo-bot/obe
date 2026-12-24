@@ -30,7 +30,7 @@ def obj(name, items, tgt):
     me.polygons.add(len(F)); me.polygons.foreach_set('loop_start', np.arange(0, F.size, 3, dtype=np.int32)); 
     for m in ms: me.materials.append(mat(m, tgt))
     me.polygons.foreach_set('material_index', MI.astype(np.int32)); l = me.uv_layers.new(name='lm'); l.data.foreach_set('uv', U.astype(np.float32).ravel()); me.update(); me.validate(); o = bpy.data.objects.new(name, me); sc.collection.objects.link(o); return o
-size = {'shell': 4096, 'struct': 4096, 'site': 2048}[what]; R = int(size*RS); img = bpy.data.images.new('lm', R, R, float_buffer=True, alpha=True); img.colorspace_settings.name = 'Non-Color'
+size = {'deck': 2048, 'shell': 4096, 'struct': 4096, 'site': 2048}[what]; R = int(size*RS); img = bpy.data.images.new('lm', R, R, float_buffer=True, alpha=True); img.colorspace_settings.name = 'Non-Color'
 tgt = []; ctx = []
 for f in range(NF):
     v = VARIANT.get(f+FIRST, 'typical'); y = PODIUM+f*FH; cell = np.array([f % 4, f//4])
@@ -40,7 +40,7 @@ for f in range(NF):
         p_, uv_, t_ = a['p']+[0,y,0], (a['uv2']+cell)/4, a['i'].reshape(-1,3); q_ = a['lm'][t_[:,0]] if what == 'shell' else np.zeros(len(t_), bool)
         if q_.any(): tgt.append((m, p_, t_[q_].ravel(), uv_))
         if (~q_).any(): ctx.append((m, p_, t_[~q_].ravel(), uv_))
-for n in ('struct', 'site'):
+for n in ('struct', 'site', 'deck'):
     for m, a in P[n].items():
         if m == 'led' and light == 'led': a = {**a, 'p': a['p']+a['n']*.09}      # stand proud of the frame so its face catches the glow
         it = (m, a['p'], a['i'], a['uv2'])
@@ -63,8 +63,9 @@ if light == 'lamp':
     for x, y, z, r in inst['lamp']: pt(x, 8.4, z-1.6, 900)
     for z in range(-33, 40, 12): pt(-21.5, 3.2, z, 120); pt(21.5, 3.2, z, 120)
     for z in range(-28, 24, 10): pt(-11, 3.2, z, 90); pt(11, 3.2, z, 90)
-    for z in (-15,-8,0,8,16): pt(-8.9, PODIUM+1.2, z, 35); pt(-2, PODIUM+3, z, 45)
-    pt(-4.6, PODIUM+3, 14.6, 60); pt(-5, 9, -49, 700, (.9,.95,1)); pt(14, 9, -49, 700, (.9,.95,1)); [pt(x, 5.0, 40.8, 60) for x in (-21,21)]
+    for x, y, z, r in inst['deckl']: pt(x, y, z, 26, r=.05)
+    for x, y, z, e in ((-3.4,3.0,-13.4,60),(-3.4,2.2,-17.6,40),(-15.6,1.6,14.6,34),(-14.1,2.6,3.7,55),(-3.6,3.0,16,60),(-16,2.4,-3.6,45),(-2.4,3,-5,45),(-2.4,3,4,45)): pt(x, PODIUM+y, z, e)
+    pt(-5, 9, -49, 700, (.9,.95,1)); pt(14, 9, -49, 700, (.9,.95,1)); [pt(x, 5.0, 40.8, 60) for x in (-21,21)]
 b = sc.render.bake; b.use_pass_direct = b.use_pass_indirect = True; b.use_pass_color = False; b.margin = 6; b.use_clear = True; b.target = 'IMAGE_TEXTURES'
 bpy.context.view_layer.objects.active = T; [o.select_set(False) for o in bpy.context.selected_objects]; T.select_set(True)
 t = time.time(); bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT','INDIRECT'}, margin=6); a = np.empty(R*R*4, np.float32); img.pixels.foreach_get(a); a = a.reshape(R, R, 4)
