@@ -90,4 +90,7 @@ $('menu').onclick=()=>menu(!$('nav').classList.contains('open'));$('nav').onclic
 const now=new Date();$('v-day').min=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
 show();
 /* Connect this handler to your CRM or email service before launch. */
-$('visit').onsubmit=e=>{e.preventDefault();$('said').hidden=false;$('said').textContent='This is a design preview, so your request was not sent.'};
+/* the request opens WhatsApp with everything filled in; the visitor presses send there */
+$('visit').onsubmit=e=>{e.preventDefault();const v=i=>$(i).value.trim(),d=v('v-day'),day=d?new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'',
+text=['Hello, I would like to visit Shreeji Greens.','Name: '+v('v-name'),'Phone: '+v('v-phone'),'Preferred day: '+day,'Interested in: '+v('v-topic'),v('v-msg')&&'Message: '+v('v-msg')].filter(Boolean).join('\n'),url='https://wa.me/'+num(C.whatsapp).replace('+','')+'?text='+encodeURIComponent(text);
+const s=$('said'),a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open WhatsApp';s.textContent='Your request is ready in WhatsApp. Press send there to finish. If it did not open: ';s.append(a);s.hidden=false;window.open(url,'_blank','noopener')};
