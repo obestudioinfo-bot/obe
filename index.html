@@ -162,7 +162,7 @@ nav .btn,#menu{font-size:13px}#dock a,#dock a:first-child,#dock a:last-child{box
 <section class="band" id="contact" style="background:var(--pale)"><div class="in two"><div><p class="tag">Site visit</p><h2>Come and <i>see the site</i></h2><p class="lead">Tell us what you are looking for and pick a day.</p>
 <div class="addr"><p><b>Site address</b>Plot 106, Sector 8, Pushpak, Navi Mumbai</p><p hidden><b>Phone</b><a id="c-phone"></a></p><p hidden><b>WhatsApp</b><a id="c-wa"></a></p><p hidden><b>Email</b><a id="c-mail"></a></p><p hidden><b>Sales office</b><span id="c-office"></span></p><p hidden><b>MahaRERA registration</b><span id="c-rera"></span></p><p><b>Architect</b>Destination Architecture Interior Designs, CBD Belapur</p></div></div>
 <form id="visit" class="f"><label class="full">Full name<input id="v-name" autocomplete="name" required></label><label>Phone<input id="v-phone" type="tel" autocomplete="tel" required></label><label>Preferred day<input id="v-day" type="date" required></label>
-<label class="full">Interested in<select id="v-topic"><option>Not sure yet</option><option>1 BHK</option><option>1 BHK with terrace</option><option>2 BHK</option><option>2 BHK with extra room</option><option>3 BHK</option><option>Shop</option></select></label><label class="full">Anything else?<textarea id="v-msg" rows="2"></textarea></label>
+<label class="full">Interested in<select id="v-topic"><option>Not sure yet</option><option>1 BHK</option><option>1 BHK with terrace</option><option>2 BHK</option><option>Compact 3 BHK</option><option>Large 3 BHK</option><option>Shop</option></select></label><label class="full">Anything else?<textarea id="v-msg" rows="2"></textarea></label>
 <button class="btn full">Request site visit</button><p class="full" id="said" role="status" hidden></p></form></div></section>
 </main>
 <footer><div class="in"><a class="logo" href="#home">Shreeji <i>Greens</i></a><p class="note">Images are artistic impressions. The design is conceptual and may vary, subject to final approval. Dimensions are rounded from metric, and finished sizes may differ because of structure, plaster and other finishes.</p></div></footer>
@@ -191,7 +191,7 @@ $('steps').innerHTML=G.map(g=>`<div class="step"><img src="assets/${g[0]}.webp" 
 /* ---- floor explorer, from the sale plan dated 18-08-2026 ----
    x: box on the drawing [left, top, right, bottom]; t: type; a: marked area; r: rooms; w: toilets
    f3: third floor [area, main terrace sq ft]; f18: top floor [area, bedroom replaced by a 140 sq ft terrace] */
-const L='Living',D='Dining',K='Kitchen',B='Bedroom',T1='1 BHK',T2='2 BHK',T25='2 BHK with extra room',T3='3 BHK',TT='1 BHK with terrace';
+const L='Living',D='Dining',K='Kitchen',B='Bedroom',T1='1 BHK',T2='2 BHK',T3='3 BHK',TT='1 BHK with terrace';
 const mid=d=>[[L,"15'0 × 10'0"],[D,d+" × 8'3"],[K,"10'0 × 7'0"],[B,"11'0 × 10'0"],[B,"10'0 × 9'0"]],road=[[L,"10'0 × 18'3"],[D,"10'3 × 3'6"],[K,"7'6 × 10'0"],[B,"10'0 × 12'0"],[B,"9'0 × 10'0"]],
 one=k=>[[L,"13'0 × 9'0"],[K,k],[B,"10'0 × 9'0"]],arm=(d,k)=>[[L,"10'0 × 15'6"],[D,d],[K,k],[B,"10'0 × 11'0"],[B,"9'0 × 10'0"]];
 const F={
@@ -201,14 +201,14 @@ A03:{x:[948,1280,1130,1506],t:T1,a:755,r:one("10'0 × 7'0"),f3:[1275,360]},
 A04:{x:[948,1508,1130,1735],t:T1,a:755,r:one("10'0 × 7'0"),f3:[1290,360]},
 A05:{x:[924,1736,1210,1945],t:T2,a:1265,r:road,f3:[1460,165]},
 A06:{x:[641,1736,922,1945],t:T2,a:1295,r:road,f3:[1485,160]},
-A07:{x:[310,1736,639,1945],t:T3,a:1650,r:[[L,"10'0 × 18'3"],[D,"4'0 × 10'3"],[K,"8'0 × 10'0"],[B,"10'0 × 12'0"],[B,"10'0 × 11'0"],[B,"10'0 × 10'0"]],w:3,f3:[1790,80]},
+A07:{x:[310,1736,639,1945],t:T3,n:'Large 3 BHK',a:1650,r:[[L,"10'0 × 18'3"],[D,"4'0 × 10'3"],[K,"8'0 × 10'0"],[B,"10'0 × 12'0"],[B,"10'0 × 11'0"],[B,"10'0 × 10'0"]],w:3,f3:[1790,80]},
 A08:{x:[310,1472,537,1690],t:T2,a:1150,r:arm("4'0 × 7'9","10'0 × 7'0")},
 A09:{x:[539,1472,817,1690],t:T2,a:1190,r:arm("7'9 × 3'0","7'0 × 10'0"),f18:1015},
 B01:{x:[539,307,817,520],t:T2,a:1195,r:arm("7'9 × 3'0","7'0 × 10'0"),f18:1025},
 B02:{x:[310,295,537,520],t:T2,a:1195,r:arm("4'0 × 7'9","10'0 × 8'0")},
 B03:{x:[510,52,672,264],t:T1,a:765,r:[[L,"9'0 × 14'0"],[K,"9'0 × 6'0"],[B,"9'0 × 10'0"]],f3:[815,35]},
 B04:{x:[674,60,940,264],t:T2,a:1120,r:[[L,"9'0 × 16'0"],[D,"10'3 × 3'0"],[K,"7'0 × 9'0"],[B,"9'3 × 11'0"],[B,"9'0 × 9'0"]],f3:[1305,140]},
-B05:{x:[942,60,1210,262],t:T25,a:1430,r:[['Living and dining',"10'0 × 22'3"],[K,"7'0 × 9'0"],[B,"10'3 × 11'0"],[B,"9'0 × 12'3"],['Extra room',"8'0 × 9'0"]],f3:[1490,60]},
+B05:{x:[942,60,1210,262],t:T3,n:'Compact 3 BHK',a:1430,r:[['Living and dining',"10'0 × 22'3"],[K,"7'0 × 9'0"],[B,"10'3 × 11'0"],[B,"9'0 × 12'3"],[B,"8'0 × 9'0"]],f3:[1490,60]},
 B06:{x:[948,265,1130,488],t:T1,a:745,r:one("10'0 × 6'6"),f3:[1270,355]},
 B07:{x:[948,490,1130,712],t:T1,a:745,r:one("10'0 × 6'6"),f3:[1255,355]},
 B08:{x:[946,714,1110,995],t:T2,a:1130,r:mid("4'0"),f3:[1765,535],f18:985},
@@ -216,7 +216,7 @@ B09:{x:[780,714,944,995],t:T2,a:1130,r:mid("4'0"),f18:985}};
 let floor=12,type='',cur='A07';
 const nth=n=>n+(n===3?'rd':'th'),refuge=()=>floor===8||floor===13;
 /* what a flat is on the chosen floor, or null when that floor does not have it */
-function on(k){const f=F[k],o={t:f.t,a:f.a,r:f.r,w:f.w||2,img:'typ'};
+function on(k){const f=F[k],o={t:f.t,n:f.n,a:f.a,r:f.r,w:f.w||2,img:'typ'};
 if(floor===3){if(!f.f3)return null;o.a=f.f3[0];o.r=[...f.r,['Main terrace',f.f3[1]+' sq ft']];o.img='f3'}
 if(refuge()&&(k==='A04'||k==='B06'))return null;
 if(floor===18&&f.f18){o.a=f.f18;o.t=TT;o.w=1;o.img='f18';o.r=f.r.filter((_,j)=>j!==3).concat([['Terrace','140 sq ft']])}
@@ -224,20 +224,20 @@ return o}
 const pc=v=>(v*100).toFixed(2)+'%';
 $('plan').insertAdjacentHTML('beforeend',Object.entries(F).map(([k,f])=>{const [a,b,c,d]=f.x;return `<button data-k="${k}" style="--vl:${pc((a-300)/920)};--vt:${pc((b-45)/1910)};--vw:${pc((c-a)/920)};--vh:${pc((d-b)/1910)};--hl:${pc((1955-d)/1910)};--ht:${pc((a-300)/920)};--hw:${pc((d-b)/1910)};--hh:${pc((c-a)/920)}"><span>${k}</span></button>`}).join(''));
 const keys=Object.keys(F),flats=[...$('plan').querySelectorAll('button')];
-function show(){const live=keys.filter(on),types=[T1,TT,T2,T25,T3].filter(t=>live.some(k=>on(k).t===t));
+function show(){const live=keys.filter(on),types=[T1,TT,T2,T3].filter(t=>live.some(k=>on(k).t===t));
 if(type&&!types.includes(type))type='';
 const fit=k=>on(k)&&(!type||on(k).t===type);if(!fit(cur))cur=live.find(fit);
 $('o-fl').textContent=nth(floor)+' floor';$('fl').value=floor;$('fl').setAttribute('aria-valuetext',nth(floor)+' floor');
 $('tabs').innerHTML=['',...types].map(t=>`<button data-t="${t}" aria-pressed="${t===type}">${t||'All '+live.length+' homes'}</button>`).join('');
 const p=floor===3?'f3':refuge()?'ref':floor===18?'f18':'typ';for(const o of 'hv'){const u=`assets/plans/${p}-${o}.webp`;if(!$('p-'+o).src.endsWith(u))$('p-'+o).src=u}
-for(const b of flats){const k=b.dataset.k,o=on(k);b.hidden=!o;b.setAttribute('aria-pressed',k===cur);b.classList.toggle('off',!!o&&!fit(k));if(o)b.setAttribute('aria-label',`Flat ${k}, ${o.t}, ${o.a} square feet`)}
+for(const b of flats){const k=b.dataset.k,o=on(k);b.hidden=!o;b.setAttribute('aria-pressed',k===cur);b.classList.toggle('off',!!o&&!fit(k));if(o)b.setAttribute('aria-label',`Flat ${k}, ${o.n||o.t}, ${o.a} square feet`)}
 $('p-note').textContent=floor===3?'The garden floor. Homes here have open terraces, the largest 535 sq ft.':refuge()?'This floor includes a fire refuge area in each wing, so it has 16 homes.':floor===18?'The top floor. Six homes have a 140 sq ft terrace in place of a second bedroom.':'Wing A is nearest the road. Wing B is farther back.';
-const o=on(cur);$('f-img').src=`assets/plans/${o.img}-${cur}.webp`;$('f-img').alt='Layout of flat '+cur;$('f-name').textContent=`${o.t}, flat ${cur}`;$('f-area').textContent=o.a.toLocaleString('en-IN')+' sq ft';
+const o=on(cur);$('f-img').src=`assets/plans/${o.img}-${cur}.webp`;$('f-img').alt='Layout of flat '+cur;$('f-name').textContent=`${o.n||o.t}, flat ${cur}`;$('f-area').textContent=o.a.toLocaleString('en-IN')+' sq ft';
 $('f-rooms').innerHTML=[...o.r,[o.w>1?'Toilets':'Toilet',o.w]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}
 $('fl').oninput=e=>{floor=+e.target.value;show()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){type=b.dataset.t;show()}};
 $('plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;if(type&&on(cur).t!==type)type='';show();const r=$('flat').getBoundingClientRect();if(r.top>innerHeight*.72)$('flat').scrollIntoView({block:innerWidth>820?'end':'start'})};
-$('f-ask').onclick=()=>{const o=on(cur);$('v-topic').value=o.t;$('v-msg').value=`I am interested in flat ${cur} on the ${nth(floor)} floor (${o.a} sq ft).`;$('contact').scrollIntoView();$('v-name').focus({preventScroll:true})};
+$('f-ask').onclick=()=>{const o=on(cur);$('v-topic').value=o.n||o.t;$('v-msg').value=`I am interested in flat ${cur} on the ${nth(floor)} floor (${o.a} sq ft).`;$('contact').scrollIntoView();$('v-name').focus({preventScroll:true})};
 
 const menu=o=>{$('nav').classList.toggle('open',o);$('menu').setAttribute('aria-expanded',o);$('menu').textContent=o?'Close':'Menu'};
 $('menu').onclick=()=>menu(!$('nav').classList.contains('open'));$('nav').onclick=e=>{if(e.target.closest('a'))menu(false)};
