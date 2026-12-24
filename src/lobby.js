@@ -9,7 +9,7 @@ const LOOK = { 3: ['#f1ebdf', ['m_traver'], 'm_beige', 'oak'], 11: ['#f3eee6', [
 export class Lobby extends Flat {
   constructor(floor, wing, variant, y) {
     const m = lobbyInfo(variant, wing), L = LOOK[floor] || LOOK[11], F = { plant: floor % 4, artset: 1 }; super(floor, wing, variant, y, { id: m.id, meta: m, design: m.rooms.map((r, i) => ({ t: r.t, name: 'Lobby', wall: L[0], feat: L[1], floor: L[2], wood: L[3], metal: 'brass', ac: ['#8c9a7c', '#c9b48e', '#efe8da'], art: ['a' + i % 6, 'a' + (i + 7) % 24, 'a' + (i + 14) % 24], F, leaf: 'v_oak', door: 0, seed: rng('l', floor, wing, i)() })) });
-    this.lobby = true; this.tag = `${wing}|${floor}`; this.look = r => ({ bo: r.t === 'stair' ? 1.5 : 1.25 }); this.extra = { rail: { t: null, c: '#c9a25a', r: .3, m: 1 } }; plate(signKey('lv|' + this.tag), String(floor)); plate(signKey('Stairs'), 'STAIRS', '', 768, 144); plate(signKey('Fire lift'), 'FIRE LIFT', '', 768, 144); for (const d of m.ld) if (d.u) plate(signKey(this.tag + '|' + d.u), d.u[0] + '-' + floor + d.u.slice(1), '', 512, 236);
+    this.lobby = true; this.tag = `${wing}|${floor}`; this.look = r => ({ bo: r.t === 'stair' ? 1.5 : 1.25, least: r.t === 'stair' ? .24 : .06 }); this.extra = { rail: { t: null, c: '#c9a25a', r: .3, m: 1 } }; plate(signKey('lv|' + this.tag), String(floor)); plate(signKey('Stairs'), 'STAIRS', '', 768, 144); plate(signKey('Fire lift'), 'FIRE LIFT', '', 768, 144); for (const d of m.ld) if (d.u) plate(signKey(this.tag + '|' + d.u), d.u[0] + '-' + floor + d.u.slice(1), '', 512, 236);
   }
   specs(i) { const S = this.design[i], o = specs({ ...S, t: 'living' }); o.rev = o.sill = o.wall; o.tray = o.ceil; if (S.t === 'stair') { o.floor = { t: 'm_grey', c: '#e9e4da' }; o.feat = o.wall; } return o; }
 }

@@ -1,5 +1,6 @@
 // Assembles the tower: 16 instanced storeys + podium, frames, roof, deck and site.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bin, geom, json, tex } from './loader.js';
 import * as M from './materials.js'; import * as TX from './tex.js';
 import { foliage, planters, inst } from './foliage.js';
@@ -36,8 +37,9 @@ export class Building {
   }
   y(f) { return this.data.podium + (f - this.data.first) * this.data.fh; }
   props() { // small deck furniture
-    const I = this.data.inst, egg = new THREE.SphereGeometry(.62, 24, 18, 0, 6.2832, 0, 2.5); egg.rotateX(-Math.PI / 2 + .35).scale(1, 1.18, .95).translate(0, .8, 0); const E = I.egg.map(([x, y, z, r]) => [x, y, z, 1, 1, 1, r]);
-    this.tower.add(inst(egg, new THREE.MeshStandardMaterial({ color: 0xb58a5c, roughness: .7, side: THREE.DoubleSide }), E), inst(new THREE.SphereGeometry(.45, 16, 10).scale(1, .42, 1).translate(0, .52, .02), new THREE.MeshStandardMaterial({ color: 0xf0e8da, roughness: .9 }), E));
+    const I = this.data.inst, bx = (w, h, d, x, y, z, r = 0) => new THREE.BoxGeometry(w, h, d).rotateX(r).translate(x, y, z), E = I.egg.map(([x, y, z, r]) => [x, y, z, 1, 1, 1, r]), seat = [], rope = [];
+    /* zula: timber swing seat on ropes */ for (let i = 0; i < 6; i++) seat.push(bx(.78, .035, .075, 0, .2, -.22 + i * .088)); for (let i = 0; i < 4; i++) seat.push(bx(.78, .075, .025, 0, .32 + i * .1, -.27 - i * .018, -.18)); for (const s of [-1, 1]) { seat.push(bx(.05, .05, .56, s * .37, .165, 0), bx(.04, .44, .04, s * .37, .4, -.28, -.18), bx(.045, .04, .5, s * .39, .46, -.03)); for (const z of [-.26, .24]) rope.push(bx(.014, 1.95, .014, s * .385, 1.15, z * .55, -Math.sign(z) * .06)); }
+    this.tower.add(inst(mergeGeometries(seat), new THREE.MeshStandardMaterial({ color: 0x9a6b42, roughness: .7 }), E), inst(mergeGeometries(rope), new THREE.MeshStandardMaterial({ color: 0xd9ccb4, roughness: .9 }), E), inst(new THREE.BoxGeometry(.7, .07, .48).translate(0, .255, 0), new THREE.MeshStandardMaterial({ color: 0xe9e0cf, roughness: .95 }), E));
     const lg = new THREE.BoxGeometry(.7, .12, 1.9).translate(0, .32, 0); this.tower.add(inst(lg, new THREE.MeshStandardMaterial({ color: 0xf3efe8, roughness: .8 }), I.lounger.map(([x, y, z, r]) => [x, y, z, 1, 1, 1, r])));
     const pts = [[0, 0], [.42, 0], [.45, .1], [.36, .16], [.4, .3], [.42, .46], [.33, .62], [.2, .7], [.24, .82], [.22, .98], [.12, 1.08], [.1, 1.2], [.03, 1.3], [0, 1.34]].map(p => new THREE.Vector2(...p)); this.tower.add(inst(new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(40), 28), new THREE.MeshStandardMaterial({ color: 0xb98a3e, metalness: .85, roughness: .34 }), I.idol.map(([x, y, z]) => [x, y, z, 1, 1, 1])));
   }

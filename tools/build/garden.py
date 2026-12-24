@@ -57,7 +57,7 @@ def garden(M, S, P):
             for s in (-1, 1): p0, p1 = e+n*s*.85, e+n*s*.06; M.strip('teak', np.array([[p0[0]-.05, D, p0[1]], [p0[0]+.05, D, p0[1]]]), np.array([[p1[0]-.05, D+2.4, p1[1]], [p1[0]+.05, D+2.4, p1[1]]]), lm=False); M.strip('teak', np.array([[p0[0]-.05, D, p0[1]], [p0[0]+.05, D, p0[1]]]), np.array([[p1[0]-.05, D+2.4, p1[1]], [p1[0]+.05, D+2.4, p1[1]]]), lm=False, flip=True); M.prism('teak', Point(p0).buffer(.07, quad_segs=2), D, D+.5, bot=False, lm=False)
         for x, y, r in seats:
             X, Z = fx(x), fz(y); S['egg'].append((X, D+.28, Z, r))
-            cyl('bollard', X, Z, .008, 1.55, 2.38, 2)
+            0
         ob.append(LineString([a, b]).buffer(.8, cap_style=3))
     # stage with timber canopy
     B('wood', stage, 0, .45); [B('wood', px(*r), 0, .22) for r in ((501,800,608,826), (749,800,856,826), (608,800,749,813))]; q = stage.bounds; ob += [stage.buffer(.03), px(501,800,856,828)]
@@ -119,7 +119,7 @@ def garden(M, S, P):
     # ---- walking and viewpoints
     ground = unary_union([wood, jog, lawn, green, zula, kids, senior.buffer(.13)]).buffer(.05, join_style=2); inner = court.buffer(-.55); WK = ground.buffer(-.18, join_style=2).intersection(inner).difference(unary_union(ob).buffer(.22)); WK = max(getattr(WK, 'geoms', [WK]), key=lambda g: g.area)
     b = WK.bounds; g = .12; n = [int((b[2]-b[0])/g)+2, int((b[3]-b[1])/g)+2]; xx, zz = np.meshgrid(b[0]+np.arange(n[0])*g, b[1]+np.arange(n[1])*g); bits = shapely.contains_xy(WK, xx.ravel(), zz.ravel())
-    Z_ = [('Swimming pool', "17'6 × 32'3", (315,1180), (150,820), px(28,690,384,1270)), ('Kids pool', "17'6 × 11'6", (322,478), (150,640), px(28,440,377,690)), ('Zula court', "26'9 × 14'6", (520,492), (720,600), zula), ('Stage', "26'9 × 12'0", (680,1050), (680,740), px(501,663,935,1110)), ('Lawn', "29'6 × 68'0", (560,975), (760,1600), px(501,1110,935,1730)), ('Senior citizen area', "20'3 × 25'0", (366,1512), (190,1524), px(28,1310,390,1733)), ('Meditation area', "26'9 × 15'6", (372,1850), (120,1845), px(28,1733,390,1950)), ('Temple', '', (330,1986), (80,1985), px(22,1950,300,2035)), ('Fish pond', "26'9 × 13'9", (372,2040), (240,2135), px(28,2035,390,2205)), ('Kids play area', "29'6 × 25'0", (556,1885), (735,2060), kids), ('Jogging track', '', (422,2120), (424,700), jog)]
+    Z_ = [('Swimming pool', "17'6 × 32'3", (315,1180), (150,820), px(28,690,384,1270)), ('Kids pool', "17'6 × 11'6", (322,478), (150,640), px(28,440,377,690)), ('Zula court', "26'9 × 14'6", (838,650), (600,545), zula), ('Stage', "26'9 × 12'0", (680,1050), (680,740), px(501,663,935,1110)), ('Lawn', "29'6 × 68'0", (560,975), (760,1600), px(501,1110,935,1730)), ('Senior citizen area', "20'3 × 25'0", (366,1512), (190,1524), px(28,1310,390,1733)), ('Meditation area', "26'9 × 15'6", (372,1850), (120,1845), px(28,1733,390,1950)), ('Temple', '', (330,1986), (80,1985), px(22,1950,300,2035)), ('Fish pond', "26'9 × 13'9", (372,2040), (240,2135), px(28,2035,390,2205)), ('Kids play area', "29'6 × 25'0", (556,1885), (735,2060), kids), ('Jogging track', '', (422,2120), (424,700), jog)]
     rooms = []
     for nm, sz, a, t, p in Z_:
         P_ = np.array([fx(a[0]), fz(a[1])]); W_ = np.c_[xx.ravel(), zz.ravel()][bits]; v = W_[np.argmin(np.linalg.norm(W_-P_, axis=1))]; dd = np.array([fx(t[0]), fz(t[1])])-v; q = p if p.geom_type == 'Polygon' else p.convex_hull
