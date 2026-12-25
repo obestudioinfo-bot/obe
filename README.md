@@ -53,3 +53,7 @@ Run these after changing furniture, walls or quality settings (the first two nee
 - `node tools/check/pace.mjs`: how the picture-quality steps (`src/pace.js`) behave on simulated devices.
 
 After moving furniture run `bake_flats.py 26 <ids>` and then `smooth_ceilings.py <ids>`, because contact shadows are part of the baked light.
+
+## Interior looks and Blender furniture
+
+`src/style.js` holds six looks of one family (walnut and sand, light oak, smoked taupe, travertine, olive, charcoal). Sofas, beds, chairs, plants and small decoration are modelled in Blender: `python tools/blender/props.py [name ...]` (needs `bpy`), then `python tools/blender/props.py pack` writes `public/model/props.bin`. `tools/blender/preview.py out.png name ...` renders a contact sheet, `tools/blender/art.py` makes the prints and rugs.
