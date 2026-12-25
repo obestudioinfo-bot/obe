@@ -112,6 +112,25 @@ def bake_one(fid):
         if r['t'] == 'living': light('POINT', *r['m'], 2.05, 16, .16)
     for i in M['items']:
         if i['k'] == 'dining': light('POINT', *i['c'], 1.75, 14, .14)
+    # hidden light strips: under and over the television unit, along its stone panel, beside the headboard, inside and under the wardrobe
+    def strip(p, face, long, L_, e):
+        L = bpy.data.lights.new('l', 'AREA'); L.shape = 'RECTANGLE'; L.size = L_; L.size_y = .03; L.energy = e; o = bpy.data.objects.new('l', L); t = lambda v: Vector((v[0], -v[2], v[1])); o.location = t(p); z = -t(face).normalized(); x = t(long).normalized(); y = z.cross(x); from mathutils import Matrix; o.matrix_world = Matrix.Translation(t(p)) @ Matrix((x, y, z)).transposed().to_4x4(); o.hide_render = True; sc.collection.objects.link(o); LS.append(o)
+    RP = [Polygon(r['p']) for r in M['rooms']]
+    for i in M['items']:
+        if i['k'] not in ('tvunit', 'bed', 'wardrobe', 'side'): continue
+        n = np.array(i['n'], float); s = np.array([-n[1], n[0]]); c = np.array(i['c'], float); w, d = i['w'], i['d']; P3 = lambda a, y, z: (c[0]+s[0]*a+n[0]*z, y, c[1]+s[1]*a+n[1]*z); V3 = lambda v: (v[0], 0, v[1]); q = RP[i['r']]
+        def run(sg):
+            x = w/2
+            while x < 1.7 and q.contains(Point(*(c+s*sg*(x+.05)+n*(d/2-.06)))) and not q.contains(Point(*(c+s*sg*(x+.05)+n*(d/2+.09)))): x += .05
+            return x
+        if i['k'] == 'tvunit':
+            strip(P3(0, .175, -d/2+.08), (0,-1,0), V3(s), w-.1, 7); strip(P3(0, .53, d/2-.03), (0,1,0), V3(s), w-.06, 5); p = min(run(1), run(-1), 1.0)
+            for g in (-1, 1): strip(P3(g*(p+.01), 1.35, d/2-.045), V3(s*g*.8-n*.6), (0,1,0), 2.3, 4.5)
+        elif i['k'] == 'bed':
+            for g in (-1, 1):
+                if run(g) > w/2+.12: strip(P3(g*(w/2+.01), 1.75, d/2-.04), V3(s*g*.8-n*.6), (0,1,0), 1.7, 4)
+        elif i['k'] == 'wardrobe': strip(P3(0, .05, -d/2-.01), (-n[0]*.5,-1,-n[1]*.5), V3(s), w-.06, 3); strip(P3(0, 1.4, -d/2-.03), V3(-n), (0,1,0), 1.9, 3)
+        else: strip(P3(0, .24, -d/2+.05), (0,-1,0), V3(s), w-.04, 1.5)
     b = sc.render.bake; b.use_clear = True; b.target = 'IMAGE_TEXTURES'; res = {}
     def run(o, n):
         [x.select_set(False) for x in list(bpy.context.selected_objects)]; bpy.context.view_layer.objects.active = o; o.select_set(True); bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT','INDIRECT'}, margin=0); im = imgs[n]; s = im.size[0]; a = np.empty(s*s*4, np.float32); im.pixels.foreach_get(a); return a.reshape(s, s, 4)

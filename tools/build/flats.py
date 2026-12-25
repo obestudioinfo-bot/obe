@@ -376,7 +376,7 @@ def flat(args):
     for ri, (t, p, _) in enumerate(rooms):
         q = p
         tall = [rect(f) for f in placed if f['r'] == ri and f['k'] in ('wardrobe', 'fridge')]+[Point(*i['c']).buffer(.3, 3) for i in meta['items'] if i['k'] == 'spot' and i['r'] == ri]+[rect(f, .02) for f in placed if f['r'] == ri and f['k'] == 'side']+[LineString([d_['h'], np.array(d_['h'])+np.array(d_['o'])*d_['L']]).buffer(.03, cap_style=2) for d_ in meta['doors'] if d_['open']]
-        tall += [rect(f, .25) for f in placed if f['r'] == ri and f['k'] == 'walltv']
+        tall += [rect(f, .55) for f in placed if f['r'] == ri and f['k'] == 'walltv']
         for mg in (.32, .2, .08, 0):
             in_ = bits & shapely.contains_xy(p.buffer(-mg) if mg else p, X.ravel(), Z.ravel()).reshape(bits.shape) & ~shapely.contains_xy(unary_union(tall).buffer(.3 if mg > .1 else .02), X.ravel(), Z.ravel()).reshape(bits.shape)
             if in_.sum() > 6: break
@@ -390,6 +390,10 @@ def flat(args):
             for a in range(48):
                 idx = np.arange(a-5, a+6) % 48; sc = np.minimum(tt[np.arange(a-9, a+10) % 48], 6).mean()*1.6+.3*tt[a]-2.2*max(0, .8-tt[idx].min())
                 for w in wins: v = w-c; l = np.linalg.norm(v); cs_ = v@dr[a]/max(l, .1); sc += (2.6 if t == 'living' else 1.5 if t == 'bed' else .9)*max(0, cs_-.5) if l > (.7 if t == 'toilet' else 1.2) else 0
+                if t == 'living': sc -= 1.5*max(0, 1.8-tt[idx].min())+.9*max(0, 1.3-tt[np.arange(a-7, a+8) % 48].min())
+                if t == 'living':      # the television wall in view, seen from the front rather than along it
+                    for f in placed:
+                        if f['r'] == ri and f['k'] == 'tvunit': v = f['c']-c; l = np.linalg.norm(v); sc += 2.6*max(0, v@dr[a]/max(l, .1)-.62)*min(1.4, max(0, v@f['n']/max(l, .1))*2.2)*(1 if 1.7 < l < 6 else .3)
                 if t == 'bed':      # from the far corner, whole bed and window in one picture
                     for f in placed:
                         if f['r'] == ri and f['k'] == 'bed': v = f['c']-c; l = np.linalg.norm(v); sc += 2.4*max(0, v@dr[a]/max(l, .1)-.55)+1.5*min(l, 2.8)
