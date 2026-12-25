@@ -2,6 +2,8 @@
 const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* Fill these in when ready. Each line appears on the site only once it has a value. */
 const C={phone:'+91 98197 54238',whatsapp:'+91 98197 54238',email:'',office:'',rera:''};
+/* 17'6 is shown as 17′6″ */
+const feet=t=>String(t).replace(/(\d+)'(\d+)/g,'$1′$2″');
 const put=(id,v,h)=>{if(!v)return;const e=$(id);e.textContent=v;if(h)e.href=h;e.parentElement.hidden=false},num=v=>v.replace(/[^\d+]/g,'');
 put('c-phone',C.phone,'tel:'+num(C.phone));put('c-wa',C.whatsapp,'https://wa.me/'+num(C.whatsapp).replace('+',''));put('c-mail',C.email,'mailto:'+C.email);put('c-office',C.office);put('c-rera',C.rera);
 
@@ -25,11 +27,11 @@ light(0);times.forEach((b,i)=>b.onclick=()=>{clearInterval(auto);light(i)});
 
 /* ---- garden story ---- */
 const G=[
-['pool','Swim above <i>the street</i>','Palms and a timber deck line the pool on the podium.',[['Swimming pool',"17'6 × 32'3"],['Kids pool',"17'6 × 11'6"],['Pool deck','']],'Swimming pool'],
+['pool','Swim above <i>the street</i>','Palms and a timber deck line the pool on the podium.',[['Swimming pool',"17'6 × 32'3"],['Kids’ pool',"17'6 × 11'6"],['Pool deck','']],'Swimming pool'],
 ['garden','A <i>lawn</i> to share','The lawn runs between the wings, with a jogging track around it and a stage at one end.',[['Lawn',"29'6 × 68'0"],['Stage',"26'9 × 12'0"],['Zula court',"26'9 × 14'6"],['Multipurpose hall',"13'6 × 53'6"],['Jogging track','']],'Lawn'],
-['temple','Quiet <i>corners</i>','A temple and fish pond sit beside the play area, so grandparents and children share the evening.',[['Temple',''],['Kids play area',"29'6 × 25'0"],['Senior citizen area',"20'3 × 25'0"],['Meditation area',"26'9 × 15'6"],['Fish pond',"26'9 × 13'9"]],'Temple and play area'],
-['aerial','Room to <i>play</i>','Courts sit at ground level behind the building, away from the road.',[['Multipurpose court','ground'],['Box cricket turf','ground'],['Parking','ground, 1st and 2nd']],'Sports']];
-$('steps').innerHTML=G.map(g=>`<div class="step"><img src="./assets/${g[0]}.webp" loading="lazy" alt="${g[1].replace(/<.?i>/g,'')}"><div><p class="tag">${g[4]}</p><h2>${g[1]}</h2><p class="lead">${g[2]}</p><ul>${g[3].map(r=>`<li>${r[0]}<b>${r[1]}</b></li>`).join('')}</ul><a class="see" href="#tour" data-3d="spot:${g[0]}">See it in 3D</a></div></div>`).join('');
+['temple','Quiet <i>corners</i>','A temple and fish pond sit beside the play area, so grandparents and children share the evening.',[['Temple',''],['Kids’ play area',"29'6 × 25'0"],['Senior citizens’ area',"20'3 × 25'0"],['Meditation area',"26'9 × 15'6"],['Fish pond',"26'9 × 13'9"]],'Temple and play area'],
+['aerial','Room to <i>play</i>','Courts sit at ground level behind the building, away from the road.',[['Multipurpose court','Ground level'],['Box cricket turf','Ground level'],['Parking','Ground, 1st and 2nd floors']],'Sports']];
+$('steps').innerHTML=G.map(g=>`<div class="step"><img src="./assets/${g[0]}.webp" loading="lazy" alt="${g[1].replace(/<.?i>/g,'')}"><div><p class="tag">${g[4]}</p><h2>${g[1]}</h2><p class="lead">${g[2]}</p><ul>${g[3].map(r=>`<li>${r[0]}<b>${feet(r[1])}</b></li>`).join('')}</ul><a class="see" href="#tour" data-3d="spot:${g[0]}">See it in 3D</a></div></div>`).join('');
 
 /* ---- floor explorer, from the sale plan dated 18-08-2026 ----
    x: box on the drawing [left, top, right, bottom]; t: type; a: marked area; r: rooms; w: toilets
@@ -73,16 +75,16 @@ const fit=k=>on(k)&&(!type||on(k).t===type);if(!fit(cur))cur=live.find(fit);
 $('o-fl').textContent=nth(floor)+' floor';$('fl').value=floor;$('fl').setAttribute('aria-valuetext',nth(floor)+' floor');
 $('tabs').innerHTML=['',...types].map(t=>`<button data-t="${t}" aria-pressed="${t===type}">${t||'All '+live.length+' homes'}</button>`).join('');
 const p=floor===3?'f3':refuge()?'ref':floor===18?'f18':'typ';for(const o of 'hv'){const u=`./assets/plans/${p}-${o}.webp`;if(!$('p-'+o).src.endsWith(u.slice(1)))$('p-'+o).src=u}
-for(const b of flats){const k=b.dataset.k,o=on(k);b.hidden=!o;b.setAttribute('aria-pressed',k===cur);b.classList.toggle('off',!!o&&!fit(k));if(o)b.setAttribute('aria-label',`Flat ${k}, ${o.t}, ${o.a} square feet`)}
+for(const b of flats){const k=b.dataset.k,o=on(k);b.hidden=!o;b.setAttribute('aria-pressed',k===cur);b.classList.toggle('off',!!o&&!fit(k));if(o)b.setAttribute('aria-label',`Flat ${k}, ${o.t}, ${o.a.toLocaleString('en-IN')} square feet`)}
 $('p-note').textContent=floor===3?'The garden floor. Homes here have open terraces, the largest 535 sq ft.':refuge()?'This floor includes a fire refuge area in each wing, so it has 16 homes.':floor===18?'The top floor. Six homes have a 140 sq ft terrace in place of a second bedroom.':'Wing A is nearest the road. Wing B is farther back.';
 if(![3,11,13,18].includes(floor))$('p-note').textContent+=` In 3D this plan is shown on the ${nth(refuge()?13:11)} floor.`;
 const o=on(cur);$('f-img').src=`./assets/plans/${o.img}-${cur}.webp`;$('f-img').alt='Layout of flat '+cur;$('f-name').textContent=`${o.t}, flat ${cur}`;$('f-area').textContent=o.a.toLocaleString('en-IN')+' sq ft';
-$('f-rooms').innerHTML=[...o.r,[o.w>1?'Toilets':'Toilet',o.w]].map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')}
+$('f-rooms').innerHTML=[...o.r,[o.w>1?'Toilets':'Toilet',o.w]].map(r=>`<div><dt>${r[0]}</dt><dd>${feet(r[1])}</dd></div>`).join('')}
 $('fl').oninput=e=>{floor=+e.target.value;show()};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){type=b.dataset.t;show()}};
 $('plan').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.k;if(type&&on(cur).t!==type)type='';show();const r=$('flat').getBoundingClientRect();if(r.top>innerHeight*.72)$('flat').scrollIntoView({block:innerWidth>820?'end':'start'})};
 $('f-3d').onclick=()=>tour.open(`flat:${floor}:${cur}`);$('f-lob').onclick=()=>tour.open(`lobby:${floor}:${cur[0]}`);
-const ask=()=>{const o=on(cur);$('v-topic').value=o.t;$('v-msg').value=`I am interested in flat ${cur} on the ${nth(floor)} floor (${o.a} sq ft).`;$('contact').scrollIntoView();$('v-name').focus({preventScroll:true})};
+const ask=()=>{const o=on(cur);$('v-topic').value=o.t;$('v-msg').value=`I am interested in flat ${cur} on the ${nth(floor)} floor (${o.a.toLocaleString('en-IN')} sq ft).`;$('contact').scrollIntoView();$('v-name').focus({preventScroll:true})};
 $('f-ask').onclick=ask;
 
 const menu=o=>{$('nav').classList.toggle('open',o);$('menu').setAttribute('aria-expanded',o);$('menu').textContent=o?'Close':'Menu'};
@@ -93,4 +95,4 @@ show();
 /* the request opens WhatsApp with everything filled in; the visitor presses send there */
 $('visit').onsubmit=e=>{e.preventDefault();const v=i=>$(i).value.trim(),d=v('v-day'),day=d?new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'',
 text=['Hello, I would like to visit Shreeji Greens.','Name: '+v('v-name'),'Phone: '+v('v-phone'),'Preferred day: '+day,'Interested in: '+v('v-topic'),'Budget: '+v('v-budget'),v('v-msg')&&'Message: '+v('v-msg')].filter(Boolean).join('\n'),url='https://wa.me/'+num(C.whatsapp).replace('+','')+'?text='+encodeURIComponent(text);
-const s=$('said'),a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open WhatsApp';s.textContent='Your request is ready in WhatsApp. Press send there to finish. If it did not open: ';s.append(a);s.hidden=false;window.open(url,'_blank','noopener')};
+const s=$('said'),a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open WhatsApp';s.textContent='Your request is ready in WhatsApp. Press send there to finish. If it did not open, use this link: ';s.append(a);s.hidden=false;window.open(url,'_blank','noopener')};
