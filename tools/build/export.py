@@ -24,6 +24,14 @@ if __name__ == '__main__':
             k, l = (2, 0) if q['ax'] == 'x' else (0, 2); inner = q['face']-q['n']*1.25; lo, hi = sorted((q['s0'], q['s1'])); on = np.nonzero((np.abs(P_[:,k]-inner) < .02) & (P_[:,l] > lo-.05) & (P_[:,l] < hi+.05) & (P_[:,1] > PODIUM-.1))[0]
             if any(LineString([(P_[i][0], P_[i][2]), ((q['face'], P_[i][2]) if k == 0 else (P_[i][0], q['face']))]).intersection(BU).length > .3 for i in on): P_[on, k] = q['face']-q['n']*.1; moved += len(on)      # the whole frame, so its back stays flat
     PR = unary_union([G(r['p']) for u in PLAN['podium']['units'] for r in u['rooms']]).buffer(.02)      # the podium's wavy band where it would run through a 3rd floor room
+    from carve import carve; BX = PR.buffer(.12, join_style=2)
+    for m, e in parts['struct'].items():       # long pieces reaching into a 3rd floor room: flat ones are clipped at the wall, upright ones that cross a room go
+        for up in (1, -1): carve(e, BX, PODIUM+.04, PODIUM+2.6, up)
+        t = e['i'].reshape(-1, 3); q = e['p'][t]; ok = (q[:,:,1].min(1) < PODIUM+2.5) & (q[:,:,1].max(1) > PODIUM+.05); gone = np.zeros(len(t), bool); IN_ = PR.buffer(-.12)
+        for j in np.nonzero(ok)[0]:
+            c = q[j][:, [0, 2]]; d = max(((c[a]-c[b])@(c[a]-c[b]), a, b) for a, b in ((0,1),(1,2),(0,2))); L_ = LineString([c[d[1]], c[d[2]]])
+            if L_.intersects(IN_) and L_.intersection(IN_).length > .05: gone[j] = True
+        e['i'] = t[~gone].ravel(); moved += int(gone.sum()); 0 and print(m, gone.sum())
     for m, e in parts['struct'].items():
         t = e['i'].reshape(-1, 3); q = e['p'][t]; c = q.mean(1); near = (q[:,:,1].max(1) < PODIUM+1.2) & (q[:,:,1].max(1) > PODIUM+.05); hit = np.array([n and PR.contains(Point(x, z)) for n, (x, _, z) in zip(near, c)], bool); e['i'] = t[~hit].ravel(); moved += int(hit.sum())
     e = parts['struct']['dark']['p']; e[(np.abs(e[:,1]-10.4) < .02) & (e[:,2] > 36.9) & (e[:,2] < 38.4), 1] = PODIUM-.03      # roof of the shopfront, level with the 3rd floor balconies
