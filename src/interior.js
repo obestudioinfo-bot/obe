@@ -8,11 +8,11 @@ const C = h => new THREE.Color(h), WARM = 'vec3(1.,.77,.52)';
 export const IN = { sky: { value: 7 }, lamp: { value: .5 }, sun: { value: new THREE.Vector3() }, hole: { value: new THREE.Vector4(1e5, 1e5, -1e5, -1e5) }, holeY: { value: new THREE.Vector2(0, 0) } };
 const T = new Map(); /** register a canvas texture as a finish */ export const addTex = (n, t, avg) => { T.set(n, Promise.resolve(t)); meta[n] = [...avg, 0]; };
 let meta, data; const blank = new THREE.DataTexture(new Uint8Array([128, 128, 160, 255]), 1, 1); blank.needsUpdate = true;
-export async function initInterior() { [meta, data] = await Promise.all([json('tex/in/meta.json'), json('model/flats.json')]); return data; }
+import { setProps } from './props.js'; let PR; export async function initInterior() { let pj, pb;[meta, data, pj, pb] = await Promise.all([json('tex/in/meta.json'), json('model/flats.json'), json('model/props.json'), get('model/props.bin').then(r => r.arrayBuffer())]); PR = [pj, pb]; setProps(...PR); return data; }
 /** furniture is generated off the main thread, so opening a home never stalls the picture */
 let W, jid = 0; const wait = new Map();
 export function fitout(job) {
-  if (W === undefined) try { W = new Worker(new URL('./fitout.worker.js', import.meta.url), { type: 'module' }); W.onmessage = e => { const w = wait.get(e.data.id); wait.delete(e.data.id); e.data.err ? w?.no(Error(e.data.err)) : w?.ok(unpack(e.data.r)); }; W.onerror = () => { const L = [...wait.values()]; wait.clear(); W = null; L.forEach(w => w.ok(furnish(w.job))); }; } catch { W = null; }
+  if (W === undefined) try { W = new Worker(new URL('./fitout.worker.js', import.meta.url), { type: 'module' }); W.postMessage({ props: PR }); W.onmessage = e => { const w = wait.get(e.data.id); wait.delete(e.data.id); e.data.err ? w?.no(Error(e.data.err)) : w?.ok(unpack(e.data.r)); }; W.onerror = () => { const L = [...wait.values()]; wait.clear(); W = null; L.forEach(w => w.ok(furnish(w.job))); }; } catch { W = null; }
   if (!W) return Promise.resolve().then(() => furnish(job)); return new Promise((ok, no) => { const id = ++jid; wait.set(id, { ok, no, job }); W.postMessage({ id, job }); });
 }
 export const flatId = (v, u) => data.index[v][u], flatMeta = id => data.flats[id];
