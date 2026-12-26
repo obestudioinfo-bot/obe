@@ -63,3 +63,5 @@ After moving furniture run `bake_flats.py 26 <ids>` and then `smooth_ceilings.py
 - `tools/blender/trees.py leaf|grow` renders the leaf twigs and grows the trees (`public/tex/twig_*.webp`, `public/model/trees.bin`).
 - `tools/blender/scene.py out.blend` builds the whole building as a Blender scene (saved in `blender/shreeji-greens.blend`); `scene.py render out.blend hero|street|pool|roof morning|dusk|night picture.png [width] [samples]` renders it.
 - `src/post.js` light shafts, bloom and grading; `GRADE` in `src/main.js` holds the colours by height of the sun; `src/life.js` dust, fireflies and birds; `waterMaterial()` and `grain` in `src/materials.js`; `meadow()` in `src/foliage.js` grass blades; hills and lamp beams in `src/city.js`; roof kit and balcony pots in `Building.details()`.
+
+Floor tiles: `tools/build/floor_tiles.py white_gold.jpg cream.jpg` lays the two chosen tiles into `m_tile_gold` and `m_tile_cream`; `TILE` in `src/style.js` says which room gets which.

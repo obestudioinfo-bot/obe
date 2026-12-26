@@ -1,6 +1,6 @@
 // Interior design system. Every room of every flat gets its own scheme: a colour world plus seeded picks of
 // finishes, furniture forms, fabrics, art and lighting. `design()` is deterministic, so a flat always looks the same.
-export const TEXSCALE = { oak: 1.5, walnut: 1.5, teak: 1.5, herr_teak: 1.05, ash: 1.5, smoked: 1.5, cherry: 1.5, herr_oak: 1.05, herr_walnut: 1.05, herr_grey: 1.05, herr_ash: 1.05, v_: 1.6, f_: 1.0, m_: 2.2, t_: 1.3, g_large: 1.8, g_slate: 1.3, g_subway: .62, g_zellige: .82, g_kit: .8, g_mosaic: .7, h_: .95, e_: .82, linen: .34, tweed: .3, boucle: .42, velvet: .9, leather: .42, cane: .34, paint: 1.3, limewash: 2.2, concrete: 2.6, grass: 1.2, b_: 1.0, p_: 1.5, art: 1 };
+export const TEXSCALE = { oak: 1.5, walnut: 1.5, teak: 1.5, herr_teak: 1.05, ash: 1.5, smoked: 1.5, cherry: 1.5, herr_oak: 1.05, herr_walnut: 1.05, herr_grey: 1.05, herr_ash: 1.05, v_: 1.6, f_: 1.0, m_: 2.2, m_tile_gold: 3.2, m_tile_cream: 2.4, t_: 1.3, g_large: 1.8, g_slate: 1.3, g_subway: .62, g_zellige: .82, g_kit: .8, g_mosaic: .7, h_: .95, e_: .82, linen: .34, tweed: .3, boucle: .42, velvet: .9, leather: .42, cane: .34, paint: 1.3, limewash: 2.2, concrete: 2.6, grass: 1.2, b_: 1.0, p_: 1.5, art: 1 };
 export const scaleOf = t => TEXSCALE[t] ?? TEXSCALE[t.slice(0, 2)] ?? 1;
 // Six looks in one family: warm neutrals, walnut or oak slats, pale stone, hidden light strips. `alt` steps through them, every room varies within its look.
 //  wall tints, slat wood, furniture wood, stone panels, lacquer fronts, floors, upholstery, accents (cushions, throws), metal, curtains, rugs
@@ -37,7 +37,10 @@ const UNITS = ['A01', 'A02', 'A03', 'A04', 'A05', 'A06', 'A07', 'A08', 'A09', 'B
 /** schemes for all rooms of flat `unit` on `floor`; no two rooms of a flat share a colour world */
 export const lookName = (floor, unit, alt = 0) => LOOKS[lookOf(floor, unit, alt)].name;
 const lookOf = (floor, unit, alt) => ((floor * 2 + Math.max(0, UNITS.indexOf(unit)) * 5 + (unit[0] === 'B' ? 1 : 0)) + alt) % LOOKS.length;
-export function design(floor, unit, rooms, alt = 0) {
+/** floor tiles of the homes: one through living and kitchen so there is no joint between them, the other and the same in turn in bedrooms, baths against their bedrooms */
+const TILE = ['m_tile_gold', 'm_tile_cream']; const WALL = { m_beige: 'm_tile_cream', m_statuario: 'm_tile_gold', m_calacatta: 'm_tile_gold' }, onWall = ([t, c]) => WALL[t] ? [WALL[t], '#d6d2cb'] : c ? [t, c] : [t]; const tiled = (D, li, floor) => { const a = (li + floor) % 2; let b = 0, t = 0; for (const d of D) { if (d.t === 'toilet') { d.tile = onWall(d.tile); d.feat = onWall(d.feat); } if (d.t !== 'balcony') d.floor = TILE[(a + (d.t === 'bed' ? 1 + b++ : d.t === 'toilet' ? t++ : 0)) % 2]; } return D; };
+export const design = (floor, unit, rooms, alt = 0) => tiled(scheme(floor, unit, rooms, alt), lookOf(floor, unit, alt), floor);
+export function scheme(floor, unit, rooms, alt) {
   const s = (floor - 3) * 18 + Math.max(0, UNITS.indexOf(unit)) + alt * 331, li = lookOf(floor, unit, alt), L = LOOKS[li], flat = rng('flat', s), door = 1 + Math.floor(flat() * 2), leaf = { walnut: 'v_teak', oak: 'v_oak', smoked: 'v_smoked' }[L.slat]; let bi = 0, ti = 0;
   const o0 = Math.floor(flat() * 12), cyc = (a, k) => a[(o0 + k) % a.length];
   return rooms.map((r, i) => {
