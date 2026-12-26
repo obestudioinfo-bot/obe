@@ -40,7 +40,7 @@ const lookOf = (floor, unit, alt) => ((floor * 2 + Math.max(0, UNITS.indexOf(uni
 /** floor tiles of the homes: one through living and kitchen so there is no joint between them, the other and the same in turn in bedrooms, baths against their bedrooms */
 const TILE = ['m_tile_gold', 'm_tile_cream']; const WALL = { m_beige: 'm_tile_cream', m_statuario: 'm_tile_gold', m_calacatta: 'm_tile_gold' }, onWall = ([t, c]) => WALL[t] ? [WALL[t], '#d6d2cb'] : c ? [t, c] : [t]; const tiled = (D, li, floor) => { const a = (li + floor) % 2; let b = 0, t = 0; for (const d of D) { if (d.t === 'toilet') { d.tile = onWall(d.tile); d.feat = onWall(d.feat); } if (d.t !== 'balcony') d.floor = TILE[(a + (d.t === 'bed' ? 1 + b++ : d.t === 'toilet' ? t++ : 0)) % 2]; } return D; };
 export const design = (floor, unit, rooms, alt = 0) => tiled(scheme(floor, unit, rooms, alt), lookOf(floor, unit, alt), floor);
-export function scheme(floor, unit, rooms, alt) {
+export function scheme(floor, unit, rooms, alt = 0) {
   const s = (floor - 3) * 18 + Math.max(0, UNITS.indexOf(unit)) + alt * 331, li = lookOf(floor, unit, alt), L = LOOKS[li], flat = rng('flat', s), door = 1 + Math.floor(flat() * 2), leaf = { walnut: 'v_teak', oak: 'v_oak', smoked: 'v_smoked' }[L.slat]; let bi = 0, ti = 0;
   const o0 = Math.floor(flat() * 12), cyc = (a, k) => a[(o0 + k) % a.length];
   return rooms.map((r, i) => {
