@@ -57,3 +57,9 @@ After moving furniture run `bake_flats.py 26 <ids>` and then `smooth_ceilings.py
 ## Interior looks and Blender furniture
 
 `src/style.js` holds six looks of one family (walnut and sand, light oak, smoked taupe, travertine, olive, charcoal). Sofas, beds, chairs, plants and small decoration are modelled in Blender: `python tools/blender/props.py [name ...]` (needs `bpy`), then `python tools/blender/props.py pack` writes `public/model/props.bin`. `tools/blender/preview.py out.png name ...` renders a contact sheet, `tools/blender/art.py` makes the prints and rugs.
+
+## Exterior look
+
+- `tools/blender/trees.py leaf|grow` renders the leaf twigs and grows the trees (`public/tex/twig_*.webp`, `public/model/trees.bin`).
+- `tools/blender/scene.py out.blend` builds the whole building as a Blender scene (saved in `blender/shreeji-greens.blend`); `scene.py render out.blend hero|street|pool|roof morning|dusk|night picture.png [width] [samples]` renders it.
+- `src/post.js` light shafts, bloom and grading; `GRADE` in `src/main.js` holds the colours by height of the sun; `src/life.js` dust, fireflies and birds; `waterMaterial()` and `grain` in `src/materials.js`; `meadow()` in `src/foliage.js` grass blades; hills and lamp beams in `src/city.js`; roof kit and balcony pots in `Building.details()`.
