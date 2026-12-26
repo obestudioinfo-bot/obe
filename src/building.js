@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { bin, geom, json, tex } from './loader.js';
 import * as M from './materials.js'; import * as TX from './tex.js';
-import { foliage, planters, inst } from './foliage.js';
-import { city, isFree, cars, lamps } from './city.js';
+import { foliage, planters, inst, meadow } from './foliage.js';
+import { city, isFree, cars, lamps } from './city.js'; import { prop } from './props.js';
 export class Building {
   async load(progress = () => {}) {
     const [B, data, grassT] = await Promise.all([bin('model/exterior.bin'), json('model/scene.json'), tex('tex/grass.webp', { srgb: true, repeat: true })]); progress(.45);
@@ -24,7 +24,7 @@ export class Building {
       const o = new THREE.Mesh(g, mat); o.castShadow = !/^(terrain|asphalt|line|led|water|spill|dtile|path|rubber|bglass|paver|mosaic|lawn|signs)/.test(k); o.receiveShadow = true; o.name = set + ':' + k; if (set === 'struct' && above.has(k)) { mat.clippingPlanes = [M.clip]; mat.clipShadows = false; } if (k === 'bglass') o.renderOrder = 4; if (k === 'water' || k === 'spill') { o.castShadow = false; o.renderOrder = 2; } (set === 'site' ? this.group : this.tower).add(o);
     }
     progress(.6); this.group.add(city()); const fo = await foliage(data.inst, data, isFree); this.group.add(fo); this.plants = planters(data, fo.userData.leaf); this.tower.add(this.plants); progress(.75);
-    this.group.add(cars(data.inst.car), lamps(data.inst.lamp)); this.props(); this.split();
+    this.group.add(cars(data.inst.car), lamps(data.inst.lamp)); this.props(); this.details(); this.split(); { const c = matchMedia('(pointer:coarse)').matches, G = this.tower.children.filter(o => o.name === 'deck:lawn'); this.blades = G.map(o => meadow(o.geometry, c ? 7000 : 20000)); this.blades.forEach(o => this.group.add(o)); }
     for (const k of Object.keys(M.LM)) for (const l of ['sky', 'lamp', 'led']) { const t = await tex(`light/ext_${k}_${l}.webp`, { format: THREE.RedFormat, aniso: 4 }).catch(() => null); if (t) M.LM[k][l].value = t; } progress(1); return this;
   }
   /** everything standing on or under the podium moves to `tower`, so a parking or shop level can be shown on its own */
@@ -43,9 +43,17 @@ export class Building {
     const lg = new THREE.BoxGeometry(.7, .12, 1.9).translate(0, .32, 0); this.tower.add(inst(lg, new THREE.MeshStandardMaterial({ color: 0xf3efe8, roughness: .8 }), I.lounger.map(([x, y, z, r]) => [x, y, z, 1, 1, 1, r])));
     const pts = [[0, 0], [.42, 0], [.45, .1], [.36, .16], [.4, .3], [.42, .46], [.33, .62], [.2, .7], [.24, .82], [.22, .98], [.12, 1.08], [.1, 1.2], [.03, 1.3], [0, 1.34]].map(p => new THREE.Vector2(...p)); this.tower.add(inst(new THREE.LatheGeometry(new THREE.SplineCurve(pts).getPoints(40), 28), new THREE.MeshStandardMaterial({ color: 0xb98a3e, metalness: .85, roughness: .34 }), I.idol.map(([x, y, z]) => [x, y, z, 1, 1, 1])));
   }
+  /** Blender pieces on the outside: potted trees on some balconies, solar panels and water tanks on the roof */
+  details() {
+    const D = this.data, h = (a, b) => { const v = Math.sin(a * 91.7 + b * 47.3) * 43758.5453; return v - Math.floor(v); }, std = (c, r, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m }), mats = { pot: new THREE.MeshLambertMaterial({ color: 0xb9ab95 }), soil: new THREE.MeshLambertMaterial({ color: 0x2b2019 }), stem: new THREE.MeshLambertMaterial({ color: 0x5b4c34 }), leaf: new THREE.MeshLambertMaterial({ color: 0x4d6a35, side: THREE.DoubleSide }), panel: std(0x0b1a33, .12, .3), metal: std(0x9aa0a6, .45, .7), white: new THREE.MeshLambertMaterial({ color: 0xcfcdc8 }) };
+    for (const [n, k] of [['olive', 0], ['palm_s', 1]]) { const L = [], fl = []; for (let f = D.first; f <= D.last; f++) (D.windows[D.variant[f] || 'typical'] || []).forEach((w, i) => { if (w.k > 1 || w.L < 1.6 || w.d < .75) return; const q = h(f * 3 + k, i); if (q > .10) return; const o = w.d - .36, s = (h(i, f) < .5 ? -1 : 1) * (w.L / 2 - .32); L.push([w.c[0] + w.n[0] * o - w.n[1] * s, this.y(f) + .03, w.c[1] + w.n[1] * o + w.n[0] * s, k ? .62 : .8, k ? .95 : .85, k ? .62 : .8, q * 60]); fl.push(f); }); if (!L.length) continue; for (const [m, g] of prop(n, 'lo')) { const o = inst(g, mats[m] || mats.leaf, L, false); o.userData.floors = fl; (this.pots ??= []).push(o); this.tower.add(o); } }
+    const R = this.group.children.length && [...this.tower.children].find(o => o.name === 'struct:rooftile'); if (!R) return; const p = R.geometry.attributes.position, I = R.geometry.index.array, top = [], v = [0, 1, 2].map(() => new THREE.Vector3()); let Y = -1e9; for (let i = 0; i < p.count; i++) Y = Math.max(Y, p.getY(i)); const T = []; for (let i = 0; i < I.length; i += 3) { v.forEach((q, k) => q.fromBufferAttribute(p, I[i + k])); if (Math.abs(v[0].y - v[1].y) + Math.abs(v[0].y - v[2].y) < .01 && v[0].y > D.roof - 6) T.push(v.map(q => [q.x, q.y, q.z])); }
+    const at = (x, z) => { for (const [a, b, c] of T) { const d = (b[2] - c[2]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[2] - c[2]); if (Math.abs(d) < 1e-6) continue; const u = ((b[2] - c[2]) * (x - c[0]) + (c[0] - b[0]) * (z - c[2])) / d, w = ((c[2] - a[2]) * (x - c[0]) + (a[0] - c[0]) * (z - c[2])) / d; if (u >= 0 && w >= 0 && u + w <= 1) return a[1]; } return null; }, P = [], W = []; for (let z = -36; z < 38; z += 2.3) for (let x = -17; x < 17; x += 1.12) { const c = [[-.8, -1.2], [.8, -1.2], [-.8, 1.2], [.8, 1.2]].map(([a, b]) => at(x + a, z + b)); if (c.some(q => q == null || Math.abs(q - c[0]) > .02)) continue; (Math.floor((z + 36) / 2.3) % 9 === 8 && Math.round((x + 17) / 1.12) % 3 === 0 ? W : P).push([x, c[0], z, 1, 1, 1, 0]); }
+    this.roofkit = [P.length, W.length]; for (const [n, L] of [['solar', P.filter((q, i) => i % 13 < 9)], ['tank', W]]) if (L.length) for (const [m, g] of prop(n, 'hi')) this.tower.add(inst(g, mats[m] || mats.metal, L));
+  }
   /** show storeys up to and including f (null = whole tower) */
   cut(f, openGlass = false) {
     const n = L => f == null ? L.length : L.filter(x => x < f || (x === f)).length; for (const o of this.storeys) { const { floors, glass } = o.userData; o.count = glass && openGlass && f != null ? floors.filter(x => x < f).length : n(floors); }
-    const P = this.plants.userData.floors; this.plants.count = f == null ? P.length : P.filter(x => x <= f).length; M.clip.constant = f == null ? 1e4 : this.y(f) + this.data.fh - .2;
+    for (const o of this.pots || []) { const F = o.userData.floors; o.count = f == null ? F.length : F.filter(x => x <= f).length; } const P = this.plants.userData.floors; this.plants.count = f == null ? P.length : P.filter(x => x <= f).length; M.clip.constant = f == null ? 1e4 : this.y(f) + this.data.fh - .2;
   }
 }

@@ -7,6 +7,7 @@ const white = new THREE.DataTexture(new Uint8Array([200]), 1, 1, THREE.RedFormat
 export const LM = {}; for (const k of ['shell', 'struct', 'site', 'deck']) LM[k] = { sky: { value: white }, lamp: { value: black }, led: { value: black } };
 export const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4);
 
+const GRAIN = 'float hv(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hv(i),hv(i+vec2(1.,0.)),f.x),mix(hv(i+vec2(0.,1.)),hv(i+vec2(1.,1.)),f.x),f.y);}';
 /** Patch a standard material: indirect diffuse = baked sky visibility * sky colour + baked lamps */
 export function lit(m, set, o = {}) {
   const lm = LM[set], flat = m.isMeshLambertMaterial; m.onBeforeCompile = s => {
@@ -20,9 +21,12 @@ export function lit(m, set, o = {}) {
       ${flat ? '' : 'radiance*=smoothstep(-.05,.55,sv+.15);'}}`);
     if (set === 'shell' || set === 'struct') f = f.replace('#include <common>', '#include <common>\nuniform vec4 uHole;uniform vec2 uHoleY;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(vW.x>uHole.x&&vW.x<uHole.z&&vW.z>uHole.y&&vW.z<uHole.w&&vW.y>uHoleY.x&&vW.y<uHoleY.y)discard;');
     if (o.frag) f = f.replace('#include <color_fragment>', '#include <color_fragment>\n' + o.frag);
+    if (o.grain) f = f.replace('#include <common>', '#include <common>\n' + GRAIN).replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
+      {float vd=length(vViewPosition),fd=smoothstep(70.,6.,vd);if(fd>.01){vec3 nW=normalize((vec4(normal,0.)*viewMatrix).xyz);vec2 q=abs(nW.y)>.7?vW.xz:vec2(abs(nW.x)>abs(nW.z)?vW.z:vW.x,vW.y);float h=vn2(q*7.)*.5+vn2(q*23.)*.3+vn2(q*71.)*.2;vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec2 dh=vec2(dFdx(h),dFdy(h))*${(o.grain * .012).toFixed(5)}*fd;normal=normalize(abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2));}}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n{float a=vn2(vec2((vW.x+vW.z)*1.9,vW.y*.16)),e=vn2(vec2(vW.x+vW.z*.7,vW.y)*.23+3.),m=vn2(vec2(vW.x+vW.z,vW.y)*3.1);diffuseColor.rgb*=1.-${(o.grain * .16).toFixed(3)}*smoothstep(.45,.95,a)*(.5+.5*e)-${(o.grain * .07).toFixed(3)}*m;diffuseColor.rgb*=mix(vec3(1.),vec3(1.03,1.,.95),e);}`);
     if (o.rough) f = f.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + o.rough);
     s.fragmentShader = f;
-  }; m.customProgramCacheKey = () => set + (flat ? 'L' : '') + (o.open || '') + (o.frag || '') + (o.rough || ''); return m;
+  }; m.customProgramCacheKey = () => set + (flat ? 'L' : '') + (o.grain || '') + (o.open || '') + (o.frag || '') + (o.rough || ''); return m;
 }
 /** matte finishes use the light material: no reflections to look up, a fraction of the cost per pixel */
 const S = (p, set, o) => { const m = S_(p, set, o); m.userData.make = s => S_(p, s, o); return m; }, S_ = (p, set, o) => { const { roughness = .8, metalness = 0, envMapIntensity, ...q } = p; return lit(roughness >= .58 && !metalness ? new THREE.MeshLambertMaterial(q) : new THREE.MeshStandardMaterial({ roughness, metalness, ...(envMapIntensity != null && { envMapIntensity }), ...q }), set, o); };
@@ -57,20 +61,26 @@ export function glassMaterial(instanced, night = 1) {
   m.customProgramCacheKey = () => 'glass' + instanced; return m;
 }
 export const waterNormal = { value: null };
-export function waterMaterial() {
-  waterNormal.value ??= X.waves(); const m = new THREE.MeshStandardMaterial({ color: 0x1fa9b5, roughness: .04, transparent: true, opacity: .8, normalMap: waterNormal.value, normalScale: new THREE.Vector2(.5, .5) });
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uTime: U.time, uLamp: U.lamp, uSky: U.sky });
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uTime,uLamp;uniform vec3 uSky;`)
-      .replace('#include <normal_fragment_maps>', `vec2 wu=vNormalMapUv;vec3 mapN=texture2D(normalMap,wu*.33+uTime*vec2(.018,.011)).xyz+texture2D(normalMap,wu*.71-uTime*vec2(.013,.021)).xyz-1.;mapN.xy*=.34;mapN=normalize(vec3(mapN.xy,1.));normal=normalize(tbn*mapN);`)
-      .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.indirectDiffuse*=1.-uLamp*.93;reflectedLight.indirectSpecular*=1.-uLamp*.35;')
-      .replace('#include <emissivemap_fragment>', `{vec2 wu=vNormalMapUv;vec2 a=texture2D(normalMap,wu*.5+uTime*.02).xy+texture2D(normalMap,wu*.43-uTime*.017+.4).xy-1.;float cs=pow(1.-min(length(a)*1.7,1.),5.);totalEmissiveRadiance=vec3(.10,.62,.66)*(uSky*.16*(1.-uLamp*.8))+vec3(.0,.10,.11)*uLamp*.35+cs*(vec3(.5,1.,1.)*uSky*.35*(1.-uLamp*.8)+vec3(.10,.55,.50)*uLamp*.28);}`); };
-  return m;
+/** pool water: the surface ripples, the view ray is bent into the water and meets a tiled floor lit by moving caustics; depth takes the red out; lamps in the pool walls after dark */
+export function waterMaterial(depth = 1.25) {
+  waterNormal.value ??= X.waves(); const m = new THREE.MeshStandardMaterial({ color: 0x000000, roughness: .05, envMapIntensity: 1.15 });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uTime: U.time, uLamp: U.lamp, uSky: U.sky, uSunC: U.sunCol, uSunD: U.sunDir, tW: waterNormal });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <project_vertex>', '#include <project_vertex>\nvP=(modelMatrix*vec4(transformed,1.)).xyz;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uTime,uLamp;uniform vec3 uSky,uSunC,uSunD;uniform sampler2D tW;varying vec3 vP;
+      vec2 rip(vec2 p){return texture2D(tW,p*.21+uTime*vec2(.017,.011)).xy+texture2D(tW,p*.53-uTime*vec2(.013,.024)).xy+.6*texture2D(tW,p*1.31+uTime*vec2(-.03,.02)).xy-1.3;}
+      float caus(vec2 p){vec2 q=p*1.7;float c=0.,t=uTime*.55;mat2 r=mat2(.8,-.6,.6,.8);for(int i=0;i<3;i++){q=r*q*1.22+vec2(t*.21,-t*.16);vec2 w=q+vec2(sin(q.y*1.7+t),cos(q.x*1.9-t*.9))*.55;c+=1.-abs(sin(w.x*1.5)*cos(w.y*1.5));}c/=3.;return pow(c,7.)*3.2;}`)
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nvec2 rp=rip(vP.xz);vec3 nw=normalize(vec3(-rp.x*.16,1.,-rp.y*.16));normal=normalize((viewMatrix*vec4(nw,0.)).xyz);')
+      .replace('#include <emissivemap_fragment>', `{vec3 V=normalize(vP-cameraPosition),T=refract(V,nw,.752);float D=${depth.toFixed(2)},L=D/max(-T.y,.25);vec2 f=vP.xz+T.xz*L;vec2 g=f/.16,c=floor(g),q=fract(g);float fw=clamp(max(fwidth(g.x),fwidth(g.y))*1.4,0.,1.),gr=mix(step(.07,q.x)*step(.07,q.y),.86,fw);float h=fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5);vec3 tile=mix(vec3(.20,.50,.55),vec3(.34,.66,.69),h*(1.-fw)+.5*fw);tile=mix(vec3(.62,.72,.70),tile,gr);tile*=mix(1.,.72,step(abs(fract(f.x/6.)-.5),.018));
+        float sun=max(uSunD.y,0.),cs=caus(f+uSunD.xz/max(uSunD.y,.2)*D*.6);vec3 day=uSky*(.62+.10*cs)+uSunC*sun*(.10+.17*cs);float lp=exp(-abs(fract(f.y/4.)-.5)*5.);vec3 night=vec3(.13,.40,.46)*uLamp*(.35+.9*lp)*(.75+.5*cs);
+        vec3 ab=exp(-L*vec3(.62,.12,.075));vec3 sc=vec3(.02,.16,.19)*(1.-exp(-L*.5));totalEmissiveRadiance=(tile*(day+night)*ab+sc*(uSky+uSunC*sun*.12+vec3(.15,.45,.5)*uLamp*.3));float Fr=.02+.98*pow(1.-max(dot(-V,nw),0.),5.);totalEmissiveRadiance*=1.-Fr;}`)
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularColor=vec3(.02);material.specularColorBlended=vec3(.02);'); };
+  m.customProgramCacheKey = () => 'water' + depth; return m;
 }
 const serif = "'Playfair Display','Liberation Serif',Georgia,'Times New Roman',serif";
 export function build() {
   const wood = X.planks(24, 42, 34), stone = X.tiles({ nx: 1, ny: 4, size: [2.4, .75], col: [38, 14, 66], jit: 2, gap: 4, grout: '#4c463e' }), std = {};
   const mk = set => ({
-    white: S({ ...X.plaster(40, 6, 92, 5, .03), roughness: .62 }, set), wall: S({ ...X.plaster(24, 9, 45, 4), roughness: .85 }, set), dark: S({ ...X.plaster(225, 6, 24, 4), color: new THREE.Color(set === 'shell' ? 2.3 : 1, set === 'shell' ? 2.2 : 1, set === 'shell' ? 2.05 : 1), roughness: .8 }, set),
+    white: S({ ...X.plaster(40, 6, 92, 5, .03), roughness: .62 }, set, { grain: 1 }), wall: S({ ...X.plaster(24, 9, 45, 4), roughness: .85 }, set, { grain: 1.3 }), dark: S({ ...X.plaster(225, 6, 24, 4), color: new THREE.Color(set === 'shell' ? 2.3 : 1, set === 'shell' ? 2.2 : 1, set === 'shell' ? 2.05 : 1), roughness: .8 }, set),
     bslab: S({ ...X.plaster(40, 6, 92, 5, .03), roughness: .7 }, set, { open: .55 }), brail: S({ color: 0x2a2c2f, roughness: .45, metalness: .5 }, set, { open: .7 }), stripe: S({ ...X.stripes(), roughness: .7 }, set), deck: S({ ...X.plaster(30, 5, 74, 3, .06), roughness: .8 }, set), alu: S({ color: 0x1a1c1f, roughness: .42, metalness: .55 }, set) });
   const sh = mk('shell'), st = mk('struct'), si = mk('site');
   // own window frames step aside while you are inside that flat, so the balcony doors are really open
@@ -102,8 +112,8 @@ export function build() {
   const variation = `diffuseColor.rgb*=.82+.36*texture2D(map,vW.xz*.021).g*1.6;`;
   Object.assign(st, { led, slat, teak, signglass, shop, signs0: sign(0), signs1: sign(1), marble: S({ ...X.marbleDark(), roughness: .16 }, 'struct'), rooftile: S({ ...X.tiles({ nx: 4, ny: 4, size: [2.4, 2.4], col: [[18, 12, 55], [18, 10, 62], [15, 12, 48]], jit: 4 }), roughness: .8 }, 'struct'), plinth: S({ ...X.tiles({ nx: 4, ny: 4, size: [2.4, 2.4], col: [30, 4, 62], jit: 4 }), roughness: .5 }, 'struct'),
     dtile: S({ ...X.tiles({ nx: 2, ny: 2, size: [1.2, 1.2], col: [35, 30, 70], jit: 3, grout: '#a8997f' }), roughness: .55 }, 'struct'), path: S({ ...X.tiles({ nx: 2, ny: 5, size: [1.6, 1.6], col: [[35, 8, 58], [35, 10, 66], [30, 6, 50]], brick: true }), roughness: .6 }, 'struct'), wood: S({ ...wood, roughness: .55 }, 'struct'), lawn: null, rubber: S({ color: 0xa8443c, roughness: .9 }, 'struct', { frag: 'float rg=length(vW.xz-vec2(-2.1,15.1));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.03,.27,.30),step(1.6,mod(rg+.4*sin(atan(vW.z-15.1,vW.x+2.1)*3.),2.6)));' }),
-    stone: S({ ...stone, roughness: .65 }, 'struct'), pooltile: S({ ...X.tiles({ nx: 16, ny: 16, size: [.8, .8], col: [[184, 62, 44], [180, 55, 52], [192, 60, 38], [176, 50, 60]], jit: 5, gap: 3, grout: '#9fc4c4' }), roughness: .25 }, 'struct', { frag: 'diffuseColor.rgb*=vec3(.35,.8,.8);' }), water: waterMaterial(), spill: waterMaterial(), granite: S({ ...X.plaster(20, 5, 42, 1.2, .05), roughness: .3 }, 'struct'), playpost: S({ color: 0xe6cf9f, roughness: .5 }, 'struct'), playgreen: S({ color: 0x35a583, roughness: .4 }, 'struct'), playroof: S({ color: 0xb06fd0, roughness: .45 }, 'struct'), bollard: S({ color: 0x55504a, roughness: .5 }, 'struct') });
-  Object.assign(si, { greensign, paver: S({ ...X.tiles({ nx: 6, ny: 12, size: [2.4, 2.4], col: [[21, 27, 53], [19, 24, 46], [25, 28, 60]], brick: true, jit: 5, grout: '#5b463c' }), roughness: .75 }, 'site', { frag: variation }), mosaic: S({ ...X.tiles({ nx: 4, ny: 16, size: [4, 4], col: [[30, 3, 80], [30, 3, 34], [30, 4, 60], [30, 3, 22]], jit: 3 }), roughness: .5 }, 'site'), court: S({ color: 0x1d7f8a, roughness: .7 }, 'site', { frag: 'vec2 q=abs(vW.xz-vec2(-5.3,-49.3));if(q.x>6.9||q.y>3.6)diffuseColor.rgb=vec3(.055,.07,.33);if(length(q)<1.5)diffuseColor.rgb=vec3(.62,.03,.03);' }), turf: null, lawn: null, line: S({ color: 0xe8e8e4, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'site'), concrete: S({ ...X.plaster(30, 4, 48, 6, .1), roughness: .7 }, 'site'), soffit: S({ color: 0xc9c6c0 }, 'site'), granite: S({ ...X.plaster(20, 5, 46, 1.2, .05), roughness: .4 }, 'site'), marble: S({ ...X.marbleDark(), roughness: .2 }, 'site'),
+    stone: S({ ...stone, roughness: .65 }, 'struct'), pooltile: S({ ...X.tiles({ nx: 16, ny: 16, size: [.8, .8], col: [[184, 62, 44], [180, 55, 52], [192, 60, 38], [176, 50, 60]], jit: 5, gap: 3, grout: '#9fc4c4' }), roughness: .25 }, 'struct', { frag: 'diffuseColor.rgb*=vec3(.35,.8,.8);' }), water: waterMaterial(), spill: waterMaterial(.35), granite: S({ ...X.plaster(20, 5, 42, 1.2, .05), roughness: .3 }, 'struct'), playpost: S({ color: 0xe6cf9f, roughness: .5 }, 'struct'), playgreen: S({ color: 0x35a583, roughness: .4 }, 'struct'), playroof: S({ color: 0xb06fd0, roughness: .45 }, 'struct'), bollard: S({ color: 0x55504a, roughness: .5 }, 'struct') });
+  Object.assign(si, { greensign, paver: S({ ...X.tiles({ nx: 6, ny: 12, size: [2.4, 2.4], col: [[21, 27, 53], [19, 24, 46], [25, 28, 60]], brick: true, jit: 5, grout: '#5b463c' }), roughness: .75 }, 'site', { frag: variation }), mosaic: S({ ...X.tiles({ nx: 4, ny: 16, size: [4, 4], col: [[30, 3, 80], [30, 3, 34], [30, 4, 60], [30, 3, 22]], jit: 3 }), roughness: .5 }, 'site'), court: S({ color: 0x1d7f8a, roughness: .7 }, 'site', { frag: 'vec2 q=abs(vW.xz-vec2(-5.3,-49.3));if(q.x>6.9||q.y>3.6)diffuseColor.rgb=vec3(.055,.07,.33);if(length(q)<1.5)diffuseColor.rgb=vec3(.62,.03,.03);' }), turf: null, lawn: null, line: S({ color: 0xe8e8e4, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }, 'site'), concrete: S({ ...X.plaster(30, 4, 48, 6, .1), roughness: .7 }, 'site', { grain: 1.6 }), soffit: S({ color: 0xc9c6c0 }, 'site'), granite: S({ ...X.plaster(20, 5, 46, 1.2, .05), roughness: .4 }, 'site'), marble: S({ ...X.marbleDark(), roughness: .2 }, 'site'),
     asphalt: S({ ...X.asphalt(), roughness: .62 }, 'site', { rough: wet }), kerb: S({ ...X.tiles({ nx: 4, ny: 4, size: [1.6, 1.6], col: [40, 8, 62], jit: 5 }), roughness: .8 }, 'site'), terrain: null });
   si.asphalt2 = si.asphalt; return { sh, st, si, glass: glassMaterial(true) };
 }
