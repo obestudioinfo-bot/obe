@@ -65,3 +65,5 @@ After moving furniture run `bake_flats.py 26 <ids>` and then `smooth_ceilings.py
 - `src/post.js` light shafts, bloom and grading; `GRADE` in `src/main.js` holds the colours by height of the sun; `src/life.js` dust, fireflies and birds; `waterMaterial()` and `grain` in `src/materials.js`; `meadow()` in `src/foliage.js` grass blades; hills and lamp beams in `src/city.js`; roof kit and balcony pots in `Building.details()`.
 
 Floor tiles: `tools/build/floor_tiles.py white_gold.jpg cream.jpg` lays the two chosen tiles into `m_tile_gold` and `m_tile_cream`; `TILE` in `src/style.js` says which room gets which.
+
+After changing walls, doors or windows run `python tools/build/check_holes.py -q --step 1.1 --rays 500` (needs bpy): it looks around from every walkable spot of every home and counts lines of sight that slip through a wall end, a frame or a joint. A few dozen grazing hits are normal, hundreds mean a hole.
