@@ -7,8 +7,9 @@ import { U } from './materials.js';
 const W = matchMedia('(pointer:coarse)').matches ? 2048 : 3072, KEEP = W < 3000 ? 4 : 6; let list = null;
 export const photoHomes = async () => list ??= await get('photo/index.json').then(r => r.ok && !/html/.test(r.headers.get('content-type') || '') ? r.json() : {}).catch(() => ({}));
 const blank = new THREE.DataTexture(new Uint8Array([128, 124, 118, 255]), 1, 1); blank.needsUpdate = true;
-/** pixel sizes of the picture and of the screen, for bringing back the fine grain of materials */
-export const P = { dA: { value: blank }, lA: { value: blank }, dB: { value: blank }, lB: { value: blank }, zA: { value: null }, zB: { value: null }, pA: { value: new THREE.Vector3() }, pB: { value: new THREE.Vector3() }, k: { value: 0 }, day: { value: new THREE.Vector3(1, 1, 1) }, lamp: { value: new THREE.Vector3(1, 1, 1) }, scr: { value: .001 }, pic: { value: 6.2832 / W } };
+const M0 = [.06, .06, .06, .035, .025, .015], N4 = [0, 1, 2, 3], V3 = THREE.Vector3;
+/** d, l: the daylight and the lamp picture of up to four points, z: what each of them saw, p: where it stands, w: its share; own: 1 when standing exactly on the first; amb: soft light for what none of them saw */
+export const P = { ...Object.fromEntries(N4.flatMap(i => [['d' + i, { value: blank }], ['l' + i, { value: blank }], ['z' + i, { value: null }], ['p' + i, { value: new V3() }]])), w: { value: new THREE.Vector4(1, 0, 0, 0) }, own: { value: 1 }, amb: { value: new V3(.4, .38, .35) }, day: { value: new V3(1, 1, 1) }, lamp: { value: new V3(1, 1, 1) }, scr: { value: .001 }, pic: { value: 6.2832 / W } };
 const VS = `varying vec3 vP;varying vec2 vT;uniform mat3 mT;void main(){vec4 p=vec4(position,1.);
 #ifdef USE_INSTANCING
 p=instanceMatrix*p;
@@ -18,17 +19,23 @@ p=modelMatrix*p;vP=p.xyz;
 vT=uv;
 #endif
 gl_Position=projectionMatrix*viewMatrix*p;}`;
-const FS = `precision highp float;varying vec3 vP;varying vec2 vT;uniform sampler2D dA,lA,dB,lB,map;uniform samplerCube zA,zB;uniform vec3 pA,pB,day,lamp;uniform float k,scr,pic;
+const FS = `precision highp float;varying vec3 vP;varying vec2 vT;uniform sampler2D ${N4.map(i => `d${i},l${i}`)},map;uniform samplerCube ${N4.map(i => 'z' + i)};uniform vec3 ${N4.map(i => 'p' + i)},day,lamp,amb,tint;uniform vec4 w;uniform float own,scr,pic;
 vec3 dec(vec3 v){v=pow(v,vec3(2.2));v=v/(1.004-v);return v*min(1.,3.4/max(max(v.r,v.g),max(v.b,.01)));}
 vec2 eq(vec3 d){d=normalize(d);return vec2(atan(d.x,-d.z)/6.2831853+.5,acos(clamp(d.y,-1.,1.))/3.14159265);}
 vec3 at(sampler2D D,sampler2D L,vec3 d){vec2 u=eq(d);return dec(textureLod(D,u,0.).rgb)*day+dec(textureLod(L,u,0.).rgb)*lamp;}
-float see(samplerCube Z,vec3 d){float l=length(d),z=textureLod(Z,vec3(d.x,d.y,d.z),0.).r;return 1.-smoothstep(.03+.012*l,.09+.03*l,l-z);}
-void main(){vec3 a=vP-pA,b=vP-pB;float va=1.,vb=0.;if(k>.0005){va=max(see(zA,a),.004)*(1.-k);vb=max(see(zB,b),.004)*k;}else if(k<-.5){va=1.;}
-float w=vb/(va+vb);vec3 c=w<.999?at(dA,lA,a):vec3(0.);if(w>.001)c=mix(c,at(dB,lB,b),w);
+float see(samplerCube Z,vec3 d){float l=length(d);vec3 n=d/l,a=normalize(abs(n.y)<.9?vec3(n.z,0.,-n.x):vec3(0.,-n.z,n.y)),b=cross(n,a);a*=${W > 3000 ? '.0024' : '.0045'};b*=${W > 3000 ? '.0024' : '.0045'};float z=min(min(textureLod(Z,n+a,0.).r,textureLod(Z,n-a,0.).r),min(textureLod(Z,n+b,0.).r,textureLod(Z,n-b,0.).r));return 1.-smoothstep(.03+.012*l,.08+.026*l,l-z);}
+void main(){vec3 c=vec3(0.),d=vP-p0;float t=0.,s=0.,q=0.;
+if(own>.999){c=at(d0,l0,d);q=length(d);t=1.;}else{
+${N4.map(i => `if(w[${i}]>.002){d=vP-p${i};s=w[${i}]*${i ? '' : 'max(own,'}see(z${i},d)${i ? '' : ')'};if(s>.002){c+=at(d${i},l${i},d)*s;q+=length(d)*s;t+=s;}}`).join('\n')}}
 #ifdef MAP
-{vec2 s=vec2(textureSize(map,0)),x=dFdx(vT)*s,y=dFdy(vT)*s;float l=.5*log2(max(dot(x,x),dot(y,y))+1e-6),q=l+log2(max(pic*length(w<.5?a:b)/(scr*length(vP-cameraPosition)),1.));
-if(q>max(l,0.)+.05){vec3 h=texture2D(map,vT).rgb,o=textureLod(map,vT,q).rgb;c*=clamp((h+.02)/(o+.02),.55,1.7);}}
+vec3 h=texture2D(map,vT).rgb;
+if(t>.002){vec2 e=vec2(textureSize(map,0)),x=dFdx(vT)*e,y=dFdy(vT)*e;float l=.5*log2(max(dot(x,x),dot(y,y))+1e-6),m=l+log2(max(pic*q/t/(scr*length(vP-cameraPosition)),1.));
+if(m>max(l,0.)+.05){vec3 o=textureLod(map,vT,m).rgb;c*=clamp((h+.02)/(o+.02),.55,1.7);}}
+h*=tint;
+#else
+vec3 h=tint;
 #endif
+if(own<=.999){float f=.03*(1.-smoothstep(.0,.12,t));c=(c+h*amb*f)/max(t+f,1e-4);}
 gl_FragColor=vec4(c,1.);}`;
 const DV = `varying vec3 vP;void main(){vec4 p=vec4(position,1.);
 #ifdef USE_INSTANCING
@@ -42,27 +49,32 @@ export class Photo {
   dress() {
     this.old = []; const bal = this.F.rooms.filter(q => q.t === 'balcony').map(q => q.g), out = o => { for (let q = o; q && q !== this.F.group; q = q.parent) if (bal.includes(q)) return true; return false; };
     this.F.group.traverse(o => { if (!o.isMesh || out(o)) return; const m = o.material, s = m.userData.s; if (!s || o.name === 'pane') return; if (/^halo/.test(s.k || '')) { this.old.push([o, m, o.visible]); o.visible = false; return; }
-      const map = m.map || null, side = m.side, key = (map ? map.uuid : '') + side; let q = this.mats.get(key); if (!q) { q = new THREE.ShaderMaterial({ uniforms: { ...P, map: { value: map } }, defines: map ? { MAP: 1 } : {}, vertexShader: VS, fragmentShader: FS, side }); q.userData.s = s; this.mats.set(key, q); } this.old.push([o, m, o.visible, o.renderOrder]); o.material = q; o.renderOrder = 0; }); this.on = true;
+      const map = m.map || null, side = m.side, tint = (m.color || new THREE.Color(1, 1, 1)).clone().multiplyScalar(s.e ? 3 : 1), key = (map ? map.uuid : '') + side + tint.getHexString() + (s.e ? 'e' : ''); let q = this.mats.get(key); if (!q) { q = new THREE.ShaderMaterial({ uniforms: { ...P, map: { value: map }, tint: { value: tint } }, defines: map ? { MAP: 1 } : {}, vertexShader: VS, fragmentShader: FS, side }); q.userData.s = s; this.mats.set(key, q); } this.old.push([o, m, o.visible, o.renderOrder]); o.material = q; o.renderOrder = 0; }); this.on = true;
   }
   undress() { for (const [o, m, v, ro] of this.old || []) { o.material = m; o.visible = v; if (ro != null) o.renderOrder = ro; } this.old = null; this.on = false; }
   /** how far every surface is from a point, so that a picture is only used on what it saw */
   depth(s) {
-    if (s.z_) return; const t = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }), c = new THREE.CubeCamera(.04, 60, t), S = new THREE.Scene(), g = this.F.group, home = g.parent, keep = []; S.background = new THREE.Color(60, 60, 60); S.overrideMaterial = this.dist; g.traverse(o => { if (o.isMesh && (o.name === 'pane' || /^halo/.test(o.material.userData.s?.k || ''))) { keep.push([o, o.visible]); o.visible = false; } }); c.position.copy(s.p); S.add(g, c); c.updateMatrixWorld(); const old = this.r.getRenderTarget(); c.update(this.r, S); this.r.setRenderTarget(old); home?.add(g); for (const [o, v] of keep) o.visible = v; s.z_ = t;
+    if (s.z_) return; const t = new THREE.WebGLCubeRenderTarget(W > 3000 ? 1024 : 512, { type: THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }), c = new THREE.CubeCamera(.04, 60, t), S = new THREE.Scene(), g = this.F.group, home = g.parent, keep = []; S.background = new THREE.Color(60, 60, 60); S.overrideMaterial = this.dist; g.traverse(o => { if (o.isMesh && (o.name === 'pane' || /^halo/.test(o.material.userData.s?.k || ''))) { keep.push([o, o.visible]); o.visible = false; } }); c.position.copy(s.p); S.add(g, c); c.updateMatrixWorld(); const old = this.r.getRenderTarget(); c.update(this.r, S); this.r.setRenderTarget(old); home?.add(g); for (const [o, v] of keep) o.visible = v; s.z_ = t;
   }
   async load(s) {
     if (s.ready || s.wait) return s.wait; this.busy++; s.wait = (async () => { const o = { mip: false, repeat: true, aniso: 1 }, one = async l => { let t = await tex(`photo/${this.name}_${s.i}_${l}.webp`, o); if (!t) throw Error('no picture'); if (t.image.width > W) { const b = await createImageBitmap(t.image, { resizeWidth: W, resizeHeight: W / 2, resizeQuality: 'high' }); t.image.close?.(); t.dispose(); t = new THREE.Texture(b); t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; } return t; }; const [d, l] = await Promise.all([one('day'), one('lamp')]); if (this.gone) { d.dispose(); l.dispose(); return; } this.r.initTexture(d); this.r.initTexture(l); s.d = d; s.l = l; this.depth(s); s.ready = true; s.used = ++this.tick; const L = this.S.filter(q => q.ready).sort((a, b) => a.used - b.used); while (L.length > KEEP) this.free(L.shift()); this.fresh = true; })().finally(() => { s.wait = null; this.busy--; }); return s.wait;
   }
   free(s) { s.d?.dispose(); s.l?.dispose(); s.d = s.l = null; s.ready = false; }
   near(x, z) { return this.S.map(s => [Math.hypot(s.x - x, s.z - z), s]).sort((a, b) => a[0] - b[0]); }
+  /** where one stands on arriving in a room */
+  home(r) { return this.S.find(s => s.r === r && s.yaw != null && !s.bad); }
   /** the standing point that belongs to a place on the floor: the nearest one of that room, or the place itself on a balcony */
   stand(c, from) { const r = this.F.roomAt(...c); if (this.F.meta.rooms[r]?.t === 'balcony') return c; const L = this.near(...c).filter(q => !q[1].bad), k = L.find(q => q[1].r === r) || L[0], far = Math.hypot(from[0] - k[1].x, from[1] - k[1].z); if (far < .3 && Math.hypot(c[0] - from[0], c[1] - from[1]) > 1.2) { const o = L.find(q => q !== k && q[0] < 2.2); if (o) return [o[1].x, o[1].z]; } return [k[1].x, k[1].z]; }
   /** chooses the two pictures for where the visitor stands; true when something changed */
   update(cam, h) {
     P.scr.value = 2 * Math.tan(cam.fov * .00872665) / h; const N = this.near(cam.position.x, cam.position.z); if (this.busy < 2) { const w = N.slice(0, KEEP - 1).find(q => !q[1].ready && !q[1].wait); if (w) this.load(w[1]).catch(() => { w[1].bad = 1; w[1].wait = Promise.resolve(); }); }
-    const L = N.filter(q => q[1].ready), [a, b, c] = L; if (!a) return false; a[1].used = ++this.tick; if (b) b[1].used = this.tick; const f = d => 1 / (d * d + .004), wa = f(a[0]), wb = b ? Math.max(0, f(b[0]) - (c ? f(c[0]) : 0) * .9) : 0, k = a[0] < .04 ? 0 : wb / (wa + wb);
-    P.dA.value = a[1].d; P.lA.value = a[1].l; P.zA.value = a[1].z_.texture; P.pA.value.copy(a[1].p); const q = b ? b[1] : a[1]; P.dB.value = q.d; P.lB.value = q.l; P.zB.value = q.z_.texture; P.pB.value.copy(q.p); P.k.value = b ? Math.max(k, a[0] < .04 ? 0 : .0006) : 0; const n = this.fresh; this.fresh = false; return n;
+    const L = N.filter(q => q[1].ready); if (!L.length) return false; const f = d => (d * d + .01) ** -1.5, end = L[4] ? f(L[4][0]) : 0, w = N4.map(i => L[i] ? Math.max(0, f(L[i][0]) - end) : 0), all = w.reduce((a, v) => a + v, 0); this.m = [0, 0, 0, 0, 0, 0];
+    for (const i of N4) { const s = (L[i] || L[0])[1], k = w[i] / all; if (L[i]) s.used = ++this.tick; P['d' + i].value = s.d; P['l' + i].value = s.l; P['z' + i].value = s.z_.texture; P['p' + i].value.copy(s.p); P.w.value.setComponent(i, k); (s.m || M0).forEach((v, j) => { this.m[j] += v * k; }); }
+    P.own.value = L[0][0] < .02 ? 1 : Math.min(.99, Math.exp(-((L[0][0] / .12) ** 2))); if (!this.m0) { this.m0 = 1; this.e = 0; } const n = this.expose() || this.fresh; this.fresh = false; return n;
   }
-  /** daylight follows the sky, the lamps the evening */
-  light(s) { const v = U.sky.value, l = (v.x + v.y + v.z) / 3, t = Math.min(1.25, Math.max(.012, l * 1.15)); P.day.value.set(v.x, v.y, v.z).multiplyScalar(1 / Math.max(l, 1e-4)).lerp(new THREE.Vector3(1, 1, 1), .55).multiplyScalar(t * 5.8); P.lamp.value.set(.86, 1, 1.26).lerp(new THREE.Vector3(.92, 1, 1.12), s.lamp * .7).multiplyScalar(3.8 + .2 * s.lamp); }
+  /** daylight follows the sky and all but goes out at night; the lamps follow the evening */
+  light(s) { const v = U.sky.value, l = (v.x + v.y + v.z) / 3, t = Math.min(1.1, Math.max(.007, l * l * 2.05)); this.K = [new THREE.Vector3(v.x, v.y, v.z).multiplyScalar(1 / Math.max(l, 1e-4)).lerp(new THREE.Vector3(1, 1, 1), .6).multiplyScalar(t * 5.8), new THREE.Vector3(.86, 1, 1.26).lerp(new THREE.Vector3(.92, 1, 1.12), s.lamp * .7).multiplyScalar(3.8 + .2 * s.lamp)]; this.aim = .37 - .16 * s.lamp; this.e = 0; this.expose(); }
+  /** like the eye: dim rooms open up a little, bright ones settle. m: how bright the pictures around the visitor are; true while it is still adapting */
+  expose() { if (!this.K) return false; const [d, l] = this.K, m = this.m || M0, x = Math.min(1.9, Math.max(.9, Math.sqrt(this.aim / (m[1] * d.y + m[4] * l.y + .01)))), o = this.e || x; this.e = Math.abs(x - o) < .004 ? x : o + (x - o) * .09; P.day.value.copy(d).multiplyScalar(this.e); P.lamp.value.copy(l).multiplyScalar(this.e); P.amb.value.set(m[0] * d.x + m[3] * l.x, m[1] * d.y + m[4] * l.y, m[2] * d.z + m[5] * l.z).multiplyScalar(1.9 * this.e); return this.e !== x; }
   dispose() { this.gone = true; for (const s of this.S) { this.free(s); s.z_?.dispose(); s.z_ = null; } for (const m of this.mats.values()) m.dispose(); this.dist.dispose(); }
 }

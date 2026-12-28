@@ -81,18 +81,34 @@ def build(D):
         a, c, n = (np.array(w[k], float) for k in 'abn'); L = np.linalg.norm(c-a); p = (a+c)/2-n*.16; l = bpy.data.lights.new('portal', 'AREA'); l.shape = 'RECTANGLE'; l.size = L; l.size_y = w['y'][1]-w['y'][0]; l.cycles.is_portal = True; o = bpy.data.objects.new('portal', l); o.location = (p[0], -p[1], sum(w['y'])/2); o.rotation_euler = Vector((n[0], -n[1], 0)).to_track_quat('-Z', 'Z').to_euler(); FL.objects.link(o)
     c = sc.cycles; sc.render.engine = 'CYCLES'; c.device = 'CPU'; c.samples = opt('--spp', 64); c.use_adaptive_sampling = False; c.use_denoising = False; c.max_bounces = 10; c.diffuse_bounces = 6; c.glossy_bounces = 4; c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 6; c.blur_glossy = .6; c.use_light_tree = True; sc.render.use_persistent_data = True
     v = sc.view_layers[0]; v.use_pass_normal = True; v.cycles.denoising_store_passes = True; sc.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; sc.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; sc.render.image_settings.color_depth = '16'; sc.render.image_settings.exr_codec = 'ZIP'; sc.render.use_compositing = False; return H
-def spots(H):
+def bath(H, B, r, walk):
+    """bathrooms are tight: stand where nothing is close to the eyes (their usual viewpoint is under the shower, next to its head and glass), facing the long way"""
+    import shapely; from shapely.geometry import Polygon; from scipy.spatial import cKDTree; ty = dict(Float32Array='<f4', Uint32Array='<u4'); arr = lambda e: np.frombuffer(B, ty[e[2]], e[1], e[0]); P = []; g = Polygon(r['p']); rnd = np.random.default_rng(1); x0, z0, x1, z1 = g.bounds
+    for m in H['M']:
+        if not m['s'] or str(m['s'].get('k', '')).startswith('halo'): continue
+        p = arr(m['p']).reshape(-1, 3); I = arr(m['i']).reshape(-1, 3) if m['i'] else np.arange(len(p)).reshape(-1, 3); W = np.array(m['mat']).reshape(4, 4).T; t = (p@W[:3, :3].T+W[:3, 3]-[0, H['y'], 0])[I]; lo, hi = t.min(1), t.max(1); t = t[(hi[:, 1] > 1.2) & (lo[:, 1] < 2) & (hi[:, 0] > x0-.3) & (lo[:, 0] < x1+.3) & (hi[:, 2] > z0-.3) & (lo[:, 2] < z1+.3)]
+        if not len(t): continue
+        n = np.clip(np.linalg.norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]), axis=1)*750, 3, 20000).astype(int); k = np.repeat(np.arange(len(t)), n); u = rnd.random((len(k), 2)); u = np.where(u.sum(1, keepdims=True) > 1, 1-u, u); q = t[k, 0]+(t[k, 1]-t[k, 0])*u[:, :1]+(t[k, 2]-t[k, 0])*u[:, 1:]; P.append(q[(q[:, 1] > 1.2) & (q[:, 1] < 2)])
+    P = np.concatenate(P); v = np.array(r['view'][:2]); Q = walk[shapely.contains_xy(g, walk[:, 0], walk[:, 1])]; Q = Q[np.linalg.norm(Q-v, axis=1) > .4]; d = cKDTree(P).query(np.c_[Q[:, 0], np.full(len(Q), EYE), Q[:, 1]])[0]; c = Q[d.argmax()]; e = P[:, [0, 2]]-c; a = np.round(np.arctan2(-e[:, 0], -e[:, 1])/(math.pi/60)).astype(int) % 120; near = np.full(120, 9.); np.minimum.at(near, a, np.linalg.norm(e, axis=1)); s = [np.minimum(near[(np.arange(-13, 14)+k) % 120], 2.2).mean() for k in range(120)]; y = int(np.argmax(s))*math.pi/60; return float(c[0]), float(c[1]), y-2*math.pi*(y > math.pi), float(d.max())
+def spots(H, B):
     """standing points: the room's own viewpoint, and more of them in long rooms, all on the walkable floor"""
-    import base64; w = H['meta']['walk']; bits = np.unpackbits(np.frombuffer(base64.b64decode(w['b']), 'u1'))[:w['n'][0]*w['n'][1]].reshape(w['n'][1], w['n'][0]); from scipy.ndimage import distance_transform_edt as edt; d = edt(np.pad(bits, 1))[1:-1, 1:-1]*w['g']; J, I = np.nonzero(d > .22); X = np.c_[w['o'][0]+I*w['g'], w['o'][1]+J*w['g']]; D = d[J, I]; out = []
+    import base64; w = H['meta']['walk']; bits = np.unpackbits(np.frombuffer(base64.b64decode(w['b']), 'u1'))[:w['n'][0]*w['n'][1]].reshape(w['n'][1], w['n'][0]); from scipy.ndimage import distance_transform_edt as edt; d = edt(np.pad(bits, 1))[1:-1, 1:-1]*w['g']; J, I = np.nonzero(bits); free = np.c_[w['o'][0]+I*w['g'], w['o'][1]+J*w['g']]; J, I = np.nonzero(d > .22); X = np.c_[w['o'][0]+I*w['g'], w['o'][1]+J*w['g']]; D = d[J, I]; out = []
     from shapely.geometry import Polygon, Point; import shapely
     for ri, r in enumerate(H['meta']['rooms']):
         if r['t'] == 'balcony' or not r.get('view'): continue
-        v = r['view']; out.append(dict(r=ri, x=v[0], z=v[1], yaw=v[2])); n = 3 if r['t'] == 'living' and r['a'] > 22 else 2 if r['a'] > 9.5 else 1; k = shapely.contains_xy(Polygon(r['p']), X[:, 0], X[:, 1])
+        v = r['view']
+        if r['t'] == 'toilet': v = [round(q, 3) for q in bath(H, B, r, free)]
+        out.append(dict(r=ri, x=v[0], z=v[1], yaw=v[2])); n = 3 if r['t'] == 'living' and r['a'] > 22 else 2 if r['a'] > 9.5 else 1; k = shapely.contains_xy(Polygon(r['p']), X[:, 0], X[:, 1])
         for _ in range(n-1):
             if not k.any(): break
             mine = np.array([[s['x'], s['z']] for s in out if s['r'] == ri]); dd = np.min(np.linalg.norm(X[k][:, None]-mine[None], axis=2), axis=1); q = dd+np.minimum(D[k], .6)*1.2; j = np.argmax(q)
             if dd[j] < 1.2: break
             out.append(dict(r=ri, x=round(float(X[k][j, 0]), 3), z=round(float(X[k][j, 1]), 3), yaw=v[2]))
+    # and two more on the way between rooms, where the others leave the widest gaps
+    for _ in range(2):
+        dd = np.min(np.linalg.norm(X[:, None]-np.array([[s['x'], s['z']] for s in out])[None], axis=2), axis=1); ro = np.array([next((i for i, r in enumerate(H['meta']['rooms']) if r['t'] not in ('balcony', 'toilet') and shapely.contains_xy(Polygon(r['p']), *p)), -1) for p in X]); q = np.where(ro >= 0, dd+np.minimum(D, .6)*1.2, -1); j = int(np.argmax(q))
+        if dd[j] < .9: break
+        out.append(dict(r=int(ro[j]), x=round(float(X[j, 0]), 3), z=round(float(X[j, 1]), 3), yaw=0, mid=1))
     return out
 def layers(f):
     import OpenEXR; C = OpenEXR.File(f).channels(); L = {}
@@ -103,7 +119,7 @@ def layers(f):
         return a if a is not None else np.stack([np.asarray(next(v for k, v in L.items() if n in k and k.endswith('.'+c))) for c in s], -1)
     return tri('Combined_day'), tri('Combined_lamp'), tri('Denoising Albedo'), tri('Denoising Normal', 'XYZ')
 if __name__ == '__main__':
-    D, out = A[0], A[1]; os.makedirs(out, exist_ok=True); t0 = time.time(); H = build(D); sc = bpy.context.scene; S = spots(H); name = os.path.basename(D); json.dump(S, open(f'{out}/{name}_spots.json', 'w')); print('scene', round(time.time()-t0, 1), 's', len(S), 'spots', [(s['r'], s['x'], s['z']) for s in S], flush=True); from oidn import *
+    D, out = A[0], A[1]; os.makedirs(out, exist_ok=True); t0 = time.time(); H = build(D); sc = bpy.context.scene; S = spots(H, open(D+'.bin', 'rb').read()); name = os.path.basename(D); json.dump(S, open(f'{out}/{name}_spots.json', 'w')); print('scene', round(time.time()-t0, 1), 's', len(S), 'spots', [(s['r'], s['x'], s['z']) for s in S], flush=True); from oidn import *
     cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_start = .03; W = opt('--w', 4096); pick = [int(v) for v in opt('--spots', '').split(',')] if '--spots' in A else range(len(S))
     for i in pick:
         s = S[i]; t0 = time.time(); co.location = (s['x'], -s['z'], EYE); f = f'{out}/{name}_{i}'
