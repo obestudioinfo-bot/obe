@@ -58,6 +58,15 @@ After moving furniture run `bake_flats.py 26 <ids>` and then `smooth_ceilings.py
 
 `src/style.js` holds six looks of one family (walnut and sand, light oak, smoked taupe, travertine, olive, charcoal). Sofas, beds, chairs, plants and small decoration are modelled in Blender: `python tools/blender/props.py [name ...]` (needs `bpy`), then `python tools/blender/props.py pack` writes `public/model/props.bin`. `tools/blender/preview.py out.png name ...` renders a contact sheet, `tools/blender/art.py` makes the prints and rugs.
 
+## Photo homes (real Blender light in the live tour)
+One show home of each type on the 11th floor (A03 1 BHK, A05 2 BHK, B05 3 BHK small, A07 3 BHK large) uses 360 degree pictures path-traced in Blender, thrown back onto the rooms from the points they were taken at. Every picture has a daylight and a lamp layer, so the time of day still works. The other homes, and "Try a different interior", use the live materials.
+1. `node tools/check/dump.cjs 11:A07` writes the furnished meshes the tour shows (needs the dev server).
+2. `python tools/blender/photo.py <dump> <out> --w 3072 --spp 16` renders every standing point (about 3 minutes each on 4 cores).
+3. `python tools/blender/photo_out.py <x.exr> public/photo/<home>_<i>` removes the grain and stores `_day.webp` and `_lamp.webp`.
+4. `python tools/check/photo_index.py <out>` lists them in `public/photo/index.json`. `src/photo.js` does the rest.
+
+If a home's plan, furniture or finishes change, its pictures must be rendered again; until then delete its entry from the index and it falls back to the live look.
+
 ## Exterior look
 
 - `tools/blender/trees.py leaf|grow` renders the leaf twigs and grows the trees (`public/tex/twig_*.webp`, `public/model/trees.bin`).
