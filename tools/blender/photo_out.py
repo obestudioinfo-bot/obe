@@ -18,6 +18,6 @@ def look(day, lamp, kd=1., kl=1., ex=1.): return (aces((day*kd+lamp*kl)*ex*.8)**
 if __name__ == '__main__':
     A = sys.argv[1:]; d, l, a, n = read(A[0]) if A[0].endswith('.exr') else (*[v.astype('f4') for v in (lambda z: (z['d'], z['l']))(np.load(A[0]))], None, None); print('mean day', d.mean((0, 1)).round(3), 'lamp', l.mean((0, 1)).round(3)); d, l = (clean(d, a, n), clean(l, a, n)) if a is not None else (d, l)
     if '--keep' in A: np.savez(A[A.index('--keep')+1], d=d.astype('f2'), l=l.astype('f2'))
-    if '--look' in A: Image.fromarray(look(d, l)).save(A[A.index('--look')+1])
+    if '--look' in A: Image.fromarray(look(d, l, ex=float(A[A.index('--ex')+1]) if '--ex' in A else 1.)).save(A[A.index('--look')+1])
     else:
-        for k, x in (('day', d), ('lamp', l)): Image.fromarray(((x/(x+1))**(1/2.2)*255+.5).astype('u1')).save(f'{A[1]}_{k}.webp', quality=95, method=5)
+        for k, x in (('day', d), ('lamp', l)): im = Image.fromarray(((x/(x+1))**(1/2.2)*255+.5).astype('u1')); big = im.width > 3072; big and im.save(f'{A[1]}_h{k}.webp', quality=92, method=5); (im.resize((3072, 1536), Image.LANCZOS) if big else im).save(f'{A[1]}_{k}.webp', quality=95, method=5)

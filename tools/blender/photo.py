@@ -49,19 +49,28 @@ def material(s, ty, op, K={}):
     if s.get('e') and kind != 'shade':       # strips and bulbs: the bright thing one sees; most of the light comes from the lamps below
         e = m.n('ShaderNodeEmission'); c = np.array(col[:3]); c = c/c.max(); e.inputs[0].default_value = (*c, 1); e.inputs[1].default_value = float(s['e'])*opt('--strip', 1.0); m.l(e.outputs[0], out)
     return m.m
+KEEP = ('trim', '0:caulk', '0:wall', '0:feat', '0:floor', '0:ceil', '0:tray', 'cove', '0:rev', 'frame', '0:jamb', 'door')
+HDS = {0: (-5.72, 31.85, 2.72), 1: (-5.5, 36.1, .5), 12: (-5.55, 34.05, 2.25)}      # standing points of the high-detail room, clear of its furniture
+def dropped(H): return [i for i, m in enumerate(H['M']) if m['room'] == 0 and m['n'] not in KEEP and not (m['s'] or {}).get('c') in ('#f3f1ec', '#ffe2ba')]      # what the high-detail furnishing of hd.py replaces
 def build(D):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; H = json.load(open(D+'.json')); B = open(D+'.bin', 'rb').read(); y0 = H['y']; ty = dict(Float32Array='<f4', Uint32Array='<u4'); arr = lambda e: np.frombuffer(B, ty[e[2]], e[1], e[0])
     ax = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float); FL = sc.collection
     for g in ('day', 'lamp'): sc.view_layers[0].lightgroups.add(name=g)
+    HD = opt('--hd', ''); gone = dropped(H) if HD else []
+    if HD:
+        with bpy.data.libraries.load(HD) as (a, b): b.objects = a.objects; b.materials = ['silk']
+        for o in b.objects: FL.objects.link(o)
+        silk = b.materials[0]
     for i, m in enumerate(H['M']):
-        s = m['s']; 
+        s = m['s']
+        if i in gone: continue
         if s is None or str(s.get('k', '')).startswith('halo') or m['n'] == 'pane': continue
         P = arr(m['p']).reshape(-1, 3); N = arr(m['nr']); N = N.reshape(len(P), -1)[:, :3]; I = arr(m['i']).reshape(-1, 3) if m['i'] else np.arange(len(P)).reshape(-1, 3); W = np.array(m['mat']).reshape(4, 4).T
         if len(P) < 60000:       # faces lying exactly in one another render black: every face group moves out by its own hair's breadth
             from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc; e = np.r_[I[:, [0, 1]], I[:, [1, 2]]]; lab = cc(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(P), len(P))), directed=False)[1]; P = P+N*(((lab*.618034+i*.37) % 1)*.0003)[:, None]
         P = (P@W[:3, :3].T+W[:3, 3]-[0, y0, 0])@ax.T; N = N@W[:3, :3].T@ax.T; me = bpy.data.meshes.new(m['n'] or 'x'); me.vertices.add(len(P)); me.vertices.foreach_set('co', P.astype('f4').ravel()); me.loops.add(I.size); me.loops.foreach_set('vertex_index', I.astype('i4').ravel()); me.polygons.add(len(I)); me.polygons.foreach_set('loop_start', np.arange(0, I.size, 3, dtype='i4'))
         if m['uv']: uv = me.uv_layers.new(name='uv'); uv.data.foreach_set('uv', (arr(m['uv']).reshape(-1, 2)*[1, -1]+[0, 1])[I.ravel()].astype('f4').ravel())
-        me.polygons.foreach_set('use_smooth', np.ones(len(I), bool)); me.materials.append(material(s, m['ty'], m['op'])); me.update(calc_edges=True); me.validate(); o = bpy.data.objects.new(m['n'] or str(s.get('t')), me); FL.objects.link(o)
+        me.polygons.foreach_set('use_smooth', np.ones(len(I), bool)); me.materials.append(silk if HD and m['n'] in ('0:wall', '0:feat', '0:caulk') else material(s, m['ty'], m['op'])); me.update(calc_edges=True); me.validate(); o = bpy.data.objects.new(m['n'] or str(s.get('t')), me); FL.objects.link(o)
         if s.get('e'): o.lightgroup = 'lamp'
     # lamps: a downlight for each fitting, soft-edged and warm; pendants and shades glow with small bulbs
     def lamp(kind, name, loc, e, size=.03, **k): l = bpy.data.lights.new(name, kind); l.energy = e; l.color = WARM if 'color' not in k else k['color']; l.shadow_soft_size = size; [setattr(l, a, v) for a, v in k.items() if a != 'color']; o = bpy.data.objects.new(name, l); o.location = (loc[0], -loc[1], loc[2]); o.lightgroup = 'lamp'; FL.objects.link(o); return o
@@ -79,7 +88,7 @@ def build(D):
     # soft boxes in the windows help the light find its way in
     for w in H['meta']['windows']:
         a, c, n = (np.array(w[k], float) for k in 'abn'); L = np.linalg.norm(c-a); p = (a+c)/2-n*.16; l = bpy.data.lights.new('portal', 'AREA'); l.shape = 'RECTANGLE'; l.size = L; l.size_y = w['y'][1]-w['y'][0]; l.cycles.is_portal = True; o = bpy.data.objects.new('portal', l); o.location = (p[0], -p[1], sum(w['y'])/2); o.rotation_euler = Vector((n[0], -n[1], 0)).to_track_quat('-Z', 'Z').to_euler(); FL.objects.link(o)
-    c = sc.cycles; sc.render.engine = 'CYCLES'; c.device = 'CPU'; c.samples = opt('--spp', 64); c.use_adaptive_sampling = False; c.use_denoising = False; c.max_bounces = 10; c.diffuse_bounces = opt('--db', 6); c.glossy_bounces = opt('--gb', 4); c.transmission_bounces = 6; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 6; c.blur_glossy = .6; c.use_light_tree = True; sc.render.use_persistent_data = True
+    c = sc.cycles; sc.render.engine = 'CYCLES'; c.device = 'CPU'; c.samples = opt('--spp', 64); c.use_adaptive_sampling = False; c.use_denoising = False; c.max_bounces = 12; c.diffuse_bounces = opt('--db', 6); c.glossy_bounces = opt('--gb', 4); c.transmission_bounces = 10; c.transparent_max_bounces = 12; c.caustics_reflective = c.caustics_refractive = False; c.sample_clamp_indirect = 6; c.blur_glossy = .6; c.use_light_tree = True; sc.render.use_persistent_data = True
     v = sc.view_layers[0]; v.use_pass_normal = True; v.cycles.denoising_store_passes = True; sc.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; sc.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; sc.render.image_settings.color_depth = '16'; sc.render.image_settings.exr_codec = 'ZIP'; sc.render.use_compositing = False; return H
 def bath(H, B, r, walk):
     """bathrooms are tight: stand where nothing is close to the eyes (their usual viewpoint is under the shower, next to its head and glass), facing the long way"""
@@ -120,10 +129,11 @@ def layers(f):
         return a if a is not None else np.stack([np.asarray(next(v for k, v in L.items() if n in k and k.endswith('.'+c))) for c in s], -1)
     return tri('Combined_day'), tri('Combined_lamp'), tri('Denoising Albedo'), tri('Denoising Normal', 'XYZ')
 if __name__ == '__main__':
-    D, out = A[0], A[1]; os.makedirs(out, exist_ok=True); t0 = time.time(); H = build(D); sc = bpy.context.scene; S = spots(H, open(D+'.bin', 'rb').read()); name = os.path.basename(D); json.dump(S, open(f'{out}/{name}_spots.json', 'w')); print('scene', round(time.time()-t0, 1), 's', len(S), 'spots', [(s['r'], s['x'], s['z']) for s in S], flush=True); from oidn import *
+    D, out = A[0], A[1]; os.makedirs(out, exist_ok=True); t0 = time.time(); H = build(D); sc = bpy.context.scene; S = spots(H, open(D+'.bin', 'rb').read()); S = [{**s, **dict(zip(('x', 'z', 'yaw'), HDS[i]))} if '--hd' in A and i in HDS else s for i, s in enumerate(S)]; name = os.path.basename(D); json.dump(S, open(f'{out}/{name}_spots.json', 'w')); print('scene', round(time.time()-t0, 1), 's', len(S), 'spots', [(s['r'], s['x'], s['z']) for s in S], flush=True); from oidn import *
     cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_start = .03; W = opt('--w', 4096); pick = [int(v) for v in opt('--spots', '').split(',')] if '--spots' in A else range(len(S))
+    if '--cam' in A: S = [dict(zip(('x', 'z', 'yaw', 'pitch', 'fov'), map(float, c.split(',')))) for c in opt('--cam', '').split('/')]; pick = range(len(S)); A.append('--persp')      # x,z,yaw,pitch,fov/... : ordinary views for judging the look
     for i in pick:
         s = S[i]; t0 = time.time(); co.location = (s['x'], -s['z'], EYE); f = f'{out}/{name}_{i}'
-        if '--persp' in A: cam.type = 'PERSP'; cam.angle = 1.4; co.rotation_euler = (math.pi/2-.12, 0, s['yaw']); sc.render.resolution_x, sc.render.resolution_y = W, W*9//16
+        if '--persp' in A: cam.type = 'PERSP'; cam.angle = s.get('fov', 1.4); co.rotation_euler = (math.pi/2+s.get('pitch', -.12), 0, s['yaw']); sc.render.resolution_x, sc.render.resolution_y = W, W*9//16
         else: cam.type = 'PANO'; (setattr(cam, 'panorama_type', 'EQUIRECTANGULAR') if hasattr(cam, 'panorama_type') else setattr(cam.cycles, 'panorama_type', 'EQUIRECTANGULAR')); co.rotation_euler = (math.pi/2, 0, 0); sc.render.resolution_x, sc.render.resolution_y = W, W//2
         sc.render.filepath = f+'.exr'; bpy.ops.render.render(write_still=True); print(i, 'rendered', round(time.time()-t0, 1), 's', flush=True)

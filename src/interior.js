@@ -92,6 +92,8 @@ export class Flat {
   capture(pm, scene, i) { const r = this.rooms[i], old = r.env; r.env = pm.fromScene(scene, 0, .05, 900, { size: 128, position: r.uC.value }); r.g.traverse(o => { if (o.isMesh) { o.material.envMap = r.env.texture; o.material.needsUpdate ||= !old; } }); old?.dispose(); }
   roomAt(x, z) { return this.meta.rooms.findIndex(r => { let c = false; const p = r.p; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > z !== p[j][1] > z && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; }); }
   ok(x, z) { const w = this.meta.walk, i = Math.round((x - w.o[0]) / w.g), j = Math.round((z - w.o[1]) / w.g); return i >= 0 && j >= 0 && i < w.n[0] && j < w.n[1] && this.grid[j * w.n[0] + i]; }
+  /** closes floor cells under furniture that came later: [[x0, z0, x1, z1], ...] */
+  block(L) { const w = this.meta.walk; for (const [a, b, c, d] of L || []) for (let j = Math.ceil((b - w.o[1]) / w.g); j <= (d - w.o[1]) / w.g; j++) for (let i = Math.ceil((a - w.o[0]) / w.g); i <= (c - w.o[0]) / w.g; i++) this.grid[j * w.n[0] + i] = 0; this.nav.d = null; }
   collide(a, b) { if (this.ok(b.x, b.z)) return; if (this.ok(b.x, a.z)) b.z = a.z; else if (this.ok(a.x, b.z)) b.x = a.x; else { b.x = a.x; b.z = a.z; } }
   sunBounce(dir, sun, out) { let k = 0, A = 0; for (const w of this.meta.windows) { const L = Math.hypot(w.a[0] - w.b[0], w.a[1] - w.b[1]) * (w.y[1] - w.y[0]); A += L; k += Math.max(0, -(w.n[0] * dir.x + w.n[1] * dir.z)) * L; } return out.copy(sun).multiplyScalar(Math.max(dir.y, 0) > .01 ? k / Math.max(A, 1) * .75 : 0); }
   /** one-draw version for the floor overview: vertex colours, baked light, real floor finishes */

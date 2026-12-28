@@ -10,7 +10,7 @@ const blank = new THREE.DataTexture(new Uint8Array([128, 124, 118, 255]), 1, 1);
 const M0 = [.06, .06, .06, .035, .025, .015], N4 = [0, 1, 2, 3], V3 = THREE.Vector3;
 /** d, l: the daylight and the lamp picture of up to four points, z: what each of them saw, p: where it stands, w: its share; own: 1 when standing exactly on the first; amb: soft light for what none of them saw */
 export const P = { ...Object.fromEntries(N4.flatMap(i => [['d' + i, { value: blank }], ['l' + i, { value: blank }], ['z' + i, { value: null }], ['p' + i, { value: new V3() }]])), w: { value: new THREE.Vector4(1, 0, 0, 0) }, own: { value: 1 }, amb: { value: new V3(.4, .38, .35) }, day: { value: new V3(1, 1, 1) }, lamp: { value: new V3(1, 1, 1) }, scr: { value: .001 }, pic: { value: 6.2832 / W } };
-const VS = `varying vec3 vP;varying vec2 vT;uniform mat3 mT;void main(){vec4 p=vec4(position,1.);
+const P_ = () => P, VS = `varying vec3 vP;varying vec2 vT;uniform mat3 mT;void main(){vec4 p=vec4(position,1.);
 #ifdef USE_INSTANCING
 p=instanceMatrix*p;
 #endif
@@ -44,22 +44,38 @@ p=instanceMatrix*p;
 p=modelMatrix*p;vP=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`;
 export class Photo {
   /** F: the furnished flat, name: file prefix, spots: [{ r, x, z }] */
-  constructor(F, name, spots, r) { this.F = F; this.r = r; this.name = name; this.y = F.y; this.S = spots.map((s, i) => ({ i, ...s, p: new THREE.Vector3(s.x, F.y + 1.56, s.z), used: 0 })); this.tick = 0; this.on = false; this.mats = new Map(); this.busy = 0; this.dist = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: DV, fragmentShader: 'precision highp float;varying vec3 vP;void main(){gl_FragColor=vec4(length(vP-cameraPosition),0.,0.,1.);}' }); }
+  constructor(F, name, spots, r, hd) { this.hd = hd; this.F = F; this.r = r; this.name = name; this.y = F.y; this.S = spots.map((s, i) => ({ i, ...s, p: new THREE.Vector3(s.x, F.y + 1.56, s.z), used: 0 })); this.tick = 0; this.on = false; this.mats = new Map(); this.busy = 0; this.dist = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: DV, fragmentShader: 'precision highp float;varying vec3 vP;void main(){gl_FragColor=vec4(length(vP-cameraPosition),0.,0.,1.);}' }); }
   /** swaps every surface of the rooms for the picture; balconies, window panes and light halos stay as they are */
   dress() {
+    if (this.hd) this.furnish();
     this.old = []; const bal = this.F.rooms.filter(q => q.t === 'balcony').map(q => q.g), out = o => { for (let q = o; q && q !== this.F.group; q = q.parent) if (bal.includes(q)) return true; return false; };
-    this.F.group.traverse(o => { if (!o.isMesh || out(o)) return; const m = o.material, s = m.userData.s; if (!s || o.name === 'pane') return; if (/^halo/.test(s.k || '')) { this.old.push([o, m, o.visible]); o.visible = false; return; }
+    this.F.group.traverse(o => { if (!o.isMesh || o.name === 'hd' || out(o)) return; const m = o.material, s = m.userData.s; if (!s || o.name === 'pane') return; if (/^halo/.test(s.k || '')) { this.old.push([o, m, o.visible]); o.visible = false; return; }
       const map = m.map || null, side = m.side, tint = (m.color || new THREE.Color(1, 1, 1)).clone().multiplyScalar(s.e ? 3 : 1), key = (map ? map.uuid : '') + side + tint.getHexString() + (s.e ? 'e' : ''); let q = this.mats.get(key); if (!q) { q = new THREE.ShaderMaterial({ uniforms: { ...P, map: { value: map }, tint: { value: tint } }, defines: map ? { MAP: 1 } : {}, vertexShader: VS, fragmentShader: FS, side }); q.userData.s = s; this.mats.set(key, q); } this.old.push([o, m, o.visible, o.renderOrder]); o.material = q; o.renderOrder = 0; }); this.on = true;
   }
-  undress() { for (const [o, m, v, ro] of this.old || []) { o.material = m; o.visible = v; if (ro != null) o.renderOrder = ro; } this.old = null; this.on = false; }
+  /** a room furnished in full detail in Blender: its own pieces go, and the light copy of the new shapes wears the pictures instead */
+  furnish() {
+    const { room, keep, tone, n, lo, hi, block } = this.hd, B = this.hdb, F = this.F, q = new Uint16Array(B, 0, n * 4), P = new Float32Array(n * 3), g = new THREE.BufferGeometry(); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = lo[k] + (hi[k] - lo[k]) * q[i * 4 + k] / 65535;
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(B, n * 8), 1)); this.hdb = null; this.gone_ = [];
+    F.group.traverse(o => { if (!o.isMesh) return; let q = o; while (q && !/^room/.test(q.name)) q = q.parent; if (!q || +q.name.slice(4) !== room || keep.includes(o.name) || tone.includes(o.material.userData.s?.c)) return; this.gone_.push([o, o.visible]); o.visible = false; });
+    const m = new THREE.ShaderMaterial({ uniforms: { ...P_(), map: { value: null }, tint: { value: new THREE.Color('#b9ab98') } }, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide }); m.userData.s = { k: 'hd' }; this.mats.set('hd', m); const o = this.piece = new THREE.Mesh(g, m); o.name = 'hd'; o.position.y = F.y; F.group.add(o); o.updateMatrixWorld(true);
+    F.block?.(block);
+  }
+  undress() { if (this.piece) { this.piece.removeFromParent(); this.piece.geometry.dispose(); this.piece = null; for (const [o, v] of this.gone_) o.visible = v; } for (const [o, m, v, ro] of this.old || []) { o.material = m; o.visible = v; if (ro != null) o.renderOrder = ro; } this.old = null; this.on = false; }
   /** how far every surface is from a point, so that a picture is only used on what it saw */
   depth(s) {
     if (s.z_) return; const t = new THREE.WebGLCubeRenderTarget(W > 3000 ? 1024 : 512, { type: THREE.HalfFloatType, format: THREE.RedFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }), c = new THREE.CubeCamera(.04, 60, t), S = new THREE.Scene(), g = this.F.group, home = g.parent, keep = []; S.background = new THREE.Color(60, 60, 60); S.overrideMaterial = this.dist; g.traverse(o => { if (o.isMesh && (o.name === 'pane' || /^halo/.test(o.material.userData.s?.k || ''))) { keep.push([o, o.visible]); o.visible = false; } }); c.position.copy(s.p); S.add(g, c); c.updateMatrixWorld(); const old = this.r.getRenderTarget(); c.update(this.r, S); this.r.setRenderTarget(old); home?.add(g); for (const [o, v] of keep) o.visible = v; s.z_ = t;
   }
+  /** the extra sharp pair for the point one stands on; at most two are kept */
+  sharpen(s) {
+    if (W < 3000 || !s.h || s.H || s.hw) return; s.hw = 1; this.busy++; (async () => { const o = { mip: false, repeat: true, aniso: 1 }, d = await tex(`photo/${this.name}_${s.i}_hday.webp`, o), l = await tex(`photo/${this.name}_${s.i}_hlamp.webp`, o); if (!d || !l || this.gone) { d?.dispose(); l?.dispose(); return; } this.r.initTexture(d); await new Promise(r => setTimeout(r, 30)); this.r.initTexture(l); s.H = [d, l]; this.sharp = (this.sharp || []).filter(q => q !== s); this.sharp.push(s); while (this.sharp.length > 2) this.blunt(this.sharp.shift()); this.fresh = true; })().catch(() => {}).finally(() => { this.busy--; });
+  }
+  blunt(s) { s.H?.forEach(t => t.dispose()); s.H = null; s.hw = 0; }
   async load(s) {
     if (s.ready || s.wait) return s.wait; this.busy++; s.wait = (async () => { const o = { mip: false, repeat: true, aniso: 1 }, one = async l => { let t = await tex(`photo/${this.name}_${s.i}_${l}.webp`, o); if (!t) throw Error('no picture'); if (t.image.width > W) { const b = await createImageBitmap(t.image, { resizeWidth: W, resizeHeight: W / 2, resizeQuality: 'high' }); t.image.close?.(); t.dispose(); t = new THREE.Texture(b); t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true; } return t; }; const [d, l] = await Promise.all([one('day'), one('lamp')]); if (this.gone) { d.dispose(); l.dispose(); return; } this.r.initTexture(d); this.r.initTexture(l); s.d = d; s.l = l; this.depth(s); s.ready = true; s.used = ++this.tick; const L = this.S.filter(q => q.ready).sort((a, b) => a.used - b.used); while (L.length > KEEP) this.free(L.shift()); this.fresh = true; })().finally(() => { s.wait = null; this.busy--; }); return s.wait;
   }
-  free(s) { s.d?.dispose(); s.l?.dispose(); s.d = s.l = null; s.ready = false; }
+  free(s) { this.blunt(s); s.d?.dispose(); s.l?.dispose(); s.d = s.l = null; s.ready = false; }
+  /** fetches what the high-detail room needs before it is shown */
+  async ready() { if (this.hd) try { this.hdb = await (await get(`photo/${this.name}_hd.bin`)).arrayBuffer(); } catch { this.hd = null; } }
   near(x, z) { return this.S.map(s => [Math.hypot(s.x - x, s.z - z), s]).sort((a, b) => a[0] - b[0]); }
   /** where one stands on arriving in a room */
   home(r) { return this.S.find(s => s.r === r && s.yaw != null && !s.bad); }
@@ -69,7 +85,8 @@ export class Photo {
   update(cam, h) {
     P.scr.value = 2 * Math.tan(cam.fov * .00872665) / h; const N = this.near(cam.position.x, cam.position.z); if (this.busy < 2) { const w = N.slice(0, KEEP - 1).find(q => !q[1].ready && !q[1].wait); if (w) this.load(w[1]).catch(() => { w[1].bad = 1; w[1].wait = Promise.resolve(); }); }
     const L = N.filter(q => q[1].ready); if (!L.length) return false; const f = d => (d * d + .01) ** -1.5, end = L[4] ? f(L[4][0]) : 0, w = N4.map(i => L[i] ? Math.max(0, f(L[i][0]) - end) : 0), all = w.reduce((a, v) => a + v, 0); this.m = [0, 0, 0, 0, 0, 0];
-    for (const i of N4) { const s = (L[i] || L[0])[1], k = w[i] / all; if (L[i]) s.used = ++this.tick; P['d' + i].value = s.d; P['l' + i].value = s.l; P['z' + i].value = s.z_.texture; P['p' + i].value.copy(s.p); P.w.value.setComponent(i, k); (s.m || M0).forEach((v, j) => { this.m[j] += v * k; }); }
+    for (const i of N4) { const s = (L[i] || L[0])[1], k = w[i] / all; if (L[i]) s.used = ++this.tick; P['d' + i].value = s.H?.[0] || s.d; P['l' + i].value = s.H?.[1] || s.l; P['z' + i].value = s.z_.texture; P['p' + i].value.copy(s.p); P.w.value.setComponent(i, k); (s.m || M0).forEach((v, j) => { this.m[j] += v * k; }); }
+    { const s = L[0][1]; P.pic.value = 6.2832 / (s.H ? s.H[0].image.width : W); if (L[0][0] < .02) this.sharpen(s); }
     P.own.value = L[0][0] < .02 ? 1 : Math.min(.99, Math.exp(-((L[0][0] / .12) ** 2))); if (!this.m0) { this.m0 = 1; this.e = 0; } const n = this.expose() || this.fresh; this.fresh = false; return n;
   }
   /** daylight follows the sky and all but goes out at night; the lamps follow the evening */
