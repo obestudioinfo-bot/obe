@@ -5,7 +5,9 @@ def mean(p):       # average brightness as the eye takes it in, bright windows c
 # bathrooms where the long way faces the door: look at the basin or the window instead
 LOOK = {('11B05', 9): 2.85, ('11A03', 5): -1.18, ('11A05', 8): -.72, ('11A07', 11): -.72, ('11B05', 10): 2.65}
 # rooms furnished by tools/blender/hd.py: file prefix (a new one whenever the pictures change, so that no browser mixes old and new), which pieces of the old room stay, floor taken by the new furniture
-HD = {'11A07': dict(name='11A07h', room=0, keep=['trim', '0:caulk', '0:wall', '0:feat', '0:floor', '0:ceil', '0:tray', 'cove', '0:rev', 'frame', '0:jamb', 'door'], tone=['#f3f1ec', '#ffe2ba'], block=[[-8.55, 31.35, -6.5, 33.35], [-9, 32, -6.15, 32.72], [-7.1, 34.72, -6.05, 35.76], [-7.96, 34.48, -7.02, 36.76], [-7.1, 35.84, -6.14, 36.76]])}
+PART = ('caulk', 'wall', 'feat', 'floor', 'ceil', 'tray', 'rev', 'jamb', 'sill')
+HD = {'11A07': dict(name='11A07i', rooms=[0, 2, 3, 4], keep=['trim', 'cove', 'frame', 'door', *(f'{r}:{p}' for r in (0, 2, 3, 4) for p in PART)], tone=['#f3f1ec', '#ffe2ba'], block=[[-8.55, 31.35, -6.5, 33.35], [-9, 32, -6.15, 32.72], [-7.1, 34.72, -6.05, 35.76], [-7.96, 34.48, -7.02, 36.76], [-7.1, 35.84, -6.14, 36.76],
+    [-17.1, 34.84, -15.5, 36.9], [-18.2, 34.8, -17.84, 36.6], [-14.72, 30, -12.74, 32.07], [-12.56, 30, -11.9, 30.82], [-15.05, 32.75, -14.7, 32.95], [-13.2, 35.28, -11.53, 37.3], [-10.86, 35.3, -10.5, 37]])}
 for f in glob.glob(sys.argv[1]+'/*_spots.json'):
     n = os.path.basename(f)[:-11]; q = HD.get(n, {}).get('name', n); S = json.load(open(f)); O[n] = [dict(r=s['r'], x=s['x'], z=s['z'], yaw=LOOK.get((n, i), round(s['yaw'], 2)), i=i, **(dict(h=1) if os.path.exists(f'{R}{q}_{i}_hday.webp') else {}), m=[*mean(f'{R}{q}_{i}_day.webp'), *mean(f'{R}{q}_{i}_lamp.webp')]) for i, s in enumerate(S) if os.path.exists(f'{R}{q}_{i}_lamp.webp')]
 O['hd'] = {k: {**v, **json.load(open(f"{R}{v['name']}_hd.json"))} for k, v in HD.items() if os.path.exists(f"{R}{v['name']}_hd.json")}

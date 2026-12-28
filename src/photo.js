@@ -1,6 +1,6 @@
 // Homes with path-traced pictures: from a few standing points Blender rendered everything in sight, once with daylight only and once with the lamps only.
 // Here those pictures are thrown back onto the rooms from the points they were taken at, so the light is real wherever one looks, and it can still
-// change with the time of day. Between the points the nearest two are blended; what a point could not see is left to the other one.
+// change with the time of day. Between the points the nearest four are blended; what a point could not see is left to the others.
 import * as THREE from 'three';
 import { tex, get } from './loader.js';
 import { U } from './materials.js';
@@ -10,7 +10,14 @@ const blank = new THREE.DataTexture(new Uint8Array([128, 124, 118, 255]), 1, 1);
 const M0 = [.06, .06, .06, .035, .025, .015], N4 = [0, 1, 2, 3], V3 = THREE.Vector3;
 /** d, l: the daylight and the lamp picture of up to four points, z: what each of them saw, p: where it stands, w: its share; own: 1 when standing exactly on the first; amb: soft light for what none of them saw */
 export const P = { ...Object.fromEntries(N4.flatMap(i => [['d' + i, { value: blank }], ['l' + i, { value: blank }], ['z' + i, { value: null }], ['p' + i, { value: new V3() }]])), w: { value: new THREE.Vector4(1, 0, 0, 0) }, own: { value: 1 }, amb: { value: new V3(.4, .38, .35) }, day: { value: new V3(1, 1, 1) }, lamp: { value: new V3(1, 1, 1) }, scr: { value: .001 }, pic: { value: 6.2832 / W } };
-const P_ = () => P, VS = `varying vec3 vP;varying vec2 vT;uniform mat3 mT;void main(){vec4 p=vec4(position,1.);
+const P_ = () => P, VS = `varying vec3 vP;varying vec2 vT;uniform mat3 mT;
+#ifdef OWN
+attribute vec4 cd,cl;varying vec3 vD,vL;
+#endif
+void main(){vec4 p=vec4(position,1.);
+#ifdef OWN
+vD=cd.rgb;vL=cl.rgb;
+#endif
 #ifdef USE_INSTANCING
 p=instanceMatrix*p;
 #endif
@@ -20,6 +27,9 @@ vT=uv;
 #endif
 gl_Position=projectionMatrix*viewMatrix*p;}`;
 const FS = `precision highp float;varying vec3 vP;varying vec2 vT;uniform sampler2D ${N4.map(i => `d${i},l${i}`)},map;uniform samplerCube ${N4.map(i => 'z' + i)};uniform vec3 ${N4.map(i => 'p' + i)},day,lamp,amb,tint;uniform vec4 w;uniform float own,scr,pic;
+#ifdef OWN
+varying vec3 vD,vL;
+#endif
 vec3 dec(vec3 v){v=pow(v,vec3(2.2));v=v/(1.004-v);return v*min(1.,3.4/max(max(v.r,v.g),max(v.b,.01)));}
 vec2 eq(vec3 d){d=normalize(d);return vec2(atan(d.x,-d.z)/6.2831853+.5,acos(clamp(d.y,-1.,1.))/3.14159265);}
 vec3 at(sampler2D D,sampler2D L,vec3 d){vec2 u=eq(d);return dec(textureLod(D,u,0.).rgb)*day+dec(textureLod(L,u,0.).rgb)*lamp;}
@@ -32,6 +42,8 @@ vec3 h=texture2D(map,vT).rgb;
 if(t>.002){vec2 e=vec2(textureSize(map,0)),x=dFdx(vT)*e,y=dFdy(vT)*e;float l=.5*log2(max(dot(x,x),dot(y,y))+1e-6),m=l+log2(max(pic*q/t/(scr*length(vP-cameraPosition)),1.));
 if(m>max(l,0.)+.05){vec3 o=textureLod(map,vT,m).rgb;c*=clamp((h+.02)/(o+.02),.55,1.7);}}
 h*=tint;
+#elif defined(OWN)
+vec3 h=(dec(vD)*day+dec(vL)*lamp)/amb;
 #else
 vec3 h=tint;
 #endif
@@ -52,12 +64,12 @@ export class Photo {
     this.F.group.traverse(o => { if (!o.isMesh || o.name === 'hd' || out(o)) return; const m = o.material, s = m.userData.s; if (!s || o.name === 'pane') return; if (/^halo/.test(s.k || '')) { this.old.push([o, m, o.visible]); o.visible = false; return; }
       const map = m.map || null, side = m.side, tint = (m.color || new THREE.Color(1, 1, 1)).clone().multiplyScalar(s.e ? 3 : 1), key = (map ? map.uuid : '') + side + tint.getHexString() + (s.e ? 'e' : ''); let q = this.mats.get(key); if (!q) { q = new THREE.ShaderMaterial({ uniforms: { ...P, map: { value: map }, tint: { value: tint } }, defines: map ? { MAP: 1 } : {}, vertexShader: VS, fragmentShader: FS, side }); q.userData.s = s; this.mats.set(key, q); } this.old.push([o, m, o.visible, o.renderOrder]); o.material = q; o.renderOrder = 0; }); this.on = true;
   }
-  /** a room furnished in full detail in Blender: its own pieces go, and the light copy of the new shapes wears the pictures instead */
+  /** rooms furnished in full detail in Blender: their own pieces go, and the light copy of the new shapes wears the pictures instead */
   furnish() {
-    const { room, keep, tone, n, lo, hi, block } = this.hd, B = this.hdb, F = this.F, q = new Uint16Array(B, 0, n * 4), P = new Float32Array(n * 3), g = new THREE.BufferGeometry(); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = lo[k] + (hi[k] - lo[k]) * q[i * 4 + k] / 65535;
-    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(B, n * 8), 1)); this.hdb = null; this.gone_ = [];
-    F.group.traverse(o => { if (!o.isMesh) return; let q = o; while (q && !/^room/.test(q.name)) q = q.parent; if (!q || +q.name.slice(4) !== room || keep.includes(o.name) || tone.includes(o.material.userData.s?.c)) return; this.gone_.push([o, o.visible]); o.visible = false; });
-    const m = new THREE.ShaderMaterial({ uniforms: { ...P_(), map: { value: null }, tint: { value: new THREE.Color('#b9ab98') } }, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide }); m.userData.s = { k: 'hd' }; this.mats.set('hd', m); const o = this.piece = new THREE.Mesh(g, m); o.name = 'hd'; o.position.y = F.y; F.group.add(o); o.updateMatrixWorld(true);
+    const { rooms, keep, tone, n, t, lo, hi, block } = this.hd, B = this.hdb, F = this.F, q = new Uint16Array(B, 0, n * 4), P = new Float32Array(n * 3), g = new THREE.BufferGeometry(); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] = lo[k] + (hi[k] - lo[k]) * q[i * 4 + k] / 65535;
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(B, n * 8, t * 3), 1)); const c = new THREE.InterleavedBuffer(new Uint8Array(B, n * 8 + t * 12, n * 8), 8); g.setAttribute('cd', new THREE.InterleavedBufferAttribute(c, 4, 0, true)); g.setAttribute('cl', new THREE.InterleavedBufferAttribute(c, 4, 4, true)); this.hdb = null; this.gone_ = [];
+    F.group.traverse(o => { if (!o.isMesh) return; let q = o; while (q && !/^room/.test(q.name)) q = q.parent; if (!q || !rooms.includes(+q.name.slice(4)) || keep.includes(o.name) || tone.includes(o.material.userData.s?.c)) return; this.gone_.push([o, o.visible]); o.visible = false; });
+    const m = new THREE.ShaderMaterial({ uniforms: { ...P_(), map: { value: null }, tint: { value: new THREE.Color('#b9ab98') } }, defines: { OWN: 1 }, vertexShader: VS, fragmentShader: FS, side: THREE.DoubleSide }); m.userData.s = { k: 'hd' }; this.mats.set('hd', m); const o = this.piece = new THREE.Mesh(g, m); o.name = 'hd'; o.position.y = F.y; F.group.add(o); o.updateMatrixWorld(true);
     F.block?.(block);
   }
   undress() { if (this.piece) { this.piece.removeFromParent(); this.piece.geometry.dispose(); this.piece = null; for (const [o, v] of this.gone_) o.visible = v; } for (const [o, m, v, ro] of this.old || []) { o.material = m; o.visible = v; if (ro != null) o.renderOrder = ro; } this.old = null; this.on = false; }
