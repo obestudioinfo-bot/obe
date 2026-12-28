@@ -16,7 +16,12 @@ def clean(a, alb, nrm):
 def aces(x): return np.clip((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0, 1)
 def look(day, lamp, kd=1., kl=1., ex=1.): return (aces((day*kd+lamp*kl)*ex*.8)**(1/2.2)*255).astype('u1')
 if __name__ == '__main__':
-    A = sys.argv[1:]; d, l, a, n = read(A[0]) if A[0].endswith('.exr') else (*[v.astype('f4') for v in (lambda z: (z['d'], z['l']))(np.load(A[0]))], None, None); print('mean day', d.mean((0, 1)).round(3), 'lamp', l.mean((0, 1)).round(3)); d, l = (clean(d, a, n), clean(l, a, n)) if a is not None else (d, l)
+    A = sys.argv[1:]; d, l, a, n = read(A[0]) if A[0].endswith('.exr') else (*[v.astype('f4') for v in (lambda z: (z['d'], z['l']))(np.load(A[0]))], None, None); print('mean day', d.mean((0, 1)).round(3), 'lamp', l.mean((0, 1)).round(3)); 
+    if '--patch' in A:      # a repaired part, rendered with photo.py --border
+        for f in A[A.index('--patch')+1].split(','):
+            q = read(f); y, x = np.nonzero(np.abs(q[3]).sum(-1) > 0); s_ = np.s_[y.min()+2:y.max()-1, x.min()+2:x.max()-1]; print('patched', y.min(), y.max(), x.min(), x.max())
+            for w, v in zip((d, l, a, n), q): w[s_] = v[s_]
+    d, l = (clean(d, a, n), clean(l, a, n)) if a is not None else (d, l)
     if '--keep' in A: np.savez(A[A.index('--keep')+1], d=d.astype('f2'), l=l.astype('f2'))
     if '--look' in A: Image.fromarray(look(d, l, ex=float(A[A.index('--ex')+1]) if '--ex' in A else 1.)).save(A[A.index('--look')+1])
     else:

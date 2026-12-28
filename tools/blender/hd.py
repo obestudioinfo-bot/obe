@@ -274,7 +274,7 @@ def skirting(D):
         if abs(nn[1]) > .3 or hi[1]-lo[1] < .05 or max(hi[0]-lo[0], hi[2]-lo[2]) < .02: continue
         ax = 0 if abs(nn[2]) > .5 else 2; s = np.sign(nn[2 if ax == 0 else 0])
         for g, h0, h1, rr in ((.010, 0, .075, .004), (.005, .075, .105, .003), (.001, .105, .13, .004)):
-            w = hi[ax]-lo[ax]+2*g; c = (lo+hi)/2; c[2 if ax == 0 else 0] += s*(g-.012)/2; d = .012+g; box('white', *((w, d) if ax == 0 else (d, w)), h1-h0, c[0], -c[2], h0, rr, 3)
+            g += (k*.618 % 1)*.0012; w = hi[ax]-lo[ax]+2*g; c = (lo+hi)/2; c[2 if ax == 0 else 0] += s*(g-.012)/2; d = .012+g; box('white', *((w, d) if ax == 0 else (d, w)), h1-h0+(k*.37 % 1)*.0008, c[0], -c[2], h0, rr, 3)
 def main(out, prox, D):
     P.reset(); materials(); MAT['silk'].use_fake_user = True; lounge(); mirror_wall(); tv_wall(); curtains(); dining(); skirting(D); at(-4.902, 33.3, -pi/2, ac, 2.18); at(-4.902, 34.12, -pi/2, switch, 1.2, n=5); at(-4.902, 34.12, -pi/2, switch, .35, n=2); at(-9.166, 33.32, pi/2, switch, 1.2, n=3)
     for o in bpy.data.objects:
