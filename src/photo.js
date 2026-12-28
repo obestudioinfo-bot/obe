@@ -54,6 +54,8 @@ export class Photo {
   }
   free(s) { s.d?.dispose(); s.l?.dispose(); s.d = s.l = null; s.ready = false; }
   near(x, z) { return this.S.map(s => [Math.hypot(s.x - x, s.z - z), s]).sort((a, b) => a[0] - b[0]); }
+  /** the standing point that belongs to a place on the floor: the nearest one of that room, or the place itself on a balcony */
+  stand(c, from) { const r = this.F.roomAt(...c); if (this.F.meta.rooms[r]?.t === 'balcony') return c; const L = this.near(...c).filter(q => !q[1].bad), k = L.find(q => q[1].r === r) || L[0], far = Math.hypot(from[0] - k[1].x, from[1] - k[1].z); if (far < .3 && Math.hypot(c[0] - from[0], c[1] - from[1]) > 1.2) { const o = L.find(q => q !== k && q[0] < 2.2); if (o) return [o[1].x, o[1].z]; } return [k[1].x, k[1].z]; }
   /** chooses the two pictures for where the visitor stands; true when something changed */
   update(cam, h) {
     P.scr.value = 2 * Math.tan(cam.fov * .00872665) / h; const N = this.near(cam.position.x, cam.position.z); if (this.busy < 2) { const w = N.slice(0, KEEP - 1).find(q => !q[1].ready && !q[1].wait); if (w) this.load(w[1]).catch(() => { w[1].bad = 1; w[1].wait = Promise.resolve(); }); }
