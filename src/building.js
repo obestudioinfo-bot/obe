@@ -14,6 +14,7 @@ export class Building {
     const by = {}; for (let f = data.first; f <= data.last; f++) (by[data.variant[f] || 'typical'] ??= []).push(f); const m4 = new THREE.Matrix4();
     for (const [v, fl] of Object.entries(by)) for (const [k, e] of Object.entries(B.head[v])) {
       const g = geom(B, e), glass = k === 'glass', clear = k === 'bglass', o = new THREE.InstancedMesh(g, glass ? mats.glass : mats.sh[k], fl.length); fl.forEach((f, i) => o.setMatrixAt(i, m4.makeTranslation(0, this.y(f), 0)));
+      if (glass) { const a = g.attributes.aux, L = data.windows[v]; if (a.count === L.length * 4) L.forEach((w, i) => { w.id = Math.round(a.getZ(i * 4)); }); } // the number each pane carries, so that a home can hide its own
       g.setAttribute('cell', new THREE.InstancedBufferAttribute(new Float32Array(fl.flatMap(f => [(f - data.first) % 4, (f - data.first) >> 2])), 2)); g.setAttribute('floorId', new THREE.InstancedBufferAttribute(new Float32Array(fl), 1));
       if (!g.attributes.lmuv) g.setAttribute('lmuv', new THREE.BufferAttribute(new Uint8Array(e.n * 2), 2)); o.castShadow = !glass && !clear; if (clear) o.renderOrder = 4; o.receiveShadow = true; o.computeBoundingSphere(); o.userData = { floors: fl, glass, variant: v }; this.tower.add(o); this.storeys.push(o);
     }
