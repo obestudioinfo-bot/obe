@@ -136,4 +136,5 @@ if __name__ == '__main__':
         s = S[i]; t0 = time.time(); co.location = (s['x'], -s['z'], EYE); f = f'{out}/{name}_{i}'
         if '--persp' in A: cam.type = 'PERSP'; cam.angle = s.get('fov', 1.4); co.rotation_euler = (math.pi/2+s.get('pitch', -.12), 0, s['yaw']); sc.render.resolution_x, sc.render.resolution_y = W, W*9//16
         else: cam.type = 'PANO'; (setattr(cam, 'panorama_type', 'EQUIRECTANGULAR') if hasattr(cam, 'panorama_type') else setattr(cam.cycles, 'panorama_type', 'EQUIRECTANGULAR')); co.rotation_euler = (math.pi/2, 0, 0); sc.render.resolution_x, sc.render.resolution_y = W, W//2
+        if '--border' in A: x0, y0, x1, y1 = map(float, opt('--border', '').split(',')); sc.render.use_border = True; sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = x0, x1, 1-y1, 1-y0      # only a part of the picture (fractions from the top left), for repairs
         sc.render.filepath = f+'.exr'; bpy.ops.render.render(write_still=True); print(i, 'rendered', round(time.time()-t0, 1), 's', flush=True)
