@@ -50,7 +50,7 @@ def emit(name, c, e): m = M(name); q = m.n('ShaderNodeEmission'); q.inputs[0].de
 def materials():
     fabric('cream', '#d9cfbd', .5, .45); fabric('cu_cream', '#e6dcc8', .42, .5, .004); fabric('cu_gold', '#ab8437', .38, .5, .004); fabric('cu_aqua', '#9fbdb6', .4, .5, .004); fabric('cu_taupe', '#9b8876', .45, .5, .004); fabric('napkin', '#eee9df', .85, .2, .003)
     fabric('blind', '#b5a999', .9, .2, .0016); velvet('vel', '#8d7570'); leather('lea_out', '#cfc3b2'); leather('lea_in', '#8d7760'); metal('brass', '#bd9b62', .24); metal('gold', '#c8a86c', .28); metal('steel', '#9a9a9a', .3); wood('walnut', '#4d3222', '#7d5539', 1); wood('walnut_v', '#4d3222', '#7d5539', 2); wood('leg', '#4b2f1f', '#6f4a31', 2, .3, .4)
-    gloss('white', '#ece9e2', .3, .3); gloss('porcelain', '#f0eee8', .12, .8); gloss('aqua', '#8fc2bb', .14, .9); gloss('lacq', '#d8cfc0', .2, .8); gloss('plastic', '#eeeeea', .35); gloss('black', '#101012', .3, .3); gloss('screen', '#05060a', .05, 1); gloss('candle', '#d8c49a', .4, 0, 0, .3); gloss('wax', '#efe6d2', .5, 0, 0, .5); gloss('ceramic', '#e9e4da', .55, 0, .0015); gloss('terracotta', '#b56f4d', .6, 0, .0015); gloss('soil', '#241a12', .9); gloss('mat', '#f3f1ec', .85); gloss('page', '#ebe4d4', .8)
+    gloss('white', '#ece9e2', .3, .3); gloss('porcelain', '#f0eee8', .12, .8); gloss('aqua', '#8fc2bb', .14, .9); gloss('lacq', '#d8cfc0', .2, .8); gloss('plastic', '#eeeeea', .35); gloss('black', '#101012', .3, .3); gloss('screen', '#05060a', .05, 1); gloss('candle', '#d8c49a', .4, 0, 0, .3); gloss('wax', '#efe6d2', .5, 0, 0, .5); gloss('ceramic', '#e9e4da', .55, 0, .0015); gloss('terracotta', '#9a6349', .6, 0, .0015); gloss('soil', '#241a12', .9); gloss('mat', '#f3f1ec', .85); gloss('page', '#ebe4d4', .8)
     for i, c in enumerate(('#24413f', '#c7b89c', '#a34f34', '#2c2f3a', '#d9d2c4')): gloss(f'book{i}', c, .5, .1)
     stone('nero', 'm_nero', .9, .06); stone('calac', 'm_calacatta', 1.5, .07); glass('glass'); thin('thin'); glass('smoke', (.86, .82, .74)); glass('amber', (.95, .72, .30)); emit('warm', (1, .72, .38), 9); emit('flame', (1, .62, .22), 14)
     m = M('mirror').set(Base_Color=(.86, .87, .86, 1), Metallic=1., Roughness=.004); MAT['mirror'] = m.m
@@ -265,9 +265,9 @@ def dining():
     chandelier(cx, cz)
     for x in (-8.32, -6.95): at(x, 31.187, 0, frame, 1.52, w=.78, h=.88, art='art0' if x < -8 else 'art1', aw=.36, ah=.42)
     at(-9.166, 32.3, pi/2, frame, 1.5, w=1.05, h=1.05, art='canvas', aw=0, ah=0, canvas=1); at(-4.902, 32.7, -pi/2, frame, 1.52, w=1.0, h=.8, art='art2', aw=.62, ah=.5)
-def skirting(D):
+def skirting(D, name='0:skirt'):
     """moulded skirting along the walls in place of the plain one"""
-    H = json.load(open(D+'.json')); B = open(D+'.bin', 'rb').read(); m = next(q for q in H['M'] if q['n'] == '0:skirt'); arr = lambda e: np.frombuffer(B, dict(Float32Array='<f4', Uint32Array='<u4')[e[2]], e[1], e[0]); p = arr(m['p']).reshape(-1, 3); I = arr(m['i']).reshape(-1, 3); from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
+    H = json.load(open(D+'.json')); B = open(D+'.bin', 'rb').read(); m = next(q for q in H['M'] if q['n'] == name); arr = lambda e: np.frombuffer(B, dict(Float32Array='<f4', Uint32Array='<u4')[e[2]], e[1], e[0]); p = arr(m['p']).reshape(-1, 3); I = arr(m['i']).reshape(-1, 3); from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
     e = np.r_[I[:, [0, 1]], I[:, [1, 2]]]; lab = cc(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(p), len(p))), directed=False)[1]; N = arr(m['nr']).reshape(len(p), -1)
     for k in range(lab.max()+1):
         q, nn = p[lab == k], N[lab == k].mean(0); lo, hi = q.min(0), q.max(0)
@@ -276,14 +276,19 @@ def skirting(D):
         for g, h0, h1, rr in ((.010, 0, .075, .004), (.005, .075, .105, .003), (.001, .105, .13, .004)):
             g += (k*.618 % 1)*.0012; w = hi[ax]-lo[ax]+2*g; c = (lo+hi)/2; c[2 if ax == 0 else 0] += s*(g-.012)/2; d = .012+g; box('white', *((w, d) if ax == 0 else (d, w)), h1-h0+(k*.37 % 1)*.0008, c[0], -c[2], h0, rr, 3)
 def main(out, prox, D):
-    P.reset(); materials(); MAT['silk'].use_fake_user = True; lounge(); mirror_wall(); tv_wall(); curtains(); dining(); skirting(D); at(-4.902, 33.3, -pi/2, ac, 2.18); at(-4.902, 34.12, -pi/2, switch, 1.2, n=5); at(-4.902, 34.12, -pi/2, switch, .35, n=2); at(-9.166, 33.32, pi/2, switch, 1.2, n=3)
+    P.reset(); materials(); only = os.environ.get('ONLY')
+    if only: import hd_bed; hd_bed.more_materials(); [getattr(hd_bed, q)() for q in only.split(',')]; finish(out, prox); return
+    MAT['silk'].use_fake_user = True; lounge(); mirror_wall(); tv_wall(); curtains(); dining(); skirting(D); at(-4.902, 33.3, -pi/2, ac, 2.18); at(-4.902, 34.12, -pi/2, switch, 1.2, n=5); at(-4.902, 34.12, -pi/2, switch, .35, n=2); at(-9.166, 33.32, pi/2, switch, 1.2, n=3)
+    import hd_bed; hd_bed.build(D); finish(out, prox)
+def finish(out, prox):
+    [bpy.data.objects.remove(o) for o in list(bpy.data.objects) if o.type == 'MESH' and o['m'] == '_']
     for o in bpy.data.objects:
         if o.type != 'MESH': continue
-        o.data.materials.clear(); o.data.materials.append(MAT[o['m']])
-        if o['m'] in ('warm', 'flame', 'crystal'): o.lightgroup = 'lamp'
+        [o.modifiers.remove(m) for m in list(o.modifiers) if m.type in ('COLLISION', 'CLOTH')]; o.data.materials.clear(); o.data.materials.append(MAT[o['m']])
+        if o['m'] in ('warm', 'flame', 'crystal', 'led', 'opal', 'bulb'): o.lightgroup = 'lamp'
         if o['m'] in ('glass', 'smoke', 'amber', 'crystal'): bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(o.data); bm.free()
     bpy.data.use_autopack = False; bpy.ops.wm.save_as_mainfile(filepath=out, compress=True); proxy(prox)
-SKIP = {'flame'}
+SKIP = {'flame', 'led', 'steel', *(f'cl{i}' for i in range(10))}      # mostly behind the wardrobe glass, which carries their picture
 def proxy(prox, budget=150000):
     """a light copy for the tour: only shapes, the pictures bring everything else"""
     dg = bpy.context.evaluated_depsgraph_get(); L = [o for o in bpy.data.objects if o.type == 'MESH' and o['m'] not in SKIP]; V, I, n = [], [], 0; tot = {}
@@ -291,11 +296,11 @@ def proxy(prox, budget=150000):
         k = o['m']; f = len(o.data.polygons); [setattr(m, 'levels', 0) for m in o.modifiers if m.type == 'SUBSURF']; thin = k in ('leaf', 'dry', 'stem')
         if k == 'rug':
             a = np.array(o.bound_box); lo, hi = a.min(0), a.max(0); V.append(np.array([(lo[0], lo[1], .008), (hi[0], lo[1], .008), (hi[0], hi[1], .008), (lo[0], hi[1], .008)])); I.append(np.array([(0, 1, 2), (0, 2, 3)])+n); n += 4; continue
-        big = max(o.dimensions); want = 260 if big < .16 else 700 if big < .6 else 2600; r = min(1, want/max(1, f*2)); 
-        if r < .9 and not thin: m = o.modifiers.new('dec', 'DECIMATE'); m.ratio = max(r, .03)
+        big = max(o.dimensions); want = 110 if big < .16 else 320 if big < .6 else 1100; want = 44 if k == 'white' else want; r = min(1, want/max(1, f*2)); 
+        if r < .9 and not thin: m = o.modifiers.new('dec', 'DECIMATE'); m.ratio = max(r, .015)
     dg.update()
     for o in L:
         if o['m'] == 'rug': continue
         me = bpy.data.meshes.new_from_object(o.evaluated_get(dg)); me.transform(o.matrix_world); me.calc_loop_triangles(); v = np.empty(len(me.vertices)*3); me.vertices.foreach_get('co', v); t = np.empty(len(me.loop_triangles)*3, int); me.loop_triangles.foreach_get('vertices', t); V.append(v.reshape(-1, 3)); I.append(t.reshape(-1, 3)+n); n += len(me.vertices); tot[o['m']] = tot.get(o['m'], 0)+len(t)//3; bpy.data.meshes.remove(me)
     V = np.concatenate(V)[:, [0, 2, 1]]*[1, 1, -1]; I = np.concatenate(I); lo, hi = V.min(0), V.max(0); q = np.round((V-lo)/(hi-lo)*65535).astype('<u2'); open(prox+'.bin', 'wb').write(np.c_[q, np.zeros(len(q), '<u2')].astype('<u2').tobytes()+I.astype('<u4').tobytes()); json.dump(dict(n=len(V), t=len(I), lo=lo.tolist(), hi=hi.tolist()), open(prox+'.json', 'w')); print('proxy', len(V), 'verts', len(I), 'tris', sorted(tot.items(), key=lambda a: -a[1])[:12])
-if __name__ == '__main__': main(*sys.argv[1:4])
+if __name__ == '__main__': sys.modules['hd'] = sys.modules['__main__']; main(*sys.argv[1:4])

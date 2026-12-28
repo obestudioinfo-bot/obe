@@ -49,18 +49,19 @@ def material(s, ty, op, K={}):
     if s.get('e') and kind != 'shade':       # strips and bulbs: the bright thing one sees; most of the light comes from the lamps below
         e = m.n('ShaderNodeEmission'); c = np.array(col[:3]); c = c/c.max(); e.inputs[0].default_value = (*c, 1); e.inputs[1].default_value = float(s['e'])*opt('--strip', 1.0); m.l(e.outputs[0], out)
     return m.m
-KEEP = ('trim', '0:caulk', '0:wall', '0:feat', '0:floor', '0:ceil', '0:tray', 'cove', '0:rev', 'frame', '0:jamb', 'door')
-HDS = {0: (-5.72, 31.85, 2.72), 1: (-5.5, 36.1, .5), 12: (-5.55, 34.05, 2.25)}      # standing points of the high-detail room, clear of its furniture
-def dropped(H): return [i for i, m in enumerate(H['M']) if m['room'] == 0 and m['n'] not in KEEP and not (m['s'] or {}).get('c') in ('#f3f1ec', '#ffe2ba')]      # what the high-detail furnishing of hd.py replaces
+PART = ('caulk', 'wall', 'feat', 'floor', 'ceil', 'tray', 'rev', 'jamb', 'sill'); ROOMS = (0, 2, 3, 4); KEEP = ('trim', 'cove', 'frame', 'door', *(f'{r}:{p}' for r in ROOMS for p in PART))
+PAPER = {0: 'silk', 2: 'silk2', 3: 'silk3', 4: 'silk4'}; WALL = {**{f'{r}:{p}': m for r, m in PAPER.items() for p in ('caulk', 'wall', 'feat')}, '3:feat': 'blossom'}; WALLS = sorted(set(WALL.values()))
+HDS = {0: (-5.72, 31.85, 2.72), 1: (-5.5, 36.1, .5), 12: (-5.55, 34.05, 2.25), 5: (-17.5, 36.5, -.95), 7: (-14.5, 32.3, -.6), 13: (-11.1, 36.9, .95)}      # standing points of the high-detail room, clear of its furniture
+def dropped(H): return [i for i, m in enumerate(H['M']) if m['room'] in ROOMS and m['n'] not in KEEP and not (m['s'] or {}).get('c') in ('#f3f1ec', '#ffe2ba')]      # what the high-detail furnishing of hd.py replaces
 def build(D):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; H = json.load(open(D+'.json')); B = open(D+'.bin', 'rb').read(); y0 = H['y']; ty = dict(Float32Array='<f4', Uint32Array='<u4'); arr = lambda e: np.frombuffer(B, ty[e[2]], e[1], e[0])
     ax = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float); FL = sc.collection
     for g in ('day', 'lamp'): sc.view_layers[0].lightgroups.add(name=g)
     HD = opt('--hd', ''); gone = dropped(H) if HD else []
     if HD:
-        with bpy.data.libraries.load(HD) as (a, b): b.objects = a.objects; b.materials = ['silk']
+        with bpy.data.libraries.load(HD) as (a, b): b.objects = a.objects; b.materials = [*WALLS]
         for o in b.objects: FL.objects.link(o)
-        silk = b.materials[0]
+        silk = dict(zip(WALLS, b.materials))
     for i, m in enumerate(H['M']):
         s = m['s']
         if i in gone: continue
@@ -70,7 +71,7 @@ def build(D):
             from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc; e = np.r_[I[:, [0, 1]], I[:, [1, 2]]]; lab = cc(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), shape=(len(P), len(P))), directed=False)[1]; P = P+N*(((lab*.618034+i*.37) % 1)*.0003)[:, None]
         P = (P@W[:3, :3].T+W[:3, 3]-[0, y0, 0])@ax.T; N = N@W[:3, :3].T@ax.T; me = bpy.data.meshes.new(m['n'] or 'x'); me.vertices.add(len(P)); me.vertices.foreach_set('co', P.astype('f4').ravel()); me.loops.add(I.size); me.loops.foreach_set('vertex_index', I.astype('i4').ravel()); me.polygons.add(len(I)); me.polygons.foreach_set('loop_start', np.arange(0, I.size, 3, dtype='i4'))
         if m['uv']: uv = me.uv_layers.new(name='uv'); uv.data.foreach_set('uv', (arr(m['uv']).reshape(-1, 2)*[1, -1]+[0, 1])[I.ravel()].astype('f4').ravel())
-        me.polygons.foreach_set('use_smooth', np.ones(len(I), bool)); me.materials.append(silk if HD and m['n'] in ('0:wall', '0:feat', '0:caulk') else material(s, m['ty'], m['op'])); me.update(calc_edges=True); me.validate(); o = bpy.data.objects.new(m['n'] or str(s.get('t')), me); FL.objects.link(o)
+        me.polygons.foreach_set('use_smooth', np.ones(len(I), bool)); me.materials.append(silk[WALL[m['n']]] if HD and m['n'] in WALL else material(s, m['ty'], m['op'])); me.update(calc_edges=True); me.validate(); o = bpy.data.objects.new(m['n'] or str(s.get('t')), me); FL.objects.link(o)
         if s.get('e'): o.lightgroup = 'lamp'
     # lamps: a downlight for each fitting, soft-edged and warm; pendants and shades glow with small bulbs
     def lamp(kind, name, loc, e, size=.03, **k): l = bpy.data.lights.new(name, kind); l.energy = e; l.color = WARM if 'color' not in k else k['color']; l.shadow_soft_size = size; [setattr(l, a, v) for a, v in k.items() if a != 'color']; o = bpy.data.objects.new(name, l); o.location = (loc[0], -loc[1], loc[2]); o.lightgroup = 'lamp'; FL.objects.link(o); return o
