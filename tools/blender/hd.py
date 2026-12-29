@@ -69,7 +69,7 @@ def materials():
     # throw: two-tone herringbone, uv in metres
     m = M('throw'); s = m.n('ShaderNodeSeparateXYZ'); m.l(m.uv(), s.inputs[0]); u, v = s.outputs[0], s.outputs[1]; z = m.math('PINGPONG', u, .035); w = m.math('PINGPONG', m.math('ADD', v, z), .0065); st = m.math('GREATER_THAN', m.math('PINGPONG', u, .14), .07); k = m.math('MULTIPLY', w, 1/.0065); mx = m.n('ShaderNodeMix', data_type='RGBA'); m.l(st, mx.inputs[0]); mx.inputs[6].default_value = C('#7a4038'); mx.inputs[7].default_value = C('#a5766e'); m.base(m.mul(mx.outputs[2], m.ramp(k, [(.2, (.5, .48, .5)), (.7, (1.1, 1.1, 1.1))]))); m.set(Roughness=.95, Sheen_Weight=.7); m.bumps((k, .003)); MAT['throw'] = m.m
     def art(name, img, bump=0): m = M(name); t = m.n('ShaderNodeTexImage', image=bpy.data.images.load(TEX+img+'.webp', check_existing=True), interpolation='Cubic'); m.l(m.uv(), t.inputs[0]); m.base(m.mul(t.outputs[0], m.ramp(m.noise(55, 8, .8), [(.3, (.72, .7, .68)), (.65, (1.05, 1.05, 1.05))]), .8 if bump else .25)); m.set(Roughness=.45 if bump else .6); bump and m.bumps((m.noise(60, 8, .75, squash=(1, 1, .45)), bump)); MAT[name] = m.m
-    art('art0', 'b3'); art('art1', 'b9'); art('canvas', 'a10', .004); art('art2', 'a7')
+    globals()['art'] = art; art('art0', 'b3'); art('art1', 'b9'); art('canvas', 'a10', .004); art('art2', 'a7')
 # ---------------------------------------------------------------- helpers
 def tube(mat, pts, r, n=6):       # a round bar along a line, without twisting
     L = [Vector(p) for p in pts]; shut = (L[0]-L[-1]).length < 1e-6; v, f, a = [], [], None; m = len(L)
@@ -224,11 +224,13 @@ def cutlery(kind):
         if kind == 'fork': box('gold', .022, .022, .0018, 0, .058, .005, .001, 1); [tube('gold', [(x, .066, .006), (x, .09, .0045), (x, .112, .008)], [.0018, .0017, .0009], 6) for x in (-.0085, -.0028, .0028, .0085)]
         else: o = lathe('gold', [(0, 0), (.012, .001), (.019, .006), (.018, .0066), (.011, .0025), (0, .0015)], 24); o.data.transform(Matrix.Diagonal((1, 1.45, 1, 1))); o.matrix_world = Matrix.Translation((0, .077, .003))
 def wine(s=1.): lathe('thin', [(0, .002), (.033*s, .002), (.034*s, .0035), (.012*s, .006), (.0038*s, .014), (.0034*s, .085*s), (.008*s, .095*s), (.03*s, .115*s), (.04*s, .145*s), (.038*s, .175*s), (.031*s, .21*s), (.0305*s, .211*s)], 40)
-def setting():
+def setting(small=0):
     lathe('gold', [(0, 0), (.13, 0), (.155, .003)]+[(.156+.001*(k % 2), .005+.001*k) for k in range(3)]+[(.15, .0075)]+[(.15-.006*k, .006+.0008*(k % 2)) for k in range(1, 6)]+[(0, .005)], 80)
     lathe('porcelain', [(0, .008), (.07, .008), (.085, .011), (.128, .02), (.13, .0215), (.128, .023), (.085, .0145), (.07, .012), (0, .012)], 72); tube('gold', [(.1295*math.cos(t), .1295*math.sin(t), .0218) for t in np.linspace(0, 2*pi, 65)], .0011, 5)
     lathe('porcelain', [(0, .0135), (.055, .0135), (.066, .017), (.098, .026), (.1, .0275), (.098, .029), (.066, .0205), (.055, .017), (0, .017)], 64); tube('gold', [(.0995*math.cos(t), .0995*math.sin(t), .0278) for t in np.linspace(0, 2*pi, 65)], .001, 5)
-    at(0, 0, 0, bowl, .0175, mat='aqua', r=.058, h=.048); at(-.185, 0, .02, cutlery, 0, kind='fork'); at(-.215, -.004, -.02, cutlery, 0, kind='fork'); at(.18, 0, 0, cutlery, 0, kind='knife'); at(.208, 0, .03, cutlery, 0, kind='spoon')
+    at(0, 0, 0, bowl, .0175, mat='aqua', r=.058, h=.048)
+    if small: at(.165, 0, 0, cutlery, 0, kind='spoon'); return      # round table for three
+    at(-.185, 0, .02, cutlery, 0, kind='fork'); at(-.215, -.004, -.02, cutlery, 0, kind='fork'); at(.18, 0, 0, cutlery, 0, kind='knife'); at(.208, 0, .03, cutlery, 0, kind='spoon')
     # rolled napkin in a ring
     V = []; n, m = 26, 22
     for j in range(m):
@@ -285,7 +287,7 @@ def finish(out, prox):
     for o in bpy.data.objects:
         if o.type != 'MESH': continue
         [o.modifiers.remove(m) for m in list(o.modifiers) if m.type in ('COLLISION', 'CLOTH')]; o.data.materials.clear(); o.data.materials.append(MAT[o['m']])
-        if o['m'] in ('warm', 'flame', 'crystal', 'led', 'opal', 'bulb'): o.lightgroup = 'lamp'
+        if o['m'] in ('warm', 'flame', 'crystal', 'led', 'opal', 'bulb', 'ring'): o.lightgroup = 'lamp'
         if o['m'] in ('glass', 'smoke', 'amber', 'crystal'): bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5); bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.to_mesh(o.data); bm.free()
     bpy.data.use_autopack = False; bpy.ops.wm.save_as_mainfile(filepath=out, compress=True); proxy(prox)
 SKIP = {'flame', 'led', 'steel', *(f'cl{i}' for i in range(10))}      # mostly behind the wardrobe glass, which carries their picture

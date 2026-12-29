@@ -52,6 +52,8 @@ def material(s, ty, op, K={}):
 PART = ('caulk', 'wall', 'feat', 'floor', 'ceil', 'tray', 'rev', 'jamb', 'sill'); ROOMS = (0, 2, 3, 4); KEEP = ('trim', 'cove', 'frame', 'door', *(f'{r}:{p}' for r in ROOMS for p in PART))
 PAPER = {0: 'silk', 2: 'silk2', 3: 'silk3', 4: 'silk4'}; WALL = {**{f'{r}:{p}': m for r, m in PAPER.items() for p in ('caulk', 'wall', 'feat')}, '3:feat': 'blossom'}; WALLS = sorted(set(WALL.values()))
 HDS = {0: (-5.72, 31.85, 2.72), 1: (-5.5, 36.1, .5), 12: (-5.55, 34.05, 2.25), 5: (-17.5, 36.5, -.95), 7: (-14.5, 32.3, -.6), 13: (-11.1, 36.9, .95)}      # standing points of the high-detail room, clear of its furniture
+CFG = json.load(open(opt('--hd', '')+'.json')) if os.path.exists(opt('--hd', '')+'.json') else None      # a home furnished by hd_home.py brings its own rooms, wall coverings and standing points
+if CFG: ROOMS = tuple(CFG['rooms']); KEEP = ('trim', 'cove', 'frame', 'door', *(f'{r}:{p}' for r in ROOMS for p in PART)); WALL = CFG['wall']; WALLS = sorted(set(WALL.values())); HDS = {}
 def dropped(H): return [i for i, m in enumerate(H['M']) if m['room'] in ROOMS and m['n'] not in KEEP and not (m['s'] or {}).get('c') in ('#f3f1ec', '#ffe2ba')]      # what the high-detail furnishing of hd.py replaces
 def build(D):
     bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; H = json.load(open(D+'.json')); B = open(D+'.bin', 'rb').read(); y0 = H['y']; ty = dict(Float32Array='<f4', Uint32Array='<u4'); arr = lambda e: np.frombuffer(B, ty[e[2]], e[1], e[0])
@@ -130,7 +132,7 @@ def layers(f):
         return a if a is not None else np.stack([np.asarray(next(v for k, v in L.items() if n in k and k.endswith('.'+c))) for c in s], -1)
     return tri('Combined_day'), tri('Combined_lamp'), tri('Denoising Albedo'), tri('Denoising Normal', 'XYZ')
 if __name__ == '__main__':
-    D, out = A[0], A[1]; os.makedirs(out, exist_ok=True); t0 = time.time(); H = build(D); sc = bpy.context.scene; S = spots(H, open(D+'.bin', 'rb').read()); S = [{**s, **dict(zip(('x', 'z', 'yaw'), HDS[i]))} if '--hd' in A and i in HDS else s for i, s in enumerate(S)]; name = os.path.basename(D); json.dump(S, open(f'{out}/{name}_spots.json', 'w')); print('scene', round(time.time()-t0, 1), 's', len(S), 'spots', [(s['r'], s['x'], s['z']) for s in S], flush=True); from oidn import *
+    D, out = A[0], A[1]; os.makedirs(out, exist_ok=True); t0 = time.time(); H = build(D); sc = bpy.context.scene; S = spots(H, open(D+'.bin', 'rb').read()); S = [{**s, **dict(zip(('x', 'z', 'yaw'), HDS[i]))} if '--hd' in A and i in HDS else s for i, s in enumerate(S)]; S = CFG.get('spots', S) if CFG else S; name = os.path.basename(D); json.dump(S, open(f'{out}/{name}_spots.json', 'w')); print('scene', round(time.time()-t0, 1), 's', len(S), 'spots', [(s['r'], s['x'], s['z']) for s in S], flush=True); from oidn import *
     cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co; cam.clip_start = .03; W = opt('--w', 4096); pick = [int(v) for v in opt('--spots', '').split(',')] if '--spots' in A else range(len(S))
     if '--cam' in A: S = [dict(zip(('x', 'z', 'yaw', 'pitch', 'fov'), map(float, c.split(',')))) for c in opt('--cam', '').split('/')]; pick = range(len(S)); A.append('--persp')      # x,z,yaw,pitch,fov/... : ordinary views for judging the look
     for i in pick:

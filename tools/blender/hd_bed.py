@@ -33,6 +33,7 @@ def blossom(f, n=2048):
 def more_materials():
     def silk(name, a, b): m = M(name); q = m.noise(900, 3, .6, squash=(.02, .02, 1)); w = m.noise(120, 3, .6, squash=(.05, .05, 1)); m.base(m.mul(m.tint(m.noise(1.2, 4), C(a), C(b)), m.mul(m.ramp(q, [(.3, (.9,)*3), (.7, (1.,)*3)]), m.ramp(w, [(.3, (.93,)*3), (.7, (1.,)*3)])))); m.set(Roughness=.62, Sheen_Weight=.2, Specular_IOR_Level=.35); m.bumps((w, .0008)); MAT[name] = m.m; m.m.use_fake_user = True
     silk('silk2', '#c6bcb5', '#d2c9c2'); silk('silk3', '#bccacc', '#c9d5d6'); silk('silk4', '#cfcdbf', '#dad8cc'); silk('ivory', '#d8d2c6', '#e2dcd1')
+    globals()['silk'] = silk
     f = CACHE+'/blossom.png'; os.path.exists(f) or blossom(f); m = M('blossom'); mp = m.n('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1/2.4,)*3; m.l(m.pos, mp.inputs[0]); t = m.n('ShaderNodeTexImage', image=bpy.data.images.load(f), projection='BOX', interpolation='Cubic'); m.l(mp.outputs[0], t.inputs[0]); m.base(t.outputs[0]); m.set(Roughness=.7, Specular_IOR_Level=.3); m.bumps((m.noise(300, 3), .0004)); m.m.use_fake_user = True; MAT['blossom'] = m.m; t.image.pack()
     fabric('sheet', '#efebe2', .8, .2, .003, .0004, .04, 7); fabric('duvet', '#e9e3d7', .75, .25, .004, .0004, .05, 6); fabric('pil_mauve', '#b9a5a8', .5, .5, .003); fabric('pil_sand', '#c4ae90', .55, .5, .003); fabric('pil_teal', '#2c5f69', .5, .5, .003); fabric('pil_rust', '#8f5740', .55, .5, .003); fabric('pil_sage', '#8f9c80', .6, .5, .003); fabric('board', '#b7a791', .7, .5, .0015); velvet('board_v', '#9c8a80'); velvet('rose', '#a9656a'); fabric('board_s', '#a4a690', .8, .4, .0015); fabric('ottoman', '#c9bda8', .8, .4, .002); wood('oakl', '#94744f', '#a98660', 2, .32, .25); wood('oakh', '#94744f', '#a98660', 0, .32, .25)
     # knitted, corded cushion
@@ -45,9 +46,11 @@ def more_materials():
         else:       # small stitched crosses in two threads on squares
             a, b = P(u, .09), P(v, .09); h = mt('POWER', mt('MULTIPLY', mt('MINIMUM', a, b), 1/.09), .4); fu, fv = P(mt('ADD', u, .0), .0225), P(v, .0225); arm = lambda p, q: mt('MULTIPLY', mt('LESS_THAN', p, .0018), mt('LESS_THAN', q, .0065)); x = mt('MAXIMUM', arm(fu, fv), arm(fv, fu)); wn = m.n('ShaderNodeTexWhiteNoise', noise_dimensions='2D'); cb = m.n('ShaderNodeCombineXYZ'); fl = lambda q: mt('ROUND', mt('MULTIPLY', q, 1/.045)); m.l(fl(u), cb.inputs[0]); m.l(fl(v), cb.inputs[1]); m.l(cb.outputs[0], wn.inputs[0]); th = m.ramp(wn.outputs[0], [(.0, C('#d9b24c')[:3]), (.45, C('#d9b24c')[:3]), (.46, C('#d0703c')[:3]), (.72, C('#d0703c')[:3]), (.73, C('#e6ddc8')[:3])]); mx = m.n('ShaderNodeMix', data_type='RGBA'); m.l(x, mx.inputs[0]); m.l(base, mx.inputs[6]); m.l(th, mx.inputs[7]); base = mx.outputs[2]
         m.base(m.mul(base, m.ramp(h, [(0, (.62,)*3), (.4, (1.,)*3)]))); m.set(Roughness=rough, Sheen_Weight=sheen); m.bumps((h, .009), (m.noise(12, 3), .003)); MAT[name] = m.m
+    globals()['quilt'] = quilt
     quilt('q_champ', '#c9b697', 'zig', .4); quilt('q_teal', '#214c57', 'cross', .7); quilt('q_ivory', '#d9d2c1', 'dia', .6)
     def throw(name, a, b, s=.035):
         m = M(name); u, v = uv2(m); z = m.math('PINGPONG', u, s); w = m.math('PINGPONG', m.math('ADD', v, z), .0065); st = m.math('GREATER_THAN', m.math('PINGPONG', v, .2), .1); k = m.math('MULTIPLY', w, 1/.0065); mx = m.n('ShaderNodeMix', data_type='RGBA'); m.l(st, mx.inputs[0]); mx.inputs[6].default_value = C(a); mx.inputs[7].default_value = C(b); m.base(m.mul(mx.outputs[2], m.ramp(k, [(.2, (.5, .48, .5)), (.7, (1.1,)*3)]))); m.set(Roughness=.95, Sheen_Weight=.7); m.bumps((k, .003)); MAT[name] = m.m
+    globals()['throw'] = throw
     throw('th_grey', '#8d8178', '#a99c90'); throw('th_mauve', '#7d454c', '#8e7391'); throw('th_rust', '#8f4d33', '#b27b58')
     m = fabric('shade', '#efe3cb', .9, .2, .0006); t = m.n('ShaderNodeBsdfTranslucent'); t.inputs[0].default_value = C('#f3e2c2'); x = m.n('ShaderNodeMixShader'); x.inputs[0].default_value = .62; m.l(m.b.outputs[0], x.inputs[1]); m.l(t.outputs[0], x.inputs[2]); m.l(x.outputs[0], m.out.inputs['Surface'])
     m = M('smokeglass'); t = m.n('ShaderNodeBsdfTransparent'); t.inputs[0].default_value = (.90, .875, .845, 1); g = m.n('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = .008; fr = m.n('ShaderNodeLayerWeight'); x = m.n('ShaderNodeMixShader'); m.l(m.math('MULTIPLY_ADD', m.math('POWER', fr.outputs[1], 5.), .8, .035), x.inputs[0]); m.l(t.outputs[0], x.inputs[1]); m.l(g.outputs[0], x.inputs[2]); m.l(x.outputs[0], m.out.inputs['Surface']); MAT['smokeglass'] = m.m
@@ -65,12 +68,12 @@ def bed(cover, throw, euro, small, w=1.656, d=1.9, head=None):
     f = gsheet('sheet', w+.5, .42, 0, d/2-.60, top+.09, 80, 18, .008, 6); f = settle(f, 46, mass=.3, stiff=40, shear=16, bend=.7, dist=.011, q=8)
     for v in f.data.vertices: v.co.x = math.copysign(min(abs(v.co.x), w/2+.03), v.co.x)
     P.solid(f, .016); sub(f); P.collide(f, .01)
-    t = gsheet(throw, w+.56, .56, .02, -d/2+.42, top+.13, 84, 26, .012, 9); t = settle(t, 52, mass=.22, stiff=30, shear=9, bend=.25, dist=.012, q=8)
+    t = gsheet(throw, w+.56, .56, .02, -d/2+.42, top+.13, 84, 26, .012, 9); t = settle(t, 52, mass=.22, stiff=30, shear=9, bend=.25, dist=.012, q=8); one = w < 1.2      # a single bed carries half the cushions
     for v in t.data.vertices: v.co.x = math.copysign(min(abs(v.co.x), w/2+.06), v.co.x)
     P.solid(t, .008); sub(t); py = d/2-.36; k = 0
-    for i, x in enumerate((-w/4+.02, w/4-.02)): cushion('sheet', .7, .46, .2, T(x, py-.02, top+.12, .42), 'sheet', 20+i, 1.9); cushion('sheet', .68, .45, .19, T(x*1.02, py-.12, top+.23, .85, 0, .05*(1-2*i)), 'sheet', 23+i, 1.9)
-    for i, x in enumerate((-.42, .0, .42) if len(euro) > 2 else (-.31, .31)): cushion(euro[i], .5, .5, .17, T(x, py-.27, top+.26, 1.08, 0, .07*(i-1)), euro[i], 30+i, 2.)
-    for i, (m, x, a, b) in enumerate(small): cushion(m, a, b, .13, T(x, py-.44-.03*i, top+.16+b*.12, 1.0, 0, .1*(-1)**i), 'brass' if m == 'pil_sand' else m, 40+i, 2.)
+    for i, x in enumerate((0.,) if one else (-w/4+.02, w/4-.02)): cushion('sheet', .7, .46, .2, T(x, py-.02, top+.12, .42), 'sheet', 20+i, 1.9); cushion('sheet', .68, .45, .19, T(x*1.02, py-.12, top+.23, .85, 0, .05*(1-2*i)), 'sheet', 23+i, 1.9)
+    for i, x in enumerate((.02,) if one else (-.42, .0, .42) if len(euro) > 2 else (-.31, .31)): cushion(euro[i], .5, .5, .17, T(x, py-.27, top+.26, 1.08, 0, .07*(i-1)), euro[i], 30+i, 2.)
+    for i, (m, x, a, b) in enumerate([(small[0][0], -.04, *small[0][2:])] if one else small): cushion(m, a, b, .13, T(x, py-.44-.03*i, top+.16+b*.12, 1.0, 0, .1*(-1)**i), 'brass' if m == 'pil_sand' else m, 40+i, 2.)
     bpy.data.objects.remove(g)
 def bedtray():
     z = ray(.2, -.12)+.004

@@ -1,0 +1,3 @@
+"""Puts a finished home into the tour. usage: hd_pack.py <home, e.g. 11A05> <scene.blend> <proxy prefix> <picture prefix, e.g. 11A05h> <folder for the index>: copies the light copy to public/photo with its rooms and closed floor"""
+import sys, json, shutil, os
+h, blend, prox, name, idx = sys.argv[1:6]; R = os.path.abspath(__file__+'/../../..')+'/public/photo/'; c = json.load(open(blend+'.json')); q = json.load(open(prox+'.json')); shutil.copy(prox+'.bin', f'{R}{name}_hd.bin'); json.dump(dict(home=h, rooms=c['rooms'], block=c['block'], **q), open(f'{R}{name}_hd.json', 'w'), separators=(',', ':')); json.dump(c['spots'], open(f'{idx}/{h}_spots.json', 'w'))

@@ -65,7 +65,7 @@ One show home of each type on the 11th floor (A03 1 BHK, A05 2 BHK, B05 3 BHK sm
 3. `python tools/blender/photo_out.py <x.exr> public/photo/<home>_<i>` removes the grain and stores `_day.webp` and `_lamp.webp`.
 4. `python tools/check/photo_index.py <out>` lists them in `public/photo/index.json`. `src/photo.js` does the rest.
 
-**High-detail rooms** (A07: living and dining, three bedrooms) are furnished in Blender instead: `tools/blender/hd.py out.blend <proxy> <dump>` models them (bedrooms in `hd_bed.py`), `photo.py --hd out.blend --w 6144` renders them, `hd_tint.py` colours the light copy (`<prefix>_hd.bin`) that the tour uses as furniture, and `HD` in `tools/check/photo_index.py` says which rooms it replaces and which floor it covers. Use a new file prefix whenever the pictures change.
+**High-detail rooms** (A07: living and dining, three bedrooms) are furnished in Blender instead: `tools/blender/hd.py out.blend <proxy> <dump>` models them (bedrooms in `hd_bed.py`), `photo.py --hd out.blend --w 6144` renders them, `hd_tint.py` colours the light copy (`<prefix>_hd.bin`) that the tour uses as furniture, and `HD` in `tools/check/photo_index.py` says which rooms it replaces and which floor it covers. Use a new file prefix whenever the pictures change. The other homes of the 11th floor come from `tools/blender/hd_home.py <home> <blend> <proxy>`, which furnishes any plan from `model/flats.json` in that home's own scheme (`LIV`, `BED`); `hd_spots.py` picks the standing points and closes the floor under new furniture, `hd_tint.py` and `hd_pack.py` finish it for the tour.
 
 If a home's plan, furniture or finishes change, its pictures must be rendered again; until then delete its entry from the index and it falls back to the live look.
 
