@@ -12,7 +12,7 @@ t = V[I]; A = np.linalg.norm(np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]), axis=1)
 def sample(per, cap): k = np.clip(np.ceil(A*per), 1, cap).astype(int); r = np.repeat(np.arange(len(t)), k); u = rnd.random((len(r), 2)); u = np.where(u.sum(1, keepdims=True) > 1, 1-u, u); return t[r, 0]+(t[r, 1]-t[r, 0])*u[:, :1]+(t[r, 2]-t[r, 0])*u[:, 1:]
 Q = sample(900, 600); low = Q[(Q[:, 1] > .06) & (Q[:, 1] < 1.3)]; eye = Q[(Q[:, 1] > 1.2) & (Q[:, 1] < 1.95)]; j, i = np.nonzero(bits); X = np.c_[w['o'][0]+i*w['g'], w['o'][1]+j*w['g']]; near = cKDTree(low[:, [0, 2]]).query(X)[0]; shut = near < .13; g = bits.copy(); g[j[shut], i[shut]] = False
 # leftovers cut off from the entrance are closed too
-en = H['meta']['entry']; L, n = label(g, np.ones((3, 3))); k = np.argmin(np.hypot(*(X[~shut]-en).T)); main_ = L[j[~shut][k], i[~shut][k]]; cut = g & (L != main_); lost = {}
+en = H['meta']['entry']; L, n = label(g, np.ones((3, 3))); k = np.argmin(np.hypot(*(X[~shut]-en).T)); main_ = L[j[~shut][k], i[~shut][k]]; L0 = label(bits, np.ones((3, 3)))[0]; cut = g & (L != main_) & (L0 == L0[j[~shut][k], i[~shut][k]]); lost = {}      # a balcony that never had a walkable way in stays as it is
 for a, r in enumerate(H['meta']['rooms']):
     m = shapely.contains_xy(Polygon(r['p']), X[:, 0], X[:, 1]); lost[a] = (int(m.sum()), int((m & g[j, i] & ~cut[j, i]).sum()))
 print('floor cells before/after', {f"{a}{H['meta']['rooms'][a]['t'][:3]}": v for a, v in lost.items()}, flush=True); g &= ~cut; gone = bits & ~g; block = []
