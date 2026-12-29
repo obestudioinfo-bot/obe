@@ -9,7 +9,7 @@ export const photoHomes = async () => list ??= await get('photo/index.json').the
 const blank = new THREE.DataTexture(new Uint8Array([128, 124, 118, 255]), 1, 1); blank.needsUpdate = true;
 const M0 = [.06, .06, .06, .035, .025, .015], N4 = [0, 1, 2, 3], V3 = THREE.Vector3;
 /** d, l: the daylight and the lamp picture of up to four points, z: what each of them saw, p: where it stands, w: its share; own: 1 when standing exactly on the first; amb: soft light for what none of them saw */
-export const P = { ...Object.fromEntries(N4.flatMap(i => [['d' + i, { value: blank }], ['l' + i, { value: blank }], ['z' + i, { value: null }], ['p' + i, { value: new V3() }]])), w: { value: new THREE.Vector4(1, 0, 0, 0) }, own: { value: 1 }, amb: { value: new V3(.4, .38, .35) }, day: { value: new V3(1, 1, 1) }, lamp: { value: new V3(1, 1, 1) }, scr: { value: .001 }, pic: { value: 6.2832 / W } };
+export const P = { ...Object.fromEntries(N4.flatMap(i => [['d' + i, { value: blank }], ['l' + i, { value: blank }], ['z' + i, { value: null }], ['p' + i, { value: new V3() }]])), w: { value: new THREE.Vector4(1, 0, 0, 0) }, own: { value: 1 }, amb: { value: new V3(.4, .38, .35) }, day: { value: new V3(1, 1, 1) }, lamp: { value: new V3(1, 1, 1) }, scr: { value: .001 }, top: { value: 3.4 }, pic: { value: 6.2832 / W } };
 const P_ = () => P, VS = `varying vec3 vP;varying vec2 vT;uniform mat3 mT;
 #ifdef OWN
 attribute vec4 cd,cl;varying vec3 vD,vL;
@@ -26,13 +26,13 @@ p=modelMatrix*p;vP=p.xyz;
 vT=uv;
 #endif
 gl_Position=projectionMatrix*viewMatrix*p;}`;
-const FS = `precision highp float;varying vec3 vP;varying vec2 vT;uniform sampler2D ${N4.map(i => `d${i},l${i}`)},map;uniform samplerCube ${N4.map(i => 'z' + i)};uniform vec3 ${N4.map(i => 'p' + i)},day,lamp,amb,tint;uniform vec4 w;uniform float own,scr,pic;
+const FS = `precision highp float;varying vec3 vP;varying vec2 vT;uniform sampler2D ${N4.map(i => `d${i},l${i}`)},map;uniform samplerCube ${N4.map(i => 'z' + i)};uniform vec3 ${N4.map(i => 'p' + i)},day,lamp,amb,tint;uniform vec4 w;uniform float own,scr,pic,top;
 #ifdef OWN
 varying vec3 vD,vL;
 #endif
 vec3 dec(vec3 v){v=pow(v,vec3(2.2));v=v/(1.004-v);return v*min(1.,3.4/max(max(v.r,v.g),max(v.b,.01)));}
 vec2 eq(vec3 d){d=normalize(d);return vec2(atan(d.x,-d.z)/6.2831853+.5,acos(clamp(d.y,-1.,1.))/3.14159265);}
-vec3 at(sampler2D D,sampler2D L,vec3 d){vec2 u=eq(d);return dec(textureLod(D,u,0.).rgb)*day+dec(textureLod(L,u,0.).rgb)*lamp;}
+vec3 at(sampler2D D,sampler2D L,vec3 d){vec2 u=eq(d);vec3 a=dec(textureLod(D,u,0.).rgb);a*=min(1.,top/max(max(a.r,a.g),max(a.b,.01)));return a*day+dec(textureLod(L,u,0.).rgb)*lamp;}
 float see(samplerCube Z,vec3 d){float l=length(d);vec3 n=d/l,a=normalize(abs(n.y)<.9?vec3(n.z,0.,-n.x):vec3(0.,-n.z,n.y)),b=cross(n,a);a*=${W > 3000 ? '.0024' : '.0045'};b*=${W > 3000 ? '.0024' : '.0045'};float z=min(min(textureLod(Z,n+a,0.).r,textureLod(Z,n-a,0.).r),min(textureLod(Z,n+b,0.).r,textureLod(Z,n-b,0.).r));return 1.-smoothstep(.03+.012*l,.08+.026*l,l-z);}
 void main(){vec3 c=vec3(0.),d=vP-p0;float t=0.,s=0.,q=0.;
 if(own>.999){c=at(d0,l0,d);q=length(d);t=1.;}else{
@@ -101,8 +101,8 @@ export class Photo {
     { const s = L[0][1]; P.pic.value = 6.2832 / (s.H ? s.H[0].image.width : W); if (L[0][0] < .02) this.sharpen(s); }
     P.own.value = L[0][0] < .02 ? 1 : Math.min(.99, Math.exp(-((L[0][0] / .12) ** 2))); if (!this.m0) { this.m0 = 1; this.e = 0; } const n = this.expose() || this.fresh; this.fresh = false; return n;
   }
-  /** daylight follows the sky and all but goes out at night; the lamps follow the evening */
-  light(s) { const v = U.sky.value, l = (v.x + v.y + v.z) / 3, t = Math.min(1.1, Math.max(.007, l * l * 2.05)); this.K = [new THREE.Vector3(v.x, v.y, v.z).multiplyScalar(1 / Math.max(l, 1e-4)).lerp(new THREE.Vector3(1, 1, 1), .6).multiplyScalar(t * 5.8), new THREE.Vector3(.86, 1, 1.26).lerp(new THREE.Vector3(.92, 1, 1.12), s.lamp * .7).multiplyScalar(3.8 + .2 * s.lamp)]; this.aim = .37 - .16 * s.lamp; this.e = 0; this.expose(); }
+  /** daylight follows the sky and all but goes out at night (top: so do the bright sky behind a curtain and its reflections, which would linger longest); the lamps follow the evening */
+  light(s) { const v = U.sky.value, l = (v.x + v.y + v.z) / 3, t = Math.min(1.1, Math.max(.0025, l * l * 2.05)); P.top.value = .35 + 3.05 * Math.min(1, t * t * 1.6); this.K = [new THREE.Vector3(v.x, v.y, v.z).multiplyScalar(1 / Math.max(l, 1e-4)).lerp(new THREE.Vector3(1, 1, 1), .6).multiplyScalar(t * 5.8), new THREE.Vector3(.86, 1, 1.26).lerp(new THREE.Vector3(.92, 1, 1.12), s.lamp * .7).multiplyScalar(3.8 + .2 * s.lamp)]; this.aim = .37 - .16 * s.lamp; this.e = 0; this.expose(); }
   /** like the eye: dim rooms open up a little, bright ones settle. m: how bright the pictures around the visitor are; true while it is still adapting */
   expose() { if (!this.K) return false; const [d, l] = this.K, m = this.m || M0, x = Math.min(1.9, Math.max(.9, Math.sqrt(this.aim / (m[1] * d.y + m[4] * l.y + .01)))), o = this.e || x; this.e = Math.abs(x - o) < .004 ? x : o + (x - o) * .09; P.day.value.copy(d).multiplyScalar(this.e); P.lamp.value.copy(l).multiplyScalar(this.e); P.amb.value.set(m[0] * d.x + m[3] * l.x, m[1] * d.y + m[4] * l.y, m[2] * d.z + m[5] * l.z).multiplyScalar(1.6 * this.e); return this.e !== x; }
   dispose() { this.gone = true; for (const s of this.S) { this.free(s); s.z_?.dispose(); s.z_ = null; } for (const m of this.mats.values()) m.dispose(); this.dist.dispose(); }
